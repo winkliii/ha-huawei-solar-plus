@@ -53,3 +53,22 @@ async def test_no_panel_without_frontend(hass: HomeAssistant) -> None:
 def test_panel_script_is_shipped() -> None:
     """The web component file exists where the static path points."""
     assert (panel._FRONTEND_DIR / f"{panel.PANEL_COMPONENT}.js").is_file()
+
+
+async def test_forecast_issue_only_without_forecast(hass: HomeAssistant) -> None:
+    """No forecast integration: a repair issue; one installed: nothing to install."""
+    from homeassistant.helpers import issue_registry as ir
+    from pytest_homeassistant.common import MockConfigEntry
+
+    from custom_components.huawei_solar_plus import forecast
+    from custom_components.huawei_solar_plus.const import DOMAIN
+
+    assert forecast.check_forecast(hass) == []
+    assert ir.async_get(hass).async_get_issue(DOMAIN, forecast.ISSUE_NO_FORECAST)
+
+    MockConfigEntry(domain="solar_forecast_free").add_to_hass(hass)
+    MockConfigEntry(domain="solcast_solar").add_to_hass(hass)
+    assert forecast.check_forecast(hass) == ["solar_forecast_free", "solcast_solar"]
+    assert (
+        ir.async_get(hass).async_get_issue(DOMAIN, forecast.ISSUE_NO_FORECAST) is None
+    )

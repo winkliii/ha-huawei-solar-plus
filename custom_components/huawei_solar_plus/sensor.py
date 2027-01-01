@@ -30,6 +30,7 @@ from huawei_solar.register_definitions.periods import (
     PeakSettingPeriod,
 )
 
+from . import forecast
 from .charger_session import SESSION_ENERGY, ChargerSessionEnergySensor
 from .const import TOU_CHARGE_FLAG_TOKENS
 from .emma_held import HeldByEmmaSensor
@@ -565,6 +566,11 @@ async def async_setup_entry(
             entities_to_add.extend(create_meter_entities(ucs))
         elif isinstance(ucs.device, SmartLoggerDevice):
             entities_to_add.extend(create_smartlogger_entities(ucs))
+
+    if (fc := forecast.coordinator(hass, entry.entry_id)) is not None:
+        from .prognoza.sensor import forecast_entities
+
+        entities_to_add.extend(forecast_entities(fc))
 
     async_add_entities(entities_to_add)
 

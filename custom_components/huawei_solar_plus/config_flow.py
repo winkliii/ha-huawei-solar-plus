@@ -51,6 +51,7 @@ from .const import (
     CONF_ALLOW_REACTIVE_WRITE,
     CONF_BAUDRATE,
     CONF_ENABLE_PARAMETER_CONFIGURATION,
+    CONF_FORECAST,
     CONF_IMPORT_FROM,
     CONF_SHOW_PANEL,
     CONF_SLAVE_IDS,
@@ -58,6 +59,9 @@ from .const import (
     DEFAULT_PORT,
     DEFAULT_USERNAME,
     DOMAIN,
+    FORECAST_AUTO,
+    FORECAST_OFF,
+    FORECAST_ON,
     IMPORT_MANUAL,
 )
 from .migration import OLD_DOMAIN, any_active_old_entry
@@ -1454,6 +1458,16 @@ class HuaweiSolarPlusOptionsFlow(config_entries.OptionsFlowWithReload):
                         CONF_SHOW_PANEL,
                         default=options.get(CONF_SHOW_PANEL, True),
                     ): bool,
+                    vol.Optional(
+                        CONF_FORECAST,
+                        default=options.get(CONF_FORECAST, FORECAST_AUTO),
+                    ): SelectSelector(
+                        SelectSelectorConfig(
+                            options=[FORECAST_AUTO, FORECAST_ON, FORECAST_OFF],
+                            translation_key=CONF_FORECAST,
+                            mode=SelectSelectorMode.DROPDOWN,
+                        )
+                    ),
                     vol.Optional(
                         CONF_ALLOW_REACTIVE_WRITE,
                         default=options.get(CONF_ALLOW_REACTIVE_WRITE, False),

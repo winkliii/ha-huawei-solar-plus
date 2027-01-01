@@ -1706,6 +1706,33 @@
             },
             "reactive_power_target_power_factor": {
                 "name": "Factor de putere țintă (buclă închisă)"
+            },
+            "forecast_today": {
+                "name": "Prognoză azi"
+            },
+            "forecast_tomorrow": {
+                "name": "Prognoză mâine"
+            },
+            "forecast_remaining_today": {
+                "name": "Prognoză rămasă azi"
+            },
+            "forecast_this_hour": {
+                "name": "Prognoză ora aceasta"
+            },
+            "forecast_next_hour": {
+                "name": "Prognoză ora următoare"
+            },
+            "forecast_power_now": {
+                "name": "Putere prognozată acum"
+            },
+            "peak_forecast_today": {
+                "name": "Vârf prognozat azi"
+            },
+            "peak_time_today": {
+                "name": "Ora vârfului azi"
+            },
+            "calibration_factor": {
+                "name": "Factor de corecție prognoză"
             }
         },
         "switch": {
@@ -2092,6 +2119,13 @@
             "options": {
                 "manual": "Nu, configurez o conexiune nouă"
             }
+        },
+        "forecast": {
+            "options": {
+                "auto": "Automat (doar fără altă prognoză)",
+                "on": "Mereu pornită",
+                "off": "Oprită"
+            }
         }
     },
     "issues": {
@@ -2106,6 +2140,10 @@
         "reactive_overwritten": {
             "title": "Setare de putere reactivă suprascrisă",
             "description": "EMMA a suprascris setarea: {name} a fost pus pe {written}, dar invertorul raportează acum {current}. Cel mai probabil EMMA (care gestionează instalația) a schimbat-o. Huawei Solar Plus NU o rescrie automat. Setează valoarea din aplicația FusionSolar, la EMMA / centrală, sau oprește controlul EMMA pentru această setare, apoi setează din nou aici."
+        },
+        "no_forecast": {
+            "title": "Nicio prognoză de producție",
+            "description": "Prognoza inclusă e oprită din opțiunile Huawei Solar Plus și nu ai altă prognoză (Dynamic Battery, Solcast, Forecast.Solar sau Open-Meteo Solar Forecast). Pornește-o din opțiuni (Prognoză producție → Automat) sau instalează Dynamic Battery cu *Află mai multe*."
         }
     },
     "options": {
@@ -2116,10 +2154,12 @@
                 "data": {
                     "adopt_entities": "Preia entitățile integrării originale Huawei Solar (aceleași ID-uri)",
                     "allow_reactive_power_write": "Permite modificarea puterii reactive (factor de putere, Q/S, praguri Q-U)",
-                    "show_panel": "Arată pagina „Fotovoltaic” în bara laterală"
+                    "show_panel": "Arată pagina „Fotovoltaic” în bara laterală",
+                    "forecast": "Prognoză producție"
                 },
                 "data_description": {
-                    "show_panel": "O pagină gata făcută cu energia de azi, puterea acum, invertorul și stația de încărcare, găsite automat din entitățile integrării."
+                    "show_panel": "O pagină gata făcută cu energia de azi, puterea acum, invertorul și stația de încărcare, găsite automat din entitățile integrării.",
+                    "forecast": "Automat: prognoza inclusă (Open-Meteo, învață din producția ta) pornește doar dacă nu ai altă integrare de prognoză (Dynamic Battery, Solcast, Forecast.Solar, Open-Meteo Solar Forecast)."
                 }
             }
         }

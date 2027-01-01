@@ -1706,6 +1706,33 @@
             },
             "reactive_power_target_power_factor": {
                 "name": "Target power factor (closed loop)"
+            },
+            "forecast_today": {
+                "name": "Forecast today"
+            },
+            "forecast_tomorrow": {
+                "name": "Forecast tomorrow"
+            },
+            "forecast_remaining_today": {
+                "name": "Forecast remaining today"
+            },
+            "forecast_this_hour": {
+                "name": "Forecast this hour"
+            },
+            "forecast_next_hour": {
+                "name": "Forecast next hour"
+            },
+            "forecast_power_now": {
+                "name": "Forecast power now"
+            },
+            "peak_forecast_today": {
+                "name": "Peak forecast today"
+            },
+            "peak_time_today": {
+                "name": "Peak time today"
+            },
+            "calibration_factor": {
+                "name": "Forecast correction factor"
             }
         },
         "switch": {
@@ -2092,6 +2119,13 @@
             "options": {
                 "manual": "No, set up a new connection"
             }
+        },
+        "forecast": {
+            "options": {
+                "auto": "Automatic (only without another forecast)",
+                "on": "Always on",
+                "off": "Off"
+            }
         }
     },
     "issues": {
@@ -2106,6 +2140,10 @@
         "reactive_overwritten": {
             "title": "Reactive power setting overwritten",
             "description": "{name} was set to {written}, but the inverter now reports {current}. Something else changed it, most likely the EMMA (it manages the installation). Huawei Solar Plus does not write it again automatically. Set it in the FusionSolar app on the EMMA / plant, or turn off the EMMA control of this setting, then set it again here."
+        },
+        "no_forecast": {
+            "title": "No production forecast",
+            "description": "The built-in forecast is turned off in the Huawei Solar Plus options and no other forecast is installed (Dynamic Battery, Solcast, Forecast.Solar or Open-Meteo Solar Forecast). Turn it on in the options (Production forecast → Automatic) or install Dynamic Battery with *Learn more*."
         }
     },
     "options": {
@@ -2116,10 +2154,12 @@
                 "data": {
                     "adopt_entities": "Take over the entities of the original Huawei Solar integration (same entity IDs)",
                     "allow_reactive_power_write": "Allow changing reactive power (power factor, Q/S, Q-U thresholds)",
-                    "show_panel": "Show the “Fotovoltaic” page in the sidebar"
+                    "show_panel": "Show the “Fotovoltaic” page in the sidebar",
+                    "forecast": "Production forecast"
                 },
                 "data_description": {
-                    "show_panel": "A ready-made page with today's energy, the power flow, the inverter and the charging station, found automatically from this integration's entities."
+                    "show_panel": "A ready-made page with today's energy, the power flow, the inverter and the charging station, found automatically from this integration's entities.",
+                    "forecast": "Automatic: the built-in forecast (Open-Meteo, learns from your production) starts only when no other forecast integration (Dynamic Battery, Solcast, Forecast.Solar, Open-Meteo Solar Forecast) is installed."
                 }
             }
         }

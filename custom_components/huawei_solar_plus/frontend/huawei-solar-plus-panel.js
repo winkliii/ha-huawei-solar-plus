@@ -11,6 +11,28 @@ const pf = (w) =>
       ? nf(Math.abs(w) / 1000, 2) + " kW"
       : Math.round(Math.abs(w)).toLocaleString("ro-RO") + " W";
 
+// ---------- prognoza de producție (altă integrare) ----------
+// Ordinea: Dynamic Battery (prognoză cu învățare), Solcast, Forecast.Solar (se adună pe toate intrările).
+const FORECASTS = [
+  { p: "solar_forecast_free", name: "Dynamic Battery", today: "forecast_today", tom: "forecast_tomorrow", rem: "forecast_remaining_today", peak: "peak_forecast_today", peakt: "peak_time_today", cal: "calibration_factor" },
+  { p: "solcast_solar", name: "Solcast", today: "total_kwh_forecast_today", tom: "total_kwh_forecast_tomorrow", rem: "forecast_remaining_today", peak: "peak_w_today", peakt: "peak_w_time_today" },
+  { p: "forecast_solar", name: "Forecast.Solar", today: "energy_production_today", tom: "energy_production_tomorrow", rem: "energy_production_today_remaining", peakt: "power_highest_peak_time_today", sum: true },
+  { p: "open_meteo_solar_forecast", name: "Open-Meteo Solar", today: "energy_production_today", tom: "energy_production_tomorrow", rem: "energy_production_today_remaining", sum: true },
+  { p: "huawei_solar_plus", name: "Prognoză inclusă", today: "forecast_today", tom: "forecast_tomorrow", rem: "forecast_remaining_today", peak: "peak_forecast_today", peakt: "peak_time_today", cal: "calibration_factor" },
+];
+function resolveForecasts(hass) {
+  const found = [];
+  for (const f of FORECASTS) {
+    const ids = {};
+    for (const [id, e] of Object.entries(hass.entities || {})) {
+      if (e.platform !== f.p || !hass.states[id]) continue;
+      for (const k of ["today", "tom", "rem", "peak", "peakt", "cal"]) if (f[k] && e.translation_key === f[k]) (ids[k] = ids[k] || []).push(id);
+    }
+    if (ids.today) found.push({ ...f, ids });
+  }
+  return found;
+}
+
 // ---------- găsirea entităților ----------
 function resolve(hass) {
   const byKey = {};
@@ -96,6 +118,7 @@ function resolve(hass) {
     pmin: first("charger_min_charging_power"),
     pmax: first("charger_max_charging_power"),
   };
+  M.fc = resolveForecasts(hass);
   return M;
 }
 
@@ -352,7 +375,46 @@ ${C.rg.map(([e, n], i) => `<div class="rng"><div class="r"><span data-e="${e}">$
   }
 }
 
-for (const [n, c] of [["hsp-azi", HspAzi], ["hsp-putere", HspPutere], ["hsp-invertor", HspInvertor], ["hsp-statie", HspStatie]]) {
+// ---------- Prognoză producție ----------
+const DB_INSTALL = "https://my.home-assistant.io/redirect/hacs_repository/?owner=winkliii&repository=DynamicBattery&category=integration";
+class HspPrognoza extends Base {
+  build() {
+    const M = this.M, f = M.fc[0];
+    if (!f) {
+      this.html(`<span class="t"><ha-icon icon="mdi:weather-sunny-alert"></ha-icon>Prognoză producție</span>
+<div class="m" style="font-size:14px;line-height:1.5">Prognoza inclusă e oprită și nu ai altă prognoză. Pornește-o din opțiunile integrării (Prognoză producție → Automat) sau instalează <b>Dynamic Battery</b>: gratuită, P10 / P50 / P90 din Open-Meteo, învață din producția ta.</div>
+<a href="${DB_INSTALL}" target="_blank" rel="noreferrer" style="align-self:flex-start;background:#378ADD;color:#fff;text-decoration:none;padding:8px 14px;border-radius:10px;font-size:14px">Instalează Dynamic Battery</a>`);
+      return;
+    }
+    const one = (k) => f.ids[k]?.[0] || "";
+    this.html(`<div class="hd"><span class="t"><ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>Prognoză producție</span><span class="pill ok" data-e="${one("today")}"><i></i><span>${f.name}</span></span></div>
+<div><div class="hero"><div data-e="${M.d_pv || M.i_y || ""}"><div class="big" id="pr"></div><div class="m" id="prm">produs azi</div></div><div class="yd" data-e="${one("today")}"><b id="fc"></b><div class="m">prognoză azi</div></div></div>
+<div class="bar" style="margin-top:10px"><span id="fb" style="background:linear-gradient(90deg,#EF9F27,#1D9E75)"></span></div></div>
+<div class="g3"><div class="tile" data-e="${one("rem")}"><span class="m">Rămas azi</span><b id="rem"></b></div><div class="tile" data-e="${one("tom")}"><span class="m">Mâine</span><b id="tom"></b></div><div class="tile" data-e="${one("peak") || one("peakt")}"><span class="m">Vârf azi</span><b id="pk"></b></div></div>
+<div class="m" id="src"></div>`);
+  }
+  sumOf(f, k) { const l = f.ids[k] || []; if (!l.length) return NaN; const vals = l.map((id) => this.v(id)).filter((x) => !isNaN(x)); if (!vals.length) return NaN; return f.sum ? vals.reduce((a, b) => a + b, 0) : vals[0]; }
+  upd() {
+    const M = this.M, f = M.fc[0]; if (!f) return;
+    const pr = this.v(M.d_pv || M.i_y), fc = this.sumOf(f, "today");
+    this.$("pr").innerHTML = nf(pr, 1) + "<small>kWh</small>";
+    this.$("fc").textContent = nf(fc, 1) + " kWh";
+    this.$("fb").style.width = Math.min(100, Math.max(0, fc > 0 ? ((pr || 0) / fc) * 100 : 0)) + "%";
+    this.$("prm").textContent = fc > 0 && !isNaN(pr) ? "produs azi · " + nf(Math.min(999, (pr / fc) * 100), 0) + "% din prognoză" : "produs azi";
+    this.$("rem").innerHTML = nf(this.sumOf(f, "rem"), 1) + "<small>kWh</small>";
+    this.$("tom").innerHTML = nf(this.sumOf(f, "tom"), 1) + "<small>kWh</small>";
+    const pk = this.sumOf(f, "peak"), pt = this.s(f.ids.peakt?.[0])?.state, t = pt && !isNaN(Date.parse(pt)) ? new Date(pt).toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" }) : "";
+    this.$("pk").innerHTML = (isNaN(pk) ? "" : pf(pk) + " ") + (t ? `<small>la ${t}</small>` : isNaN(pk) ? "–" : "");
+    const bits = [];
+    const cal = this.v(f.ids.cal?.[0]);
+    if (!isNaN(cal)) bits.push("corecție învățată din producția ta ×" + nf(cal, 2));
+    const others = M.fc.slice(1).map((o) => o.name + " " + nf(this.sumOf(o, "today"), 1)).filter((x) => !/–$/.test(x));
+    if (others.length) bits.push("altele azi: " + others.join(" · ") + " kWh");
+    this.$("src").textContent = bits.join(" · ");
+  }
+}
+
+for (const [n, c] of [["hsp-prognoza", HspPrognoza], ["hsp-azi", HspAzi], ["hsp-putere", HspPutere], ["hsp-invertor", HspInvertor], ["hsp-statie", HspStatie]]) {
   if (!customElements.get(n)) customElements.define(n, c);
 }
 
@@ -388,6 +450,7 @@ class HuaweiSolarPlusPanel extends HTMLElement {
     if (M.d_pv || M.i_y) add("hsp-azi", true);
     if (M.e_pv || M.i_p) add("hsp-putere");
     if (M.i_st || M.i_p) add("hsp-invertor");
+    add("hsp-prognoza");
     if (M.c.st) add("hsp-statie");
     if (!this._cards.length) wrap.innerHTML = `<div class="empty full">Nu am găsit încă entități Huawei Solar Plus. Așteaptă prima citire a dispozitivelor.</div>`;
   }

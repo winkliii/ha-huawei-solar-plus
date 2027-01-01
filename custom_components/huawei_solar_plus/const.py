@@ -80,3 +80,8 @@ IMPORT_MANUAL = "manual"
 
 # Option: the "Fotovoltaic" page in the sidebar
 CONF_SHOW_PANEL = "show_panel"
+
+CONF_FORECAST = "forecast"
+FORECAST_AUTO = "auto"
+FORECAST_ON = "on"
+FORECAST_OFF = "off"

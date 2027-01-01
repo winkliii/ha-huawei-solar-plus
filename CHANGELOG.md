@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0
+
+- **Prognoza de producție inclusă** (motorul Dynamic Battery, MIT): pornește doar când nu există altă prognoză;
+  detectează kWp din optimizatoare / invertor și senzorul de producție; învață factorul de corecție și orientarea
+  panourilor din producția reală; senzori compatibili Solcast și prognoză în panoul Energie.
+- Cu altă prognoză instalată: anunț la instalare că nu e nevoie de prognoza inclusă.
+- Pagina Fotovoltaic: cardul **Prognoză producție** (Dynamic Battery, Solcast, Forecast.Solar, Open-Meteo sau
+  cea inclusă), cu celelalte surse pentru comparație.
+- Opțiunea *Prognoză producție* (Automat / Mereu pornită / Oprită).
+
 ## 0.3.0
 
 - Pagina **Fotovoltaic** în bara laterală, adăugată la instalare: Azi, Putere acum, Invertor, Stație de încărcare.

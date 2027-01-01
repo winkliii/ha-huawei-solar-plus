@@ -7,6 +7,7 @@ from contextlib import contextmanager
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
+import pytest
 from homeassistant.const import (
     CONF_HOST,
     CONF_PASSWORD,
@@ -516,3 +517,15 @@ async def setup_integration(
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
     return entry
+
+
+@pytest.fixture(autouse=True)
+def _no_builtin_forecast(request: pytest.FixtureRequest) -> Generator[None]:
+    """The built-in forecast calls Open-Meteo: off in tests, unless a test asks for it."""
+    if request.node.get_closest_marker("builtin_forecast"):
+        yield
+        return
+    with patch(
+        "custom_components.huawei_solar_plus.forecast.wanted", return_value=False
+    ):
+        yield

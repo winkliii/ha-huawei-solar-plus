@@ -46,6 +46,21 @@ rețea, casă), **Invertor** (stare, șiruri PV, tensiune, temperatură, putere 
 după tipul lor, deci merge oricum s-ar numi entitățile la tine, fără să configurezi nimic. Se ascunde din
 opțiunile integrării („Arată pagina Fotovoltaic în bara laterală”).
 
+## Prognoza de producție
+
+- **Ai deja o prognoză** (Dynamic Battery, Solcast, Forecast.Solar sau Open-Meteo Solar Forecast): la instalare
+  integrarea îți spune că nu e nevoie de altă prognoză, iar pagina Fotovoltaic o folosește pe a ta.
+- **Nu ai niciuna:** pornește singură **prognoza inclusă** — aceeași metodă ca Dynamic Battery (Open-Meteo,
+  gratuită, fără cont; P10 / P50 / P90 din ansambluri de modele meteo):
+  - **detectează sistemul**: puterea panourilor din optimizatoare (ex. 20 × SUN2000-450W-P2 = 9 kWp), altfel din
+    invertor; limita invertorului (tăierea la vârf); producția reală din EMMA sau din invertoare;
+  - **învață** din producția ta: factorul de corecție zilnic (mediana ultimelor 14 zile) și orientarea panourilor
+    (din forma producției în zilele senine, cu umbrele recunoscute) — te anunță când a învățat-o;
+  - senzori cu aceleași nume ca Solcast / Dynamic Battery (prognoză azi, mâine, rămasă, ora asta, vârf,
+    `detailedForecast`) și prognoza în panoul **Energie**.
+- Din opțiuni: *Prognoză producție* → Automat (implicit) / Mereu pornită / Oprită.
+
+
 ## Instalare (HACS)
 
 1. HACS → ⋮ → *Custom repositories* → `https://github.com/winkliii/ha-huawei-solar-plus`, tip *Integration*.
