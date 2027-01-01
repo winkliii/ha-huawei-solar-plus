@@ -26,8 +26,6 @@ from homeassistant.helpers.selector import (
     SerialPortSelector,
 )
 from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
-from tmodbus.exceptions import ModbusConnectionError
-
 from huawei_solar import (
     ConnectionException,
     ConnectionInterruptedException,
@@ -44,8 +42,8 @@ from huawei_solar.device import detect_device_type
 from huawei_solar.device.base import HuaweiSolarDeviceWithLogin
 from huawei_solar.exceptions import DeviceDetectionError
 from huawei_solar.modbus_client import create_scan_rtu_client, create_scan_tcp_client
+from tmodbus.exceptions import ModbusConnectionError
 
-from .migration import any_active_old_entry
 from .const import (
     CONF_BAUDRATE,
     CONF_ENABLE_PARAMETER_CONFIGURATION,
@@ -55,6 +53,7 @@ from .const import (
     DEFAULT_USERNAME,
     DOMAIN,
 )
+from .migration import any_active_old_entry
 
 _LOGGER = logging.getLogger(__name__)
 

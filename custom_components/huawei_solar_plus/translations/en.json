@@ -238,6 +238,12 @@
             },
             "storage_power_of_charge_from_grid": {
                 "name": "Grid charge maximum power"
+            },
+            "charger_meter_derating_charge_current": {
+                "name": "Current when meter is lost"
+            },
+            "charger_electricity_priority": {
+                "name": "Consumption priority"
             }
         },
         "select": {
@@ -1611,6 +1617,32 @@
             },
             "emma_tou_periods": {
                 "name": "TOU periods"
+            },
+            "charger_main_breaker_capacity": {
+                "name": "Main breaker capacity"
+            },
+            "charger_meter_connect_status": {
+                "name": "External meter",
+                "state": {
+                    "connected": "Connected",
+                    "disconnected": "Disconnected"
+                }
+            },
+            "charger_gun_rated_power": {
+                "name": "Connector rated power"
+            },
+            "charger_gun_lock_present": {
+                "name": "Connector lock hardware",
+                "state": {
+                    "present": "Present",
+                    "not_present": "Not present"
+                }
+            },
+            "charger_min_start_power": {
+                "name": "Minimum surplus start power"
+            },
+            "charger_session_energy": {
+                "name": "Charging session energy"
             }
         },
         "switch": {
@@ -1646,6 +1678,14 @@
             },
             "storage_ess_low_power": {
                 "name": "ESS low power"
+            }
+        },
+        "binary_sensor": {
+            "charger_vehicle_connected": {
+                "name": "Vehicle connected"
+            },
+            "charger_charging": {
+                "name": "Charging"
             }
         }
     },

@@ -14,7 +14,6 @@ from homeassistant.const import (
     UnitOfTemperature,
     UnitOfTime,
 )
-
 from huawei_solar import register_names as rn, register_values as rv
 
 from .types import HuaweiSolarSensorEntityDescription

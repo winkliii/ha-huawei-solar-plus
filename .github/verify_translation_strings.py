@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import ast
-from collections.abc import Iterator
 import json
-from pathlib import Path
 import re
 import sys
+from collections.abc import Iterator
+from pathlib import Path
 
 
 def normalize_translation_key(raw_key: str) -> str:

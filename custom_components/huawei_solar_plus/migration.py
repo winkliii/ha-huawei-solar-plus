@@ -73,7 +73,9 @@ def _same_installation(old: ConfigEntry, entry: ConfigEntry) -> bool:
         return old.data["host"] == entry.data["host"]
     if "host" not in old.data and "host" not in entry.data:
         # serial (RTU) connection: "port" is the serial device path
-        return bool(old.data.get("port")) and old.data.get("port") == entry.data.get("port")
+        return bool(old.data.get("port")) and old.data.get("port") == entry.data.get(
+            "port"
+        )
     return False
 
 
@@ -96,7 +98,9 @@ def any_active_old_entry(hass: HomeAssistant) -> bool:
 
 
 @callback
-def report_old_active(hass: HomeAssistant, entry: ConfigEntry, old: ConfigEntry) -> None:
+def report_old_active(
+    hass: HomeAssistant, entry: ConfigEntry, old: ConfigEntry
+) -> None:
     """Create a repair issue telling the user to disable the original entry."""
     ir.async_create_issue(
         hass,
@@ -192,9 +196,7 @@ def restore_deleted_entity_ids(
         old = deleted.get((ent.domain, ent.unique_id))
         if old is None or old.entity_id == ent.entity_id:
             continue
-        if ent_reg.async_is_registered(old.entity_id) or hass.states.get(
-            old.entity_id
-        ):
+        if ent_reg.async_is_registered(old.entity_id) or hass.states.get(old.entity_id):
             continue
         kwargs = {"new_entity_id": old.entity_id}
         if old.name is not None and ent.name is None:
@@ -226,7 +228,9 @@ def copy_device_settings(
     dev_reg = dr.async_get(hass)
     old_devices: dict[str, dr.DeviceEntry] = {}
     for old_entry in hass.config_entries.async_entries(OLD_DOMAIN):
-        for old_device in dr.async_entries_for_config_entry(dev_reg, old_entry.entry_id):
+        for old_device in dr.async_entries_for_config_entry(
+            dev_reg, old_entry.entry_id
+        ):
             for domain, ident in old_device.identifiers:
                 if domain == OLD_DOMAIN:
                     old_devices[ident] = old_device
@@ -250,7 +254,9 @@ def copy_device_settings(
 
 
 @callback
-def report_adoption(hass: HomeAssistant, entry: ConfigEntry, result: AdoptionResult) -> None:
+def report_adoption(
+    hass: HomeAssistant, entry: ConfigEntry, result: AdoptionResult
+) -> None:
     """Tell the user, once, what was taken over and what is left to do."""
     if not (result.moved or result.restored):
         return

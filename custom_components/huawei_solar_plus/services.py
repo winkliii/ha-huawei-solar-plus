@@ -25,8 +25,6 @@ from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.device_registry import Undefined
 from homeassistant.util.json import JsonObjectType
-from tmodbus.exceptions import IllegalDataValueError, IllegalFunctionError
-
 from huawei_solar import (
     ActiveAlarm,
     EMMADevice,
@@ -48,6 +46,7 @@ from huawei_solar.register_definitions.periods import (
     LG_RESU_TimeOfUsePeriod,
     PeakSettingPeriod,
 )
+from tmodbus.exceptions import IllegalDataValueError, IllegalFunctionError
 
 from .const import (
     CONF_ENABLE_PARAMETER_CONFIGURATION,

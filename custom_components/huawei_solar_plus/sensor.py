@@ -9,7 +9,6 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import ChildDeviceInfo, DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-
 from huawei_solar import (
     EMMADevice,
     HuaweiSolarDevice,
@@ -31,6 +30,7 @@ from huawei_solar.register_definitions.periods import (
     PeakSettingPeriod,
 )
 
+from .charger_session import SESSION_ENERGY, ChargerSessionEnergySensor
 from .const import TOU_CHARGE_FLAG_TOKENS
 from .sensor_descriptions import (
     BATTERIES_ENERGY_SENSOR_DESCRIPTIONS,
@@ -408,12 +408,19 @@ def create_smart_ac_gun_entities(
     """Create SmartAcGun sensor entities."""
     assert isinstance(ucs.device, SmartAcGunDevice)
 
-    return [
+    entities: list[Any] = [
         HuaweiSolarSensorEntity(
             ucs.update_coordinator, entity_description, ucs.device_info
         )
         for entity_description in SMART_AC_GUN_SENSOR_DESCRIPTIONS
     ]
+    # Huawei Solar Plus: energy of the current / last charging session
+    entities.append(
+        ChargerSessionEnergySensor(
+            ucs.update_coordinator, SESSION_ENERGY, ucs.device_info
+        )
+    )
+    return entities
 
 
 def create_smartguard_entities(

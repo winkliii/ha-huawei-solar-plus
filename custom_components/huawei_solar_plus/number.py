@@ -21,7 +21,6 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import ChildDeviceInfo, DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-
 from huawei_solar import (
     EMMADevice,
     HuaweiSolarDevice,
@@ -338,6 +337,26 @@ SMART_AC_GUN_NUMBER_DESCRIPTIONS: tuple[HuaweiSolarNumberEntityDescription, ...]
         native_step=0.1,
         native_unit_of_measurement=UnitOfPower.KILO_WATT,
         entity_category=EntityCategory.CONFIG,
+    ),
+    # Huawei Solar Plus
+    HuaweiSolarNumberEntityDescription(
+        key=rn.CHARGER_METER_DERATING_CHARGE_CURRENT,
+        native_min_value=6,
+        native_max_value=32,
+        native_step=1,
+        icon="mdi:meter-electric-outline",
+        native_unit_of_measurement=UnitOfElectricCurrent.AMPERE,
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+    ),
+    HuaweiSolarNumberEntityDescription(
+        key=rn.CHARGER_ELECTRICITY_PRIORITY,
+        native_min_value=1,
+        native_max_value=100,
+        native_step=1,
+        icon="mdi:sort-numeric-ascending",
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
     ),
 )
 

@@ -13,7 +13,6 @@ from homeassistant.helpers.update_coordinator import (
     CoordinatorEntity,
     DataUpdateCoordinator,
 )
-
 from huawei_solar import (
     ConnectionInterruptedException,
     EncodeError,

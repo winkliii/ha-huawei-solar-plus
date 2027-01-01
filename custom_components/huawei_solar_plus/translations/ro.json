@@ -238,6 +238,12 @@
             },
             "storage_power_of_charge_from_grid": {
                 "name": "Putere maximă de încărcare din rețea"
+            },
+            "charger_meter_derating_charge_current": {
+                "name": "Curent la pierderea contorului"
+            },
+            "charger_electricity_priority": {
+                "name": "Prioritate consum"
             }
         },
         "select": {
@@ -1611,6 +1617,32 @@
             },
             "emma_tou_periods": {
                 "name": "Perioade TOU"
+            },
+            "charger_main_breaker_capacity": {
+                "name": "Capacitate siguranță principală"
+            },
+            "charger_meter_connect_status": {
+                "name": "Contor extern",
+                "state": {
+                    "connected": "Conectat",
+                    "disconnected": "Deconectat"
+                }
+            },
+            "charger_gun_rated_power": {
+                "name": "Putere nominală conector"
+            },
+            "charger_gun_lock_present": {
+                "name": "Încuietoare conector",
+                "state": {
+                    "present": "Există",
+                    "not_present": "Nu există"
+                }
+            },
+            "charger_min_start_power": {
+                "name": "Putere minimă de pornire din surplus"
+            },
+            "charger_session_energy": {
+                "name": "Energie sesiune de încărcare"
             }
         },
         "switch": {
@@ -1646,6 +1678,14 @@
             },
             "storage_ess_low_power": {
                 "name": "Putere redusă ESS"
+            }
+        },
+        "binary_sensor": {
+            "charger_vehicle_connected": {
+                "name": "Mașină conectată"
+            },
+            "charger_charging": {
+                "name": "Se încarcă"
             }
         }
     },

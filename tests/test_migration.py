@@ -111,8 +111,7 @@ async def test_takes_over_entities_of_disabled_original(hass: HomeAssistant) -> 
     assert taken.name == "PV acum"
     assert hass.states.get("sensor.inverter_input_power") is not None
     assert (
-        ent_reg.async_get(legacy.entity_id).unique_id
-        == f"{SERIAL}_charger_temperature"
+        ent_reg.async_get(legacy.entity_id).unique_id == f"{SERIAL}_charger_temperature"
     )
     # Nothing left on the original entry, no duplicate "_2" entity.
     assert not er.async_entries_for_config_entry(ent_reg, old.entry_id)

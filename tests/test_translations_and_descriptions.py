@@ -20,7 +20,9 @@ from custom_components.huawei_solar_plus import (
 )
 from custom_components.huawei_solar_plus.const import SERVICES
 
-INTEGRATION_DIR = Path(__file__).parent.parent / "custom_components" / "huawei_solar_plus"
+INTEGRATION_DIR = (
+    Path(__file__).parent.parent / "custom_components" / "huawei_solar_plus"
+)
 STRINGS_PATH = INTEGRATION_DIR / "strings.json"
 EN_TRANSLATIONS_PATH = INTEGRATION_DIR / "translations" / "en.json"
 SERVICES_YAML_PATH = INTEGRATION_DIR / "services.yaml"

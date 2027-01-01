@@ -10,7 +10,6 @@ from homeassistant.const import (
     UnitOfEnergy,
     UnitOfPower,
 )
-
 from huawei_solar import register_names as rn, register_values as rv
 
 from .types import HuaweiSolarSensorEntityDescription

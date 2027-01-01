@@ -21,12 +21,6 @@ from homeassistant.helpers import (
 from homeassistant.helpers.device_registry import ChildDeviceInfo, DeviceInfo, Undefined
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.typing import ConfigType
-from tmodbus.exceptions import (
-    IllegalDataAddressError,
-    IllegalDataValueError,
-    IllegalFunctionError,
-)
-
 from huawei_solar import (
     ConnectionException,
     ConnectionInterruptedException,
@@ -51,10 +45,17 @@ from huawei_solar import (
 )
 from huawei_solar.device.base import HuaweiSolarDevice, HuaweiSolarDeviceWithLogin
 from huawei_solar.modbus_pdu import PermissionDeniedError
+from tmodbus.exceptions import (
+    IllegalDataAddressError,
+    IllegalDataValueError,
+    IllegalFunctionError,
+)
 
+from . import migration
 from .const import (
     CONF_BAUDRATE,
     CONF_ENABLE_PARAMETER_CONFIGURATION,
+    CONF_PROBE_CHARGER_CONNECTOR,
     CONF_SLAVE_IDS,
     CONFIGURATION_UPDATE_INTERVAL,
     DEFAULT_BAUDRATE,
@@ -65,7 +66,6 @@ from .const import (
     POWER_METER_UPDATE_INTERVAL,
     SUB_DEVICE_RETRY_INTERVAL,
 )
-from . import migration
 from .number import get_number_registers
 from .select import get_select_registers
 from .sensor import (
@@ -138,6 +138,7 @@ _MIGRATED_UNIQUE_ID_SUFFIXES: dict[str, str] = {
 migration.register_old_suffixes(_MIGRATED_UNIQUE_ID_SUFFIXES)
 
 PLATFORMS: list[Platform] = [
+    Platform.BINARY_SENSOR,
     Platform.BUTTON,
     Platform.NUMBER,
     Platform.SELECT,
@@ -279,7 +280,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: HuaweiSolarConfigEntry) 
 
             # Sorted, so that an SCharger is always set up before the SmartAcGun(s)
             # that follow it, whatever order the slave IDs were entered in.
-            for extra_unit_id in sorted(entry.data[CONF_SLAVE_IDS][1:]):
+            pending_unit_ids = sorted(entry.data[CONF_SLAVE_IDS][1:])
+            configured_unit_ids = set(entry.data[CONF_SLAVE_IDS])
+            probed_unit_ids: set[int] = set()
+            found_connector_unit_ids: list[int] = []
+            while pending_unit_ids:
+                extra_unit_id = pending_unit_ids.pop(0)
+                is_probe = extra_unit_id in probed_unit_ids
                 try:
                     sub_device = await create_sub_device_instance(
                         primary_device, extra_unit_id
@@ -288,6 +295,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: HuaweiSolarConfigEntry) 
                     # The connection to the primary device is broken: retry the whole setup.
                     raise
                 except (HuaweiSolarException, TimeoutError) as err:
+                    if is_probe:
+                        _LOGGER.debug(
+                            "No charger connector answers at unit_id %s: %r",
+                            extra_unit_id,
+                            err,
+                        )
+                        continue
                     # A sub-device that does not respond (e.g. an EV charger on a circuit
                     # without power) must not prevent the primary device and the other
                     # sub-devices from being set up.
@@ -313,6 +327,27 @@ async def async_setup_entry(hass: HomeAssistant, entry: HuaweiSolarConfigEntry) 
                         )
                         await sub_device.stop()
                         continue
+                if is_probe and not isinstance(sub_device, SmartAcGunDevice):
+                    await sub_device.stop()
+                    continue
+                if is_probe:
+                    found_connector_unit_ids.append(extra_unit_id)
+                if (
+                    isinstance(sub_device, SChargerDevice)
+                    and CONF_PROBE_CHARGER_CONNECTOR not in entry.data
+                ):
+                    # Huawei Solar Plus: the connector (SmartAcGun) of an SCharger
+                    # answers at the next unit ID. Without it only ~12 charger
+                    # entities exist (no power, session, current, lock, mode...).
+                    # Probe it once when the user did not configure it.
+                    connector_unit_id = extra_unit_id + 1
+                    if (
+                        connector_unit_id not in configured_unit_ids
+                        and connector_unit_id not in probed_unit_ids
+                        and connector_unit_id <= 247
+                    ):
+                        probed_unit_ids.add(connector_unit_id)
+                        pending_unit_ids.insert(0, connector_unit_id)
                 initialized_devices.append(sub_device)
                 parent_device_id: str | None = None
                 if isinstance(sub_device, SmartAcGunDevice):
@@ -340,6 +375,19 @@ async def async_setup_entry(hass: HomeAssistant, entry: HuaweiSolarConfigEntry) 
                 device_datas.append(sub_device_data)
 
             entry.runtime_data = device_datas
+            if probed_unit_ids:
+                # Remember the outcome: probe only once, keep found connectors.
+                hass.config_entries.async_update_entry(
+                    entry,
+                    data={
+                        **entry.data,
+                        CONF_SLAVE_IDS: [
+                            *entry.data[CONF_SLAVE_IDS],
+                            *found_connector_unit_ids,
+                        ],
+                        CONF_PROBE_CHARGER_CONNECTOR: sorted(probed_unit_ids),
+                    },
+                )
         except ConnectionInterruptedException as err:
             host = entry.data.get(CONF_HOST) or entry.data.get(CONF_PORT)
             raise ConfigEntryNotReady(

@@ -10,7 +10,6 @@ from homeassistant.const import (
     UnitOfPower,
     UnitOfTemperature,
 )
-
 from huawei_solar import register_names as rn, register_values as rv
 
 from .types import HuaweiSolarSensorEntityDescription
@@ -18,6 +17,14 @@ from .types import HuaweiSolarSensorEntityDescription
 CHARGER_CONFIGURATION_SENSOR_DESCRIPTIONS: tuple[
     HuaweiSolarSensorEntityDescription, ...
 ] = (
+    # Huawei Solar Plus: installation setting, shown read-only on purpose
+    # (a wrong value can overload the main breaker).
+    HuaweiSolarSensorEntityDescription(
+        key=rn.CHARGER_MAIN_BREAKER_CAPACITY,
+        native_unit_of_measurement=UnitOfElectricCurrent.AMPERE,
+        device_class=SensorDeviceClass.CURRENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
     HuaweiSolarSensorEntityDescription(
         key=rn.CHARGER_CONTACTOR_CONTROL_MODE,
         device_class=SensorDeviceClass.ENUM,
@@ -115,6 +122,13 @@ CHARGER_SENSOR_DESCRIPTIONS: tuple[HuaweiSolarSensorEntityDescription, ...] = (
             "none" if value == rv.ChargerChargingWaitReason.UNKNOWN else value
         ),
     ),
+    # Huawei Solar Plus
+    HuaweiSolarSensorEntityDescription(
+        key=rn.CHARGER_METER_CONNECT_STATUS,
+        device_class=SensorDeviceClass.ENUM,
+        options=[s.name.lower() for s in rv.ChargerMeterConnectStatus],
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
     HuaweiSolarSensorEntityDescription(
         key=rn.CHARGER_INDICATOR_LIGHT_STATUS,
         device_class=SensorDeviceClass.ENUM,
@@ -124,6 +138,14 @@ CHARGER_SENSOR_DESCRIPTIONS: tuple[HuaweiSolarSensorEntityDescription, ...] = (
 
 
 SMART_AC_GUN_SENSOR_DESCRIPTIONS: tuple[HuaweiSolarSensorEntityDescription, ...] = (
+    # Huawei Solar Plus
+    HuaweiSolarSensorEntityDescription(
+        key=rn.CHARGER_GUN_RATED_POWER,
+        native_unit_of_measurement=UnitOfPower.KILO_WATT,
+        device_class=SensorDeviceClass.POWER,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+    ),
     HuaweiSolarSensorEntityDescription(
         key=rn.CHARGER_GUN_WORK_STATUS,
         device_class=SensorDeviceClass.ENUM,
@@ -226,5 +248,20 @@ SMART_AC_GUN_SENSOR_DESCRIPTIONS: tuple[HuaweiSolarSensorEntityDescription, ...]
         key=rn.CHARGER_CHARGING_METHOD,
         device_class=SensorDeviceClass.ENUM,
         options=[s.name.lower() for s in rv.ChargerChargingMethod],
+    ),
+    # Huawei Solar Plus
+    HuaweiSolarSensorEntityDescription(
+        key=rn.CHARGER_GUN_LOCK_PRESENT,
+        device_class=SensorDeviceClass.ENUM,
+        options=[s.name.lower() for s in rv.ChargerGunLockPresence],
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+    ),
+    HuaweiSolarSensorEntityDescription(
+        key=rn.CHARGER_MIN_START_POWER,
+        native_unit_of_measurement=UnitOfPower.KILO_WATT,
+        device_class=SensorDeviceClass.POWER,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
     ),
 )
