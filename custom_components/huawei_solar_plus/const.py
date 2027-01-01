@@ -77,3 +77,6 @@ SERVICES = (
 # Config flow: take over an original Huawei Solar entry
 CONF_IMPORT_FROM = "import_from"
 IMPORT_MANUAL = "manual"
+
+# Option: the "Fotovoltaic" page in the sidebar
+CONF_SHOW_PANEL = "show_panel"

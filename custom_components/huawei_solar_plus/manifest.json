@@ -2,6 +2,9 @@
   "domain": "huawei_solar_plus",
   "name": "Huawei Solar Plus",
   "after_dependencies": [
+    "frontend",
+    "http",
+    "panel_custom",
     "usb"
   ],
   "codeowners": [
@@ -19,5 +22,5 @@
   "requirements": [
     "huawei-solar==3.3.0b2"
   ],
-  "version": "0.2.0"
+  "version": "0.3.0"
 }

@@ -51,7 +51,7 @@ from tmodbus.exceptions import (
     IllegalFunctionError,
 )
 
-from . import migration
+from . import migration, panel
 from .const import (
     CONF_BAUDRATE,
     CONF_ENABLE_PARAMETER_CONFIGURATION,
@@ -417,6 +417,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: HuaweiSolarConfigEntry) 
         migration.copy_device_settings(hass, entry, adoption)
         migration.report_adoption(hass, entry, adoption)
         hass.data.setdefault(DOMAIN, {})[f"adoption_{entry.entry_id}"] = adoption
+        await panel.async_update_panel(hass)
 
         # The first refresh of a configuration coordinator only reads the registers of entities that
         # are enabled by default, so entities the user enabled stay unavailable until the next refresh
@@ -517,8 +518,17 @@ async def async_unload_entry(
         device_datas: list[HuaweiSolarDeviceData] = entry.runtime_data
         for device_data in reversed(device_datas):
             await device_data.device.stop()
+    # A disabled entry no longer wants the Fotovoltaic page.
+    await panel.async_update_panel(hass)
 
     return unload_ok
+
+
+async def async_remove_entry(
+    hass: HomeAssistant, entry: HuaweiSolarConfigEntry
+) -> None:
+    """Remove the Fotovoltaic page when the last entry that wanted it is gone."""
+    await panel.async_update_panel(hass)
 
 
 async def async_remove_config_entry_device(

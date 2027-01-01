@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- Pagina **Fotovoltaic** în bara laterală, adăugată la instalare: Azi, Putere acum, Invertor, Stație de încărcare.
+  Entitățile se găsesc automat; se poate ascunde din opțiuni.
+
 ## 0.2.0
 
 - Instalare: dacă integrarea originală **Huawei Solar** e instalată, primul pas oferă „Preia de la Huawei Solar”:

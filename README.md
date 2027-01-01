@@ -37,6 +37,15 @@ Ajută la scăderea tensiunii în rețea (invertorul nu mai reduce puterea din c
 
 **Grid code, AFCI și resetarea din fabrică nu sunt disponibile în nicio formă** (nici entitate, nici serviciu).
 
+## Pagina „Fotovoltaic”
+
+La instalare, integrarea adaugă singură în bara laterală pagina **Fotovoltaic**, cu carduri în stil modern:
+**Azi** (produs, consum, cumpărat / trimis în rețea, baterie, autoconsum), **Putere acum** (panouri, baterie,
+rețea, casă), **Invertor** (stare, șiruri PV, tensiune, temperatură, putere maximă de încărcare a bateriei) și
+**Stație de încărcare** (dacă există; setările sunt restrânse sub „Setări stație”). Entitățile se găsesc singure
+după tipul lor, deci merge oricum s-ar numi entitățile la tine, fără să configurezi nimic. Se ascunde din
+opțiunile integrării („Arată pagina Fotovoltaic în bara laterală”).
+
 ## Instalare (HACS)
 
 1. HACS → ⋮ → *Custom repositories* → `https://github.com/winkliii/ha-huawei-solar-plus`, tip *Integration*.

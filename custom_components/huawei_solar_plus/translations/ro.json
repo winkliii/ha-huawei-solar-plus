@@ -2115,7 +2115,11 @@
                 "description": "**Putere reactivă:** schimbarea factorului de putere / setărilor Q-U poate scădea tensiunea la punctul de racordare, dar regulile de racordare ale operatorului de rețea (operatorul de distribuție, de ex. DEER, și reglementările ANRE) pot cere valori anume. Schimbă-le doar cu valori acceptate de operator. Setările controlate de EMMA rămân doar citire. După o schimbare valoarea e citită înapoi; dacă altceva (de ex. EMMA) o suprascrie, primești o notificare în Reparații și NU se rescrie automat. Grid code, AFCI și resetarea din fabrică nu sunt disponibile niciodată.",
                 "data": {
                     "adopt_entities": "Preia entitățile integrării originale Huawei Solar (aceleași ID-uri)",
-                    "allow_reactive_power_write": "Permite modificarea puterii reactive (factor de putere, Q/S, praguri Q-U)"
+                    "allow_reactive_power_write": "Permite modificarea puterii reactive (factor de putere, Q/S, praguri Q-U)",
+                    "show_panel": "Arată pagina „Fotovoltaic” în bara laterală"
+                },
+                "data_description": {
+                    "show_panel": "O pagină gata făcută cu energia de azi, puterea acum, invertorul și stația de încărcare, găsite automat din entitățile integrării."
                 }
             }
         }

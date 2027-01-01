@@ -2115,7 +2115,11 @@
                 "description": "**Reactive power:** changing the power factor / Q-U settings can lower the voltage at your grid connection point, but your grid operator's connection rules (in Romania: the distribution operator, e.g. DEER, and ANRE rules) may require specific values. Change them only with values accepted by your operator. Settings held by the EMMA stay read-only. After a change, the value is read back; if something (e.g. the EMMA) overwrites it, you get a repair notice and it is NOT written again automatically. Grid code, AFCI and factory reset are never available.",
                 "data": {
                     "adopt_entities": "Take over the entities of the original Huawei Solar integration (same entity IDs)",
-                    "allow_reactive_power_write": "Allow changing reactive power (power factor, Q/S, Q-U thresholds)"
+                    "allow_reactive_power_write": "Allow changing reactive power (power factor, Q/S, Q-U thresholds)",
+                    "show_panel": "Show the “Fotovoltaic” page in the sidebar"
+                },
+                "data_description": {
+                    "show_panel": "A ready-made page with today's energy, the power flow, the inverter and the charging station, found automatically from this integration's entities."
                 }
             }
         }

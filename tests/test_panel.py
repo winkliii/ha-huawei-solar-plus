@@ -1,0 +1,55 @@
+"""Tests for the Fotovoltaic page in the sidebar."""
+
+from __future__ import annotations
+
+from unittest.mock import AsyncMock, MagicMock, patch
+
+from homeassistant.core import HomeAssistant
+
+from custom_components.huawei_solar_plus import panel
+from custom_components.huawei_solar_plus.const import CONF_SHOW_PANEL
+
+from .conftest import make_config_entry
+
+
+def _with_frontend(hass: HomeAssistant):
+    hass.config.components.add("frontend")
+    hass.http = MagicMock()
+    hass.http.async_register_static_paths = AsyncMock()
+
+
+async def test_panel_shown_by_default_and_removed_when_off(hass: HomeAssistant) -> None:
+    """The page appears with the default options and goes away when turned off."""
+    _with_frontend(hass)
+    entry = make_config_entry(slave_ids=[1])
+    entry.add_to_hass(hass)
+
+    with (
+        patch.object(panel.panel_custom, "async_register_panel", AsyncMock()) as reg,
+        patch.object(panel.frontend, "async_remove_panel") as rem,
+    ):
+        await panel.async_update_panel(hass)
+        await panel.async_update_panel(hass)  # idempotent
+        reg.assert_awaited_once()
+        kwargs = reg.await_args.kwargs
+        assert kwargs["frontend_url_path"] == panel.PANEL_URL_PATH
+        assert kwargs["webcomponent_name"] == panel.PANEL_COMPONENT
+        assert kwargs["module_url"].startswith(panel.STATIC_URL + "/")
+        hass.http.async_register_static_paths.assert_awaited_once()
+
+        hass.config_entries.async_update_entry(entry, options={CONF_SHOW_PANEL: False})
+        await panel.async_update_panel(hass)
+        rem.assert_called_once_with(hass, panel.PANEL_URL_PATH)
+
+
+async def test_no_panel_without_frontend(hass: HomeAssistant) -> None:
+    """Without the frontend (e.g. headless setups) nothing is registered."""
+    make_config_entry(slave_ids=[1]).add_to_hass(hass)
+    with patch.object(panel.panel_custom, "async_register_panel", AsyncMock()) as reg:
+        await panel.async_update_panel(hass)
+    reg.assert_not_awaited()
+
+
+def test_panel_script_is_shipped() -> None:
+    """The web component file exists where the static path points."""
+    assert (panel._FRONTEND_DIR / f"{panel.PANEL_COMPONENT}.js").is_file()

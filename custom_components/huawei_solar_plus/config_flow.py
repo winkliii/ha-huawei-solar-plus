@@ -52,6 +52,7 @@ from .const import (
     CONF_BAUDRATE,
     CONF_ENABLE_PARAMETER_CONFIGURATION,
     CONF_IMPORT_FROM,
+    CONF_SHOW_PANEL,
     CONF_SLAVE_IDS,
     DEFAULT_BAUDRATE,
     DEFAULT_PORT,
@@ -1448,6 +1449,10 @@ class HuaweiSolarPlusOptionsFlow(config_entries.OptionsFlowWithReload):
                     vol.Optional(
                         CONF_ADOPT_ENTITIES,
                         default=options.get(CONF_ADOPT_ENTITIES, True),
+                    ): bool,
+                    vol.Optional(
+                        CONF_SHOW_PANEL,
+                        default=options.get(CONF_SHOW_PANEL, True),
                     ): bool,
                     vol.Optional(
                         CONF_ALLOW_REACTIVE_WRITE,
