@@ -15,6 +15,8 @@ DEFAULT_BAUDRATE = 9600
 CONF_SLAVE_IDS = "slave_ids"
 CONF_ENABLE_PARAMETER_CONFIGURATION = "enable_parameter_configuration"
 CONF_BAUDRATE = "baudrate"
+# take over the entities (entity IDs, history) of the original huawei_solar integration
+CONF_ADOPT_ENTITIES = "adopt_entities"
 
 INVERTER_UPDATE_INTERVAL = timedelta(seconds=30)
 POWER_METER_UPDATE_INTERVAL = timedelta(seconds=30)

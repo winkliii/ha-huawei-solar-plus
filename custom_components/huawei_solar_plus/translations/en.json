@@ -6,7 +6,8 @@
             "reconfigure_successful": "Re-configuration was successful",
             "unique_id_mismatch": "The serial number of the device does not match the previous serial number.",
             "already_in_progress": "Configuration flow is already in progress",
-            "cannot_connect": "Failed to connect"
+            "cannot_connect": "Failed to connect",
+            "old_integration_active": "The original **Huawei Solar** integration is still enabled. Disable it first (Settings → Devices & services → Huawei Solar → ⋮ → Disable), then add Huawei Solar Plus. Both must never poll the device at the same time; the entities of the original integration are taken over, with the same entity IDs."
         },
         "error": {
             "cannot_connect": "Failed to connect",
@@ -1974,6 +1975,16 @@
                 "hour_power": "Hourly energy yield",
                 "month_power": "Monthly energy yield"
             }
+        }
+    },
+    "issues": {
+        "old_integration_active": {
+            "title": "Disable the original Huawei Solar integration",
+            "description": "Huawei Solar Plus ({title}) will not connect while the original integration ({old_title}) is enabled for the same device: the device accepts only a few Modbus connections. Disable the original integration (do not delete it yet). Huawei Solar Plus then starts by itself within a minute and takes over its entities with the same entity IDs."
+        },
+        "entities_adopted": {
+            "title": "Entities taken over from Huawei Solar",
+            "description": "{moved} entities were moved from the original Huawei Solar integration and {restored} got their previous entity ID back. Dashboards, automations and history keep working. You can now delete the disabled original Huawei Solar integration. Note: its services are now called `huawei_solar_plus.*` instead of `huawei_solar.*`."
         }
     }
 }

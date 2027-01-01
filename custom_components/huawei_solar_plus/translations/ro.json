@@ -6,7 +6,8 @@
             "reconfigure_successful": "Reconfigurarea a reușit",
             "unique_id_mismatch": "Numărul de serie al dispozitivului nu se potrivește cu numărul de serie anterior.",
             "already_in_progress": "Fluxul de configurare este deja în curs",
-            "cannot_connect": "Conectarea a eșuat"
+            "cannot_connect": "Conectarea a eșuat",
+            "old_integration_active": "Integrarea originală **Huawei Solar** e încă activă. Dezactiveaz-o întâi (Setări → Dispozitive și servicii → Huawei Solar → ⋮ → Dezactivează), apoi adaugă Huawei Solar Plus. Cele două nu trebuie să citească dispozitivul în același timp; entitățile integrării vechi sunt preluate, cu aceleași ID-uri."
         },
         "error": {
             "cannot_connect": "Conectarea a eșuat",
@@ -1974,6 +1975,16 @@
                 "hour_power": "Energie produsă pe oră",
                 "month_power": "Energie produsă pe lună"
             }
+        }
+    },
+    "issues": {
+        "old_integration_active": {
+            "title": "Dezactivează integrarea originală Huawei Solar",
+            "description": "Huawei Solar Plus ({title}) nu se conectează cât timp integrarea originală ({old_title}) e activă pentru același dispozitiv: dispozitivul acceptă doar câteva conexiuni Modbus. Dezactivează integrarea originală (nu o șterge încă). Huawei Solar Plus pornește singură într-un minut și îi preia entitățile cu aceleași ID-uri."
+        },
+        "entities_adopted": {
+            "title": "Entități preluate din Huawei Solar",
+            "description": "{moved} entități au fost mutate din integrarea originală Huawei Solar și {restored} și-au primit înapoi ID-ul vechi. Panourile, automatizările și istoricul merg mai departe. Acum poți șterge integrarea originală Huawei Solar (cea dezactivată). Atenție: serviciile se numesc acum `huawei_solar_plus.*` în loc de `huawei_solar.*`."
         }
     }
 }

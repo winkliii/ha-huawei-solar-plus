@@ -65,6 +65,7 @@ from .const import (
     POWER_METER_UPDATE_INTERVAL,
     SUB_DEVICE_RETRY_INTERVAL,
 )
+from . import migration
 from .number import get_number_registers
 from .select import get_select_registers
 from .sensor import (
@@ -134,6 +135,8 @@ _MIGRATED_UNIQUE_ID_SUFFIXES: dict[str, str] = {
     "charger_temperature_sensor": "charger_temperature",
 }
 
+migration.register_old_suffixes(_MIGRATED_UNIQUE_ID_SUFFIXES)
+
 PLATFORMS: list[Platform] = [
     Platform.BUTTON,
     Platform.NUMBER,
@@ -196,6 +199,19 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
 async def async_setup_entry(hass: HomeAssistant, entry: HuaweiSolarConfigEntry) -> bool:
     """Set up Huawei Solar from a config entry."""
+
+    # The gateway (inverter / SDongle / EMMA / SmartLogger) accepts only a few
+    # Modbus connections: never poll at the same time as the original
+    # Huawei Solar integration. Retried by Home Assistant until it is disabled.
+    if old_entries := migration.active_old_entries(hass, entry):
+        migration.report_old_active(hass, entry, old_entries[0])
+        raise ConfigEntryNotReady(
+            f"The original Huawei Solar integration ({old_entries[0].title}) is still "
+            "enabled for this device. Disable it first: both must not poll the device "
+            "at the same time."
+        )
+    migration.clear_old_active(hass, entry)
+    adoption = migration.adopt_disabled_entries(hass, entry)
 
     client = None
     initialized_devices: list[HuaweiSolarDevice] = []
@@ -348,6 +364,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: HuaweiSolarConfigEntry) 
             ) from err
 
         await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+
+        migration.restore_deleted_entity_ids(hass, entry, adoption)
+        migration.copy_device_settings(hass, entry, adoption)
+        migration.report_adoption(hass, entry, adoption)
+        hass.data.setdefault(DOMAIN, {})[f"adoption_{entry.entry_id}"] = adoption
 
         # The first refresh of a configuration coordinator only reads the registers of entities that
         # are enabled by default, so entities the user enabled stay unavailable until the next refresh

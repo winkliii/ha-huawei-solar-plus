@@ -45,6 +45,7 @@ from huawei_solar.device.base import HuaweiSolarDeviceWithLogin
 from huawei_solar.exceptions import DeviceDetectionError
 from huawei_solar.modbus_client import create_scan_rtu_client, create_scan_tcp_client
 
+from .migration import any_active_old_entry
 from .const import (
     CONF_BAUDRATE,
     CONF_ENABLE_PARAMETER_CONFIGURATION,
@@ -561,6 +562,12 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Step when user initializes an integration."""
+        if self.source == config_entries.SOURCE_USER and any_active_old_entry(
+            self.hass
+        ):
+            # Setting up would open a second Modbus connection to a device that
+            # the original integration is already polling.
+            return self.async_abort(reason="old_integration_active")
         if user_input is not None:
             if user_input[CONF_TYPE] == "serial":
                 return await self.async_step_setup_serial()
