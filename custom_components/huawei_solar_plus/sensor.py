@@ -30,9 +30,9 @@ from huawei_solar.register_definitions.periods import (
     PeakSettingPeriod,
 )
 
-from .emma_held import HeldByEmmaSensor
 from .charger_session import SESSION_ENERGY, ChargerSessionEnergySensor
 from .const import TOU_CHARGE_FLAG_TOKENS
+from .emma_held import HeldByEmmaSensor
 from .sensor_descriptions import (
     BATTERIES_ENERGY_SENSOR_DESCRIPTIONS,
     BATTERIES_SENSOR_DESCRIPTIONS,

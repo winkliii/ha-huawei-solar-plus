@@ -11,7 +11,6 @@ from __future__ import annotations
 from homeassistant.components.sensor import SensorEntity, SensorEntityDescription
 from homeassistant.const import EntityCategory
 from homeassistant.helpers.device_registry import DeviceInfo
-
 from huawei_solar import SUN2000Device
 from huawei_solar.device import sun2000 as _sun2000
 

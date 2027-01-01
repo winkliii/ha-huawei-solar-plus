@@ -35,13 +35,13 @@ from huawei_solar import (
 
 from .const import CONF_ENABLE_PARAMETER_CONFIGURATION
 from .types import (
+    HELD_ATTRIBUTES,
     HuaweiSolarConfigEntry,
     HuaweiSolarCoordinatorEntity,
     HuaweiSolarDeviceData,
     HuaweiSolarEntityContext,
     HuaweiSolarEntityDescription,
     HuaweiSolarInverterData,
-    HELD_ATTRIBUTES,
     is_held_by_energy_manager,
 )
 from .update_coordinator import HuaweiSolarUpdateCoordinator
