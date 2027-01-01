@@ -15970,6 +15970,61 @@
     'state': 'unavailable',
   })
 # ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_curve_reactive_power_adjustment_time-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('huawei_solar_plus', 'HV2210000001')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.inverter_curve_reactive_power_adjustment_time',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Curve reactive power adjustment time',
+    'options': dict({
+      'sensor': dict({
+        'suggested_display_precision': 2,
+      }),
+    }),
+    'original_device_class': <SensorDeviceClass.DURATION: 'duration'>,
+    'original_icon': None,
+    'original_name': 'Curve reactive power adjustment time',
+    'platform': 'huawei_solar_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'characteristic_curve_reactive_power_adjustment_time',
+    'unique_id': 'HV2210000001_characteristic_curve_reactive_power_adjustment_time',
+    'unit_of_measurement': <UnitOfTime.SECONDS: 's'>,
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_curve_reactive_power_adjustment_time-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'duration',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Inverter Curve reactive power adjustment time',
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTime.SECONDS: 's'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.inverter_curve_reactive_power_adjustment_time',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unavailable',
+  })
+# ---
 # name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_daily_yield-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
@@ -16238,6 +16293,57 @@
     'last_reported': <ANY>,
     'last_updated': <ANY>,
     'state': '97.5',
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_grid_code-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('huawei_solar_plus', 'HV2210000001')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.inverter_grid_code',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Grid code',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:transmission-tower',
+    'original_name': 'Grid code',
+    'platform': 'huawei_solar_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'grid_code',
+    'unique_id': 'HV2210000001_grid_code',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_grid_code-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Inverter Grid code',
+      <EntityStateAttribute.ICON: 'icon'>: 'mdi:transmission-tower',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.inverter_grid_code',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unavailable',
   })
 # ---
 # name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_grid_frequency-entry]
@@ -17090,6 +17196,57 @@
     'state': 'unavailable',
   })
 # ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_night_reactive_power_compensation_q_s-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('huawei_solar_plus', 'HV2210000001')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.inverter_night_reactive_power_compensation_q_s',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Night reactive power compensation (Q/S)',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:weather-night',
+    'original_name': 'Night reactive power compensation (Q/S)',
+    'platform': 'huawei_solar_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'reactive_power_compensation_at_night',
+    'unique_id': 'HV2210000001_reactive_power_compensation_at_night',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_night_reactive_power_compensation_q_s-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Inverter Night reactive power compensation (Q/S)',
+      <EntityStateAttribute.ICON: 'icon'>: 'mdi:weather-night',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.inverter_night_reactive_power_compensation_q_s',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unavailable',
+  })
+# ---
 # name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_off_grid_status-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
@@ -17645,6 +17802,57 @@
     'state': 'unavailable',
   })
 # ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_power_factor_setting_fixed_cos_ph-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('huawei_solar_plus', 'HV2210000001')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.inverter_power_factor_setting_fixed_cos_ph',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Power factor setting (fixed cos φ)',
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.POWER_FACTOR: 'power_factor'>,
+    'original_icon': None,
+    'original_name': 'Power factor setting (fixed cos φ)',
+    'platform': 'huawei_solar_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'power_factor_2',
+    'unique_id': 'HV2210000001_power_factor_2',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_power_factor_setting_fixed_cos_ph-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'power_factor',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Inverter Power factor setting (fixed cos φ)',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.inverter_power_factor_setting_fixed_cos_ph',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unavailable',
+  })
+# ---
 # name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_pv_1_current-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
@@ -17927,6 +18135,159 @@
     'state': 'unavailable',
   })
 # ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_model-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('huawei_solar_plus', 'HV2210000001')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.inverter_q_u_curve_model',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Q-U curve model',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:chart-bell-curve',
+    'original_name': 'Q-U curve model',
+    'platform': 'huawei_solar_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'q_u_characteristic_curve_model',
+    'unique_id': 'HV2210000001_q_u_characteristic_curve_model',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_model-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Inverter Q-U curve model',
+      <EntityStateAttribute.ICON: 'icon'>: 'mdi:chart-bell-curve',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.inverter_q_u_curve_model',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unavailable',
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_exit_power-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('huawei_solar_plus', 'HV2210000001')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.inverter_q_u_exit_power',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Q-U exit power',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Q-U exit power',
+    'platform': 'huawei_solar_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'q_u_scheduling_exit_power_percentage',
+    'unique_id': 'HV2210000001_q_u_scheduling_exit_power_percentage',
+    'unit_of_measurement': '%',
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_exit_power-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Inverter Q-U exit power',
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.inverter_q_u_exit_power',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unavailable',
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_trigger_power-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('huawei_solar_plus', 'HV2210000001')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.inverter_q_u_trigger_power',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Q-U trigger power',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Q-U trigger power',
+    'platform': 'huawei_solar_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'q_u_scheduling_trigger_power_percentage',
+    'unique_id': 'HV2210000001_q_u_scheduling_trigger_power_percentage',
+    'unit_of_measurement': '%',
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_trigger_power-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Inverter Q-U trigger power',
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.inverter_q_u_trigger_power',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unavailable',
+  })
+# ---
 # name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_rated_power-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
@@ -18043,6 +18404,174 @@
     'state': 'unavailable',
   })
 # ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_reactive_power_adjustment_time-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('huawei_solar_plus', 'HV2210000001')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.inverter_reactive_power_adjustment_time',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Reactive power adjustment time',
+    'options': dict({
+      'sensor': dict({
+        'suggested_display_precision': 2,
+      }),
+    }),
+    'original_device_class': <SensorDeviceClass.DURATION: 'duration'>,
+    'original_icon': None,
+    'original_name': 'Reactive power adjustment time',
+    'platform': 'huawei_solar_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'reactive_power_adjustment_time',
+    'unique_id': 'HV2210000001_reactive_power_adjustment_time',
+    'unit_of_measurement': <UnitOfTime.SECONDS: 's'>,
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_reactive_power_adjustment_time-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'duration',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Inverter Reactive power adjustment time',
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfTime.SECONDS: 's'>,
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.inverter_reactive_power_adjustment_time',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unavailable',
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_reactive_power_compensation_setting_q_s-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('huawei_solar_plus', 'HV2210000001')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.inverter_reactive_power_compensation_setting_q_s',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Reactive power compensation setting (Q/S)',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:sine-wave',
+    'original_name': 'Reactive power compensation setting (Q/S)',
+    'platform': 'huawei_solar_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'reactive_power_compensation',
+    'unique_id': 'HV2210000001_reactive_power_compensation',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_reactive_power_compensation_setting_q_s-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Inverter Reactive power compensation setting (Q/S)',
+      <EntityStateAttribute.ICON: 'icon'>: 'mdi:sine-wave',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.inverter_reactive_power_compensation_setting_q_s',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unavailable',
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_reactive_power_control_mode-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SensorEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'no_output',
+        'reactive_dispatch',
+        'closed_loop_power_factor',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('huawei_solar_plus', 'HV2210000001')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.inverter_reactive_power_control_mode',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Reactive power control mode',
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.ENUM: 'enum'>,
+    'original_icon': None,
+    'original_name': 'Reactive power control mode',
+    'platform': 'huawei_solar_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'reactive_power_control_mode',
+    'unique_id': 'HV2210000001_reactive_power_control_mode',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_reactive_power_control_mode-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'enum',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Inverter Reactive power control mode',
+      <SensorEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'no_output',
+        'reactive_dispatch',
+        'closed_loop_power_factor',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.inverter_reactive_power_control_mode',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unavailable',
+  })
+# ---
 # name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_shutdown_time-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
@@ -18139,6 +18668,57 @@
     }),
     'context': <ANY>,
     'entity_id': 'sensor.inverter_startup_time',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unavailable',
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_target_power_factor_closed_loop-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('huawei_solar_plus', 'HV2210000001')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.inverter_target_power_factor_closed_loop',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Target power factor (closed loop)',
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.POWER_FACTOR: 'power_factor'>,
+    'original_icon': None,
+    'original_name': 'Target power factor (closed loop)',
+    'platform': 'huawei_solar_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'reactive_power_target_power_factor',
+    'unique_id': 'HV2210000001_reactive_power_target_power_factor',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_target_power_factor_closed_loop-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'power_factor',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Inverter Target power factor (closed loop)',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.inverter_target_power_factor_closed_loop',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,

@@ -17,4 +17,11 @@ First release of Huawei Solar Plus, based on wlcrs/huawei_solar 2.4.0b1
   minimum surplus start power, current when meter is lost, consumption priority.
 - Inverter settings held by the EMMA stay visible read-only (2.4.0b1 hid them)
   with a clear error on write, plus a "Settings held by EMMA" diagnostic sensor.
+- Reactive power: read-only settings (fixed power factor, Q/S, Q-U model and
+  thresholds, adjustment times, control mode, grid code display). Writing only
+  with the option "Allow changing reactive power" (off by default); EMMA-held
+  settings stay read-only; read-back and a repair issue when something
+  overwrites the value (never re-written automatically). Grid code, AFCI and
+  factory reset are never writable.
+- Options flow: take over entities, allow reactive power writes.
 - Romanian and English translations for everything new.

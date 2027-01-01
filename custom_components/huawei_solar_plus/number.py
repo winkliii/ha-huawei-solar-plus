@@ -3,7 +3,7 @@
 import logging
 from collections.abc import Callable
 from dataclasses import dataclass, replace
-from typing import override
+from typing import Any, override
 
 from homeassistant.components.number import (
     NumberEntity,
@@ -19,6 +19,7 @@ from homeassistant.const import (
     UnitOfTime,
 )
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.device_registry import ChildDeviceInfo, DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from huawei_solar import (
@@ -33,7 +34,18 @@ from huawei_solar import (
     register_values as rv,
 )
 
-from .const import CONF_ENABLE_PARAMETER_CONFIGURATION
+from .const import (
+    CONF_ALLOW_REACTIVE_WRITE,
+    CONF_ENABLE_PARAMETER_CONFIGURATION,
+    DOMAIN,
+)
+from .reactive_power import (
+    FORBIDDEN_REGISTERS,
+    OverwriteWatch,
+    make_number_descriptions,
+    raise_write_not_allowed,
+    validate_reactive_value,
+)
 from .types import (
     HELD_ATTRIBUTES,
     HuaweiSolarConfigEntry,
@@ -562,6 +574,23 @@ async def async_setup_entry(
                 )
             )
 
+    # Huawei Solar Plus: reactive power settings, only with the explicit option
+    if entry.options.get(CONF_ALLOW_REACTIVE_WRITE, False):
+        for ucs in device_datas:
+            if (
+                isinstance(ucs.device, SUN2000Device)
+                and ucs.configuration_update_coordinator
+            ):
+                entities_to_add.extend(
+                    ReactivePowerNumberEntity(
+                        ucs.configuration_update_coordinator,
+                        ucs.device,
+                        description,
+                        ucs.device_info,
+                    )
+                    for description in make_number_descriptions()
+                )
+
     async_add_entities(entities_to_add)
 
 
@@ -684,3 +713,68 @@ def get_number_registers(device: HuaweiSolarDevice) -> set[RegisterName]:
         if desc.entity_registry_enabled_default
         for reg in desc.context["register_names"]
     }
+
+
+class ReactivePowerNumberEntity(HuaweiSolarNumberEntity):
+    """Huawei Solar Plus: writable reactive power setting with overwrite detection."""
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        """Initialize."""
+        super().__init__(*args, **kwargs)
+        # different unique ID than the read-only sensor of the same register
+        self._attr_unique_id = f"{self._attr_unique_id}_write"
+        step = self.entity_description.native_step or 1
+        self._watch = OverwriteWatch(tolerance=step / 2)
+
+    @override
+    async def async_set_native_value(self, value: float) -> None:
+        """Write, read back and start watching for an overwrite."""
+        register = self.entity_description.register_name
+        if register in FORBIDDEN_REGISTERS:
+            raise_write_not_allowed()
+        validate_reactive_value(register, value)
+        ir.async_delete_issue(self.hass, DOMAIN, self._issue_id)
+        self._watch.wrote(float(value))
+        try:
+            await super().async_set_native_value(value)
+        except Exception:
+            self._watch.written = None
+            raise
+        self._set_watch_attributes()
+        self.async_write_ha_state()
+
+    @property
+    def _issue_id(self) -> str:
+        return f"reactive_overwritten_{self._attr_unique_id}"
+
+    @callback
+    @override
+    def _handle_coordinator_update(self) -> None:
+        # only data read from the device after the write is compared
+        self._fresh = True
+        super()._handle_coordinator_update()
+
+    @callback
+    @override
+    def _async_update_attrs(self) -> None:
+        super()._async_update_attrs()
+        if getattr(self, "_fresh", False) and self.hass is not None:
+            self._fresh = False
+            self._watch.check(
+                self.hass,
+                self._issue_id,
+                self.name
+                if isinstance(self.name, str)
+                else self.entity_description.key,
+                self._attr_native_value,
+            )
+        self._set_watch_attributes()
+
+    def _set_watch_attributes(self) -> None:
+        attrs = dict(getattr(self, "_attr_extra_state_attributes", None) or {})
+        attrs["last_written"] = self._watch.written
+        attrs["overwritten_to"] = self._watch.overwritten_by
+        attrs["grid_operator_note"] = (
+            "Check the values required by your grid operator before changing them"
+        )
+        self._attr_extra_state_attributes = attrs

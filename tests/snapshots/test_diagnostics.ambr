@@ -5291,6 +5291,34 @@
         'translation_key': 'current_electricity_generation_statistics_time',
         'unique_id': '**REDACTED**',
       }),
+      'sensor.inverter_curve_reactive_power_adjustment_time': dict({
+        'aliases': list([
+          None,
+        ]),
+        'area_id': None,
+        'capabilities': None,
+        'categories': dict({
+        }),
+        'config_subentry_id': None,
+        'device_class': None,
+        'disabled_by': 'integration',
+        'entity_category': 'diagnostic',
+        'entity_id': 'sensor.inverter_curve_reactive_power_adjustment_time',
+        'hidden_by': None,
+        'icon': None,
+        'labels': list([
+        ]),
+        'name': None,
+        'next_name_part': 'device',
+        'options': dict({
+        }),
+        'original_device_class': 'duration',
+        'original_icon': None,
+        'original_name': 'Curve reactive power adjustment time',
+        'platform': 'huawei_solar_plus',
+        'translation_key': 'characteristic_curve_reactive_power_adjustment_time',
+        'unique_id': '**REDACTED**',
+      }),
       'sensor.inverter_daily_yield': dict({
         'aliases': list([
           None,
@@ -5441,6 +5469,34 @@
         'original_name': 'Efficiency',
         'platform': 'huawei_solar_plus',
         'translation_key': 'efficiency',
+        'unique_id': '**REDACTED**',
+      }),
+      'sensor.inverter_grid_code': dict({
+        'aliases': list([
+          None,
+        ]),
+        'area_id': None,
+        'capabilities': None,
+        'categories': dict({
+        }),
+        'config_subentry_id': None,
+        'device_class': None,
+        'disabled_by': 'integration',
+        'entity_category': 'diagnostic',
+        'entity_id': 'sensor.inverter_grid_code',
+        'hidden_by': None,
+        'icon': None,
+        'labels': list([
+        ]),
+        'name': None,
+        'next_name_part': 'device',
+        'options': dict({
+        }),
+        'original_device_class': None,
+        'original_icon': 'mdi:transmission-tower',
+        'original_name': 'Grid code',
+        'platform': 'huawei_solar_plus',
+        'translation_key': 'grid_code',
         'unique_id': '**REDACTED**',
       }),
       'sensor.inverter_grid_frequency': dict({
@@ -5895,6 +5951,34 @@
         'translation_key': 'cumulative_dc_energy_yield_mppt4',
         'unique_id': '**REDACTED**',
       }),
+      'sensor.inverter_night_reactive_power_compensation_q_s': dict({
+        'aliases': list([
+          None,
+        ]),
+        'area_id': None,
+        'capabilities': None,
+        'categories': dict({
+        }),
+        'config_subentry_id': None,
+        'device_class': None,
+        'disabled_by': 'integration',
+        'entity_category': 'diagnostic',
+        'entity_id': 'sensor.inverter_night_reactive_power_compensation_q_s',
+        'hidden_by': None,
+        'icon': None,
+        'labels': list([
+        ]),
+        'name': None,
+        'next_name_part': 'device',
+        'options': dict({
+        }),
+        'original_device_class': None,
+        'original_icon': 'mdi:weather-night',
+        'original_name': 'Night reactive power compensation (Q/S)',
+        'platform': 'huawei_solar_plus',
+        'translation_key': 'reactive_power_compensation_at_night',
+        'unique_id': '**REDACTED**',
+      }),
       'sensor.inverter_off_grid_status': dict({
         'aliases': list([
           None,
@@ -6191,6 +6275,34 @@
         'translation_key': 'power_factor',
         'unique_id': '**REDACTED**',
       }),
+      'sensor.inverter_power_factor_setting_fixed_cos_ph': dict({
+        'aliases': list([
+          None,
+        ]),
+        'area_id': None,
+        'capabilities': None,
+        'categories': dict({
+        }),
+        'config_subentry_id': None,
+        'device_class': None,
+        'disabled_by': None,
+        'entity_category': 'diagnostic',
+        'entity_id': 'sensor.inverter_power_factor_setting_fixed_cos_ph',
+        'hidden_by': None,
+        'icon': None,
+        'labels': list([
+        ]),
+        'name': None,
+        'next_name_part': 'device',
+        'options': dict({
+        }),
+        'original_device_class': 'power_factor',
+        'original_icon': None,
+        'original_name': 'Power factor setting (fixed cos φ)',
+        'platform': 'huawei_solar_plus',
+        'translation_key': 'power_factor_2',
+        'unique_id': '**REDACTED**',
+      }),
       'sensor.inverter_pv_1_current': dict({
         'aliases': list([
           None,
@@ -6351,6 +6463,90 @@
         'translation_key': 'state_2_1',
         'unique_id': '**REDACTED**',
       }),
+      'sensor.inverter_q_u_curve_model': dict({
+        'aliases': list([
+          None,
+        ]),
+        'area_id': None,
+        'capabilities': None,
+        'categories': dict({
+        }),
+        'config_subentry_id': None,
+        'device_class': None,
+        'disabled_by': None,
+        'entity_category': 'diagnostic',
+        'entity_id': 'sensor.inverter_q_u_curve_model',
+        'hidden_by': None,
+        'icon': None,
+        'labels': list([
+        ]),
+        'name': None,
+        'next_name_part': 'device',
+        'options': dict({
+        }),
+        'original_device_class': None,
+        'original_icon': 'mdi:chart-bell-curve',
+        'original_name': 'Q-U curve model',
+        'platform': 'huawei_solar_plus',
+        'translation_key': 'q_u_characteristic_curve_model',
+        'unique_id': '**REDACTED**',
+      }),
+      'sensor.inverter_q_u_exit_power': dict({
+        'aliases': list([
+          None,
+        ]),
+        'area_id': None,
+        'capabilities': None,
+        'categories': dict({
+        }),
+        'config_subentry_id': None,
+        'device_class': None,
+        'disabled_by': 'integration',
+        'entity_category': 'diagnostic',
+        'entity_id': 'sensor.inverter_q_u_exit_power',
+        'hidden_by': None,
+        'icon': None,
+        'labels': list([
+        ]),
+        'name': None,
+        'next_name_part': 'device',
+        'options': dict({
+        }),
+        'original_device_class': None,
+        'original_icon': None,
+        'original_name': 'Q-U exit power',
+        'platform': 'huawei_solar_plus',
+        'translation_key': 'q_u_scheduling_exit_power_percentage',
+        'unique_id': '**REDACTED**',
+      }),
+      'sensor.inverter_q_u_trigger_power': dict({
+        'aliases': list([
+          None,
+        ]),
+        'area_id': None,
+        'capabilities': None,
+        'categories': dict({
+        }),
+        'config_subentry_id': None,
+        'device_class': None,
+        'disabled_by': 'integration',
+        'entity_category': 'diagnostic',
+        'entity_id': 'sensor.inverter_q_u_trigger_power',
+        'hidden_by': None,
+        'icon': None,
+        'labels': list([
+        ]),
+        'name': None,
+        'next_name_part': 'device',
+        'options': dict({
+        }),
+        'original_device_class': None,
+        'original_icon': None,
+        'original_name': 'Q-U trigger power',
+        'platform': 'huawei_solar_plus',
+        'translation_key': 'q_u_scheduling_trigger_power_percentage',
+        'unique_id': '**REDACTED**',
+      }),
       'sensor.inverter_rated_power': dict({
         'aliases': list([
           None,
@@ -6411,6 +6607,96 @@
         'translation_key': 'reactive_power',
         'unique_id': '**REDACTED**',
       }),
+      'sensor.inverter_reactive_power_adjustment_time': dict({
+        'aliases': list([
+          None,
+        ]),
+        'area_id': None,
+        'capabilities': None,
+        'categories': dict({
+        }),
+        'config_subentry_id': None,
+        'device_class': None,
+        'disabled_by': 'integration',
+        'entity_category': 'diagnostic',
+        'entity_id': 'sensor.inverter_reactive_power_adjustment_time',
+        'hidden_by': None,
+        'icon': None,
+        'labels': list([
+        ]),
+        'name': None,
+        'next_name_part': 'device',
+        'options': dict({
+        }),
+        'original_device_class': 'duration',
+        'original_icon': None,
+        'original_name': 'Reactive power adjustment time',
+        'platform': 'huawei_solar_plus',
+        'translation_key': 'reactive_power_adjustment_time',
+        'unique_id': '**REDACTED**',
+      }),
+      'sensor.inverter_reactive_power_compensation_setting_q_s': dict({
+        'aliases': list([
+          None,
+        ]),
+        'area_id': None,
+        'capabilities': None,
+        'categories': dict({
+        }),
+        'config_subentry_id': None,
+        'device_class': None,
+        'disabled_by': None,
+        'entity_category': 'diagnostic',
+        'entity_id': 'sensor.inverter_reactive_power_compensation_setting_q_s',
+        'hidden_by': None,
+        'icon': None,
+        'labels': list([
+        ]),
+        'name': None,
+        'next_name_part': 'device',
+        'options': dict({
+        }),
+        'original_device_class': None,
+        'original_icon': 'mdi:sine-wave',
+        'original_name': 'Reactive power compensation setting (Q/S)',
+        'platform': 'huawei_solar_plus',
+        'translation_key': 'reactive_power_compensation',
+        'unique_id': '**REDACTED**',
+      }),
+      'sensor.inverter_reactive_power_control_mode': dict({
+        'aliases': list([
+          None,
+        ]),
+        'area_id': None,
+        'capabilities': dict({
+          'options': list([
+            'no_output',
+            'reactive_dispatch',
+            'closed_loop_power_factor',
+          ]),
+        }),
+        'categories': dict({
+        }),
+        'config_subentry_id': None,
+        'device_class': None,
+        'disabled_by': 'integration',
+        'entity_category': 'diagnostic',
+        'entity_id': 'sensor.inverter_reactive_power_control_mode',
+        'hidden_by': None,
+        'icon': None,
+        'labels': list([
+        ]),
+        'name': None,
+        'next_name_part': 'device',
+        'options': dict({
+        }),
+        'original_device_class': 'enum',
+        'original_icon': None,
+        'original_name': 'Reactive power control mode',
+        'platform': 'huawei_solar_plus',
+        'translation_key': 'reactive_power_control_mode',
+        'unique_id': '**REDACTED**',
+      }),
       'sensor.inverter_shutdown_time': dict({
         'aliases': list([
           None,
@@ -6465,6 +6751,34 @@
         'original_name': 'Startup time',
         'platform': 'huawei_solar_plus',
         'translation_key': 'startup_time',
+        'unique_id': '**REDACTED**',
+      }),
+      'sensor.inverter_target_power_factor_closed_loop': dict({
+        'aliases': list([
+          None,
+        ]),
+        'area_id': None,
+        'capabilities': None,
+        'categories': dict({
+        }),
+        'config_subentry_id': None,
+        'device_class': None,
+        'disabled_by': 'integration',
+        'entity_category': 'diagnostic',
+        'entity_id': 'sensor.inverter_target_power_factor_closed_loop',
+        'hidden_by': None,
+        'icon': None,
+        'labels': list([
+        ]),
+        'name': None,
+        'next_name_part': 'device',
+        'options': dict({
+        }),
+        'original_device_class': 'power_factor',
+        'original_icon': None,
+        'original_name': 'Target power factor (closed loop)',
+        'platform': 'huawei_solar_plus',
+        'translation_key': 'reactive_power_target_power_factor',
         'unique_id': '**REDACTED**',
       }),
       'sensor.inverter_total_dc_input_energy': dict({

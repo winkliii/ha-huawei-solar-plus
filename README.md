@@ -19,7 +19,23 @@ are tot ce are originalul (versiunea 2.4.0b1) și în plus:
 | **Fără citire dublă** | Nu se conectează cât timp integrarea originală e activă pentru același dispozitiv (invertorul / SDongle / EMMA acceptă puține conexiuni Modbus). |
 | Din 2.4.0b1 | Diagnostic, SOC țintă la încărcare / descărcare forțată, alarme, senzorul „charging wait reason” reparat, numele comutatorului de pornire (`switch.inverter_none` avea nume gol). |
 
-Setările periculoase (grid code, putere reactivă, AFCI, resetare din fabrică) **nu** sunt expuse.
+### Putere reactivă (Q, cos φ, curba Q-U)
+
+Ajută la scăderea tensiunii în rețea (invertorul nu mai reduce puterea din cauza supratensiunii).
+
+- **Implicit doar citire:** setarea de factor de putere (cos φ fix), compensarea Q/S, modelul curbei Q-U
+  și pragurile ei, timpii de ajustare, modul de control, grid code (doar afișare, dezactivat implicit).
+  Puterea reactivă și factorul de putere actuale erau deja senzori.
+- **Scrierea** doar după ce pornești în *Configurează* (opțiunile integrării) bifa
+  **„Permite modificarea puterii reactive”** (oprită implicit). Operatorul de rețea (de ex. DEER) și
+  regulile ANRE pot cere valori anume — folosește doar valori acceptate de operator.
+- **EMMA:** invertorul spune singur dacă EMMA deține factorul de putere / Q/S; atunci rămân doar citire.
+  EMMA nu are registre Modbus proprii pentru putere reactivă, deci nu se poate scrie „prin EMMA”.
+- După o scriere valoarea e citită înapoi; dacă ceva (de ex. EMMA) o schimbă, apare în *Reparații*
+  „Setare de putere reactivă suprascrisă” și **nu** se rescrie automat (fără luptă cu EMMA, fără uzura memoriei).
+- Punctele curbelor (cos φ(P), PF-U, Q-P, punctele Q-U) nu sunt încă definite în biblioteca `huawei-solar`.
+
+**Grid code, AFCI și resetarea din fabrică nu sunt disponibile în nicio formă** (nici entitate, nici serviciu).
 
 ## Instalare (HACS)
 

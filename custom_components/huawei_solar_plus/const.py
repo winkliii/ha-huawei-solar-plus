@@ -17,6 +17,8 @@ CONF_ENABLE_PARAMETER_CONFIGURATION = "enable_parameter_configuration"
 CONF_BAUDRATE = "baudrate"
 # take over the entities (entity IDs, history) of the original huawei_solar integration
 CONF_ADOPT_ENTITIES = "adopt_entities"
+# option: allow writing reactive power settings (off by default)
+CONF_ALLOW_REACTIVE_WRITE = "allow_reactive_power_write"
 # unit IDs probed once for the connector (SmartAcGun) of an SCharger
 CONF_PROBE_CHARGER_CONNECTOR = "probed_charger_connector"
 

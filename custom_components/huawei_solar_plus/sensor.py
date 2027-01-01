@@ -33,6 +33,7 @@ from huawei_solar.register_definitions.periods import (
 from .charger_session import SESSION_ENERGY, ChargerSessionEnergySensor
 from .const import TOU_CHARGE_FLAG_TOKENS
 from .emma_held import HeldByEmmaSensor
+from .reactive_power import REACTIVE_SENSOR_DESCRIPTIONS
 from .sensor_descriptions import (
     BATTERIES_ENERGY_SENSOR_DESCRIPTIONS,
     BATTERIES_SENSOR_DESCRIPTIONS,
@@ -167,6 +168,14 @@ def create_sun2000_entities(
     if has_emma:
         # Huawei Solar Plus: list the settings that only the EMMA can change
         entities_to_add.append(HeldByEmmaSensor(ucs.device, ucs.device_info))
+    if ucs.configuration_update_coordinator:
+        # Huawei Solar Plus: reactive power settings, read-only view
+        entities_to_add.extend(
+            HuaweiSolarSensorEntity(
+                ucs.configuration_update_coordinator, desc, ucs.device_info
+            )
+            for desc in REACTIVE_SENSOR_DESCRIPTIONS
+        )
     entities_to_add.append(
         HuaweiSolarAlarmSensorEntity(ucs.update_coordinator, ucs.device_info)
     )
@@ -1099,6 +1108,11 @@ def get_configuration_sensor_registers(
     registers: set[rn.RegisterName] = set()
     if isinstance(device, SUN2000Device):
         has_emma = isinstance(device.primary_device, EMMADevice)
+        registers.update(
+            desc.register_name
+            for desc in REACTIVE_SENSOR_DESCRIPTIONS
+            if desc.entity_registry_enabled_default
+        )
         if (
             not isinstance(device.primary_device, (EMMADevice, SmartLoggerDevice))
             and has_write_permission

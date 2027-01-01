@@ -19,6 +19,7 @@ from homeassistant.const import (
     CONF_TYPE,
     CONF_USERNAME,
 )
+from homeassistant.core import callback
 from homeassistant.helpers.selector import (
     SelectSelector,
     SelectSelectorConfig,
@@ -45,6 +46,8 @@ from huawei_solar.modbus_client import create_scan_rtu_client, create_scan_tcp_c
 from tmodbus.exceptions import ModbusConnectionError
 
 from .const import (
+    CONF_ADOPT_ENTITIES,
+    CONF_ALLOW_REACTIVE_WRITE,
     CONF_BAUDRATE,
     CONF_ENABLE_PARAMETER_CONFIGURATION,
     CONF_SLAVE_IDS,
@@ -555,6 +558,14 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     VERSION = 1
     MINOR_VERSION = 2
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(
+        config_entry: config_entries.ConfigEntry,
+    ) -> HuaweiSolarPlusOptionsFlow:
+        """Options of Huawei Solar Plus."""
+        return HuaweiSolarPlusOptionsFlow()
 
     @override
     async def async_step_user(
@@ -1320,3 +1331,30 @@ class DeviceException(Exception):
         """Initialize DeviceException."""
         super().__init__(message)
         self.unit_id = unit_id
+
+
+class HuaweiSolarPlusOptionsFlow(config_entries.OptionsFlowWithReload):
+    """Huawei Solar Plus options (the integration reloads after saving)."""
+
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Show the options."""
+        if user_input is not None:
+            return self.async_create_entry(data=user_input)
+        options = self.config_entry.options
+        return self.async_show_form(
+            step_id="init",
+            data_schema=vol.Schema(
+                {
+                    vol.Optional(
+                        CONF_ADOPT_ENTITIES,
+                        default=options.get(CONF_ADOPT_ENTITIES, True),
+                    ): bool,
+                    vol.Optional(
+                        CONF_ALLOW_REACTIVE_WRITE,
+                        default=options.get(CONF_ALLOW_REACTIVE_WRITE, False),
+                    ): bool,
+                }
+            ),
+        )

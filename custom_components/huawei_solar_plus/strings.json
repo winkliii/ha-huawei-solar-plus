@@ -244,6 +244,21 @@
             },
             "charger_electricity_priority": {
                 "name": "Consumption priority"
+            },
+            "power_factor_2_write": {
+                "name": "Set power factor (cos φ)"
+            },
+            "reactive_power_compensation_write": {
+                "name": "Set reactive power compensation (Q/S)"
+            },
+            "reactive_power_adjustment_time_write": {
+                "name": "Set reactive power adjustment time"
+            },
+            "q_u_scheduling_trigger_power_percentage_write": {
+                "name": "Set Q-U trigger power"
+            },
+            "q_u_scheduling_exit_power_percentage_write": {
+                "name": "Set Q-U exit power"
             }
         },
         "select": {
@@ -1646,6 +1661,44 @@
             },
             "settings_held_by_emma": {
                 "name": "Settings held by EMMA"
+            },
+            "q_u_characteristic_curve_model": {
+                "name": "Q-U curve model"
+            },
+            "q_u_scheduling_trigger_power_percentage": {
+                "name": "Q-U trigger power"
+            },
+            "power_factor_2": {
+                "name": "Power factor setting (fixed cos φ)"
+            },
+            "reactive_power_compensation": {
+                "name": "Reactive power compensation setting (Q/S)"
+            },
+            "reactive_power_adjustment_time": {
+                "name": "Reactive power adjustment time"
+            },
+            "reactive_power_compensation_at_night": {
+                "name": "Night reactive power compensation (Q/S)"
+            },
+            "characteristic_curve_reactive_power_adjustment_time": {
+                "name": "Curve reactive power adjustment time"
+            },
+            "q_u_scheduling_exit_power_percentage": {
+                "name": "Q-U exit power"
+            },
+            "grid_code": {
+                "name": "Grid code"
+            },
+            "reactive_power_control_mode": {
+                "name": "Reactive power control mode",
+                "state": {
+                    "no_output": "No output",
+                    "reactive_dispatch": "Reactive dispatch",
+                    "closed_loop_power_factor": "Closed-loop power factor"
+                }
+            },
+            "reactive_power_target_power_factor": {
+                "name": "Target power factor (closed loop)"
             }
         },
         "switch": {
@@ -1788,6 +1841,12 @@
         },
         "held_by_emma": {
             "message": "This setting is controlled by the EMMA. Change it in the FusionSolar app on the EMMA (energy manager), not on the inverter."
+        },
+        "reactive_write_disabled": {
+            "message": "Changing reactive power is turned off. Enable \"Allow changing reactive power\" in the integration options first."
+        },
+        "invalid_power_factor": {
+            "message": "The power factor must be between -1 and -0.8 or between 0.8 and 1."
         }
     },
     "services": {
@@ -2031,6 +2090,22 @@
         "entities_adopted": {
             "title": "Entities taken over from Huawei Solar",
             "description": "{moved} entities were moved from the original Huawei Solar integration and {restored} got their previous entity ID back. Dashboards, automations and history keep working. You can now delete the disabled original Huawei Solar integration. Note: its services are now called `huawei_solar_plus.*` instead of `huawei_solar.*`. Entities that no longer exist (you can delete them, they are replaced e.g. by the EMMA entities): {stale}."
+        },
+        "reactive_overwritten": {
+            "title": "Reactive power setting overwritten",
+            "description": "{name} was set to {written}, but the inverter now reports {current}. Something else changed it, most likely the EMMA (it manages the installation). Huawei Solar Plus does not write it again automatically. Set it in the FusionSolar app on the EMMA / plant, or turn off the EMMA control of this setting, then set it again here."
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "Huawei Solar Plus options",
+                "description": "**Reactive power:** changing the power factor / Q-U settings can lower the voltage at your grid connection point, but your grid operator's connection rules (in Romania: the distribution operator, e.g. DEER, and ANRE rules) may require specific values. Change them only with values accepted by your operator. Settings held by the EMMA stay read-only. After a change, the value is read back; if something (e.g. the EMMA) overwrites it, you get a repair notice and it is NOT written again automatically. Grid code, AFCI and factory reset are never available.",
+                "data": {
+                    "adopt_entities": "Take over the entities of the original Huawei Solar integration (same entity IDs)",
+                    "allow_reactive_power_write": "Allow changing reactive power (power factor, Q/S, Q-U thresholds)"
+                }
+            }
         }
     }
 }

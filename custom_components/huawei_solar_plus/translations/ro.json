@@ -244,6 +244,21 @@
             },
             "charger_electricity_priority": {
                 "name": "Prioritate consum"
+            },
+            "power_factor_2_write": {
+                "name": "Setează factorul de putere (cos φ)"
+            },
+            "reactive_power_compensation_write": {
+                "name": "Setează compensarea reactivă (Q/S)"
+            },
+            "reactive_power_adjustment_time_write": {
+                "name": "Setează timpul de ajustare reactivă"
+            },
+            "q_u_scheduling_trigger_power_percentage_write": {
+                "name": "Setează puterea de declanșare Q-U"
+            },
+            "q_u_scheduling_exit_power_percentage_write": {
+                "name": "Setează puterea de ieșire Q-U"
             }
         },
         "select": {
@@ -1646,6 +1661,44 @@
             },
             "settings_held_by_emma": {
                 "name": "Setări controlate de EMMA"
+            },
+            "q_u_characteristic_curve_model": {
+                "name": "Model curbă Q-U"
+            },
+            "q_u_scheduling_trigger_power_percentage": {
+                "name": "Putere de declanșare Q-U"
+            },
+            "power_factor_2": {
+                "name": "Setare factor de putere (cos φ fix)"
+            },
+            "reactive_power_compensation": {
+                "name": "Setare compensare putere reactivă (Q/S)"
+            },
+            "reactive_power_adjustment_time": {
+                "name": "Timp de ajustare putere reactivă"
+            },
+            "reactive_power_compensation_at_night": {
+                "name": "Compensare reactivă noaptea (Q/S)"
+            },
+            "characteristic_curve_reactive_power_adjustment_time": {
+                "name": "Timp de ajustare pe curbă"
+            },
+            "q_u_scheduling_exit_power_percentage": {
+                "name": "Putere de ieșire Q-U"
+            },
+            "grid_code": {
+                "name": "Grid code"
+            },
+            "reactive_power_control_mode": {
+                "name": "Mod control putere reactivă",
+                "state": {
+                    "no_output": "Fără ieșire",
+                    "reactive_dispatch": "Dispecerizare reactivă",
+                    "closed_loop_power_factor": "Factor de putere în buclă închisă"
+                }
+            },
+            "reactive_power_target_power_factor": {
+                "name": "Factor de putere țintă (buclă închisă)"
             }
         },
         "switch": {
@@ -1788,6 +1841,12 @@
         },
         "held_by_emma": {
             "message": "Setarea e controlată de EMMA. Schimb-o din aplicația FusionSolar, la EMMA (managerul de energie), nu la invertor."
+        },
+        "reactive_write_disabled": {
+            "message": "Modificarea puterii reactive e oprită. Pornește întâi „Permite modificarea puterii reactive” din opțiunile integrării."
+        },
+        "invalid_power_factor": {
+            "message": "Factorul de putere trebuie să fie între -1 și -0,8 sau între 0,8 și 1."
         }
     },
     "services": {
@@ -2031,6 +2090,22 @@
         "entities_adopted": {
             "title": "Entități preluate din Huawei Solar",
             "description": "{moved} entități au fost mutate din integrarea originală Huawei Solar și {restored} și-au primit înapoi ID-ul vechi. Panourile, automatizările și istoricul merg mai departe. Acum poți șterge integrarea originală Huawei Solar (cea dezactivată). Atenție: serviciile se numesc acum `huawei_solar_plus.*` în loc de `huawei_solar.*`. Entități care nu mai există (le poți șterge; sunt înlocuite de exemplu de entitățile EMMA): {stale}."
+        },
+        "reactive_overwritten": {
+            "title": "Setare de putere reactivă suprascrisă",
+            "description": "EMMA a suprascris setarea: {name} a fost pus pe {written}, dar invertorul raportează acum {current}. Cel mai probabil EMMA (care gestionează instalația) a schimbat-o. Huawei Solar Plus NU o rescrie automat. Setează valoarea din aplicația FusionSolar, la EMMA / centrală, sau oprește controlul EMMA pentru această setare, apoi setează din nou aici."
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "Opțiuni Huawei Solar Plus",
+                "description": "**Putere reactivă:** schimbarea factorului de putere / setărilor Q-U poate scădea tensiunea la punctul de racordare, dar regulile de racordare ale operatorului de rețea (operatorul de distribuție, de ex. DEER, și reglementările ANRE) pot cere valori anume. Schimbă-le doar cu valori acceptate de operator. Setările controlate de EMMA rămân doar citire. După o schimbare valoarea e citită înapoi; dacă altceva (de ex. EMMA) o suprascrie, primești o notificare în Reparații și NU se rescrie automat. Grid code, AFCI și resetarea din fabrică nu sunt disponibile niciodată.",
+                "data": {
+                    "adopt_entities": "Preia entitățile integrării originale Huawei Solar (aceleași ID-uri)",
+                    "allow_reactive_power_write": "Permite modificarea puterii reactive (factor de putere, Q/S, praguri Q-U)"
+                }
+            }
         }
     }
 }
