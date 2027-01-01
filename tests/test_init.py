@@ -28,9 +28,9 @@ from tmodbus.exceptions import (
     IllegalFunctionError,
 )
 
-from custom_components.huawei_solar import async_remove_config_entry_device
-from custom_components.huawei_solar.const import DOMAIN, SUB_DEVICE_RETRY_INTERVAL
-from custom_components.huawei_solar.types import HuaweiSolarInverterData
+from custom_components.huawei_solar_plus import async_remove_config_entry_device
+from custom_components.huawei_solar_plus.const import DOMAIN, SUB_DEVICE_RETRY_INTERVAL
+from custom_components.huawei_solar_plus.types import HuaweiSolarInverterData
 
 from .conftest import (
     as_mock,
@@ -149,11 +149,11 @@ async def test_setup_primary_errors_trigger_retry_and_disconnect(
 
     with (
         patch(
-            "custom_components.huawei_solar.create_tcp_client",
+            "custom_components.huawei_solar_plus.create_tcp_client",
             return_value=client,
         ),
         patch(
-            "custom_components.huawei_solar.create_device_instance",
+            "custom_components.huawei_solar_plus.create_device_instance",
             new=AsyncMock(side_effect=exc),
         ),
     ):
@@ -372,7 +372,7 @@ async def test_unresponsive_sub_device_skipped_and_reloads_when_recovered(
     # First retry: still offline -> no reload scheduled
     with (
         patch(
-            "custom_components.huawei_solar.create_sub_device_instance",
+            "custom_components.huawei_solar_plus.create_sub_device_instance",
             new=AsyncMock(side_effect=TimeoutError("still offline")),
         ),
         patch.object(
@@ -388,7 +388,7 @@ async def test_unresponsive_sub_device_skipped_and_reloads_when_recovered(
     # Second retry: device responds -> reload is scheduled
     with (
         patch(
-            "custom_components.huawei_solar.create_sub_device_instance",
+            "custom_components.huawei_solar_plus.create_sub_device_instance",
             new=AsyncMock(return_value=recovered_sub),
         ),
         patch.object(

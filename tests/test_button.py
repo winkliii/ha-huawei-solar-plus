@@ -16,7 +16,7 @@ from huawei_solar import (
     register_values as rv,
 )
 
-from custom_components.huawei_solar.const import DOMAIN
+from custom_components.huawei_solar_plus.const import DOMAIN
 
 from .conftest import (
     as_mock,
@@ -33,7 +33,7 @@ async def test_button_only_created_with_battery_and_parameter_configuration(
     # Disabled parameter configuration
     dev1 = make_sun2000_device(battery_1_type=rv.StorageProductModel.HUAWEI_LUNA2000)
     e1 = make_config_entry(entry_id="btn_no_cfg", enable_parameter_configuration=False)
-    with patch("custom_components.huawei_solar.PLATFORMS", [Platform.BUTTON]):
+    with patch("custom_components.huawei_solar_plus.PLATFORMS", [Platform.BUTTON]):
         await setup_integration(hass, e1, dev1)
     assert er.async_entries_for_config_entry(entity_registry, e1.entry_id) == []
 
@@ -46,7 +46,7 @@ async def test_button_only_created_with_battery_and_parameter_configuration(
         unique_id=dev2.serial_number,
         enable_parameter_configuration=True,
     )
-    with patch("custom_components.huawei_solar.PLATFORMS", [Platform.BUTTON]):
+    with patch("custom_components.huawei_solar_plus.PLATFORMS", [Platform.BUTTON]):
         await setup_integration(hass, e2, dev2)
     assert er.async_entries_for_config_entry(entity_registry, e2.entry_id) == []
 
@@ -58,7 +58,7 @@ async def test_stop_forcible_charge_button_press_and_error(
     device = make_sun2000_device(battery_1_type=rv.StorageProductModel.HUAWEI_LUNA2000)
     entry = make_config_entry(enable_parameter_configuration=True)
 
-    with patch("custom_components.huawei_solar.PLATFORMS", [Platform.BUTTON]):
+    with patch("custom_components.huawei_solar_plus.PLATFORMS", [Platform.BUTTON]):
         await setup_integration(hass, entry, device)
 
     entity_id = entity_registry.async_get_entity_id(

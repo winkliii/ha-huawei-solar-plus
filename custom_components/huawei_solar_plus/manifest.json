@@ -1,0 +1,23 @@
+{
+  "domain": "huawei_solar_plus",
+  "name": "Huawei Solar Plus",
+  "after_dependencies": [
+    "usb"
+  ],
+  "codeowners": [
+    "@winkliii"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/winkliii/ha-huawei-solar-plus",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/winkliii/ha-huawei-solar-plus/issues",
+  "loggers": [
+    "custom_components.huawei_solar_plus",
+    "huawei_solar",
+    "tmodbus"
+  ],
+  "requirements": [
+    "huawei-solar==3.3.0b2"
+  ],
+  "version": "0.1.0"
+}

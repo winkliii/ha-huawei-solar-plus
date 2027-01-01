@@ -21,7 +21,7 @@ from huawei_solar import (
     register_names as rn,
 )
 
-from custom_components.huawei_solar.update_coordinator import (
+from custom_components.huawei_solar_plus.update_coordinator import (
     HuaweiSolarOptimizerUpdateCoordinator,
     HuaweiSolarUpdateCoordinator,
 )

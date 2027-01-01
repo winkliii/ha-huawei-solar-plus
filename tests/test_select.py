@@ -18,8 +18,8 @@ from huawei_solar import Result, register_names as rn, register_values as rv
 from pytest_homeassistant.common import snapshot_platform
 from syrupy.assertion import SnapshotAssertion
 
-from custom_components.huawei_solar.const import DOMAIN
-from custom_components.huawei_solar.select import get_select_registers
+from custom_components.huawei_solar_plus.const import DOMAIN
+from custom_components.huawei_solar_plus.select import get_select_registers
 
 from .conftest import (
     as_mock,
@@ -41,7 +41,7 @@ async def test_select_skipped_when_parameter_configuration_disabled(
     )
     entry = make_config_entry(enable_parameter_configuration=False)
 
-    with patch("custom_components.huawei_solar.PLATFORMS", [Platform.SELECT]):
+    with patch("custom_components.huawei_solar_plus.PLATFORMS", [Platform.SELECT]):
         await setup_integration(hass, entry, device)
 
     assert er.async_entries_for_config_entry(entity_registry, entry.entry_id) == []
@@ -81,7 +81,7 @@ async def test_select_sun2000_luna2000_snapshot(
     )
     entry = make_config_entry(enable_parameter_configuration=True)
 
-    with patch("custom_components.huawei_solar.PLATFORMS", [Platform.SELECT]):
+    with patch("custom_components.huawei_solar_plus.PLATFORMS", [Platform.SELECT]):
         await setup_integration(hass, entry, device)
 
     await snapshot_platform(hass, entity_registry, snapshot, entry.entry_id)
@@ -106,7 +106,7 @@ async def test_select_option_writes_enum_and_conditional_availability(
         },
     )
     entry = make_config_entry(enable_parameter_configuration=True)
-    with patch("custom_components.huawei_solar.PLATFORMS", [Platform.SELECT]):
+    with patch("custom_components.huawei_solar_plus.PLATFORMS", [Platform.SELECT]):
         await setup_integration(hass, entry, device)
 
     working_mode_id = entity_registry.async_get_entity_id(
@@ -191,7 +191,7 @@ async def test_select_lg_resu_and_emma_gun_smartload_options(
         slave_ids=[0, 1, 3, 5],
         enable_parameter_configuration=True,
     )
-    with patch("custom_components.huawei_solar.PLATFORMS", [Platform.SELECT]):
+    with patch("custom_components.huawei_solar_plus.PLATFORMS", [Platform.SELECT]):
         await setup_integration(
             hass,
             entry,

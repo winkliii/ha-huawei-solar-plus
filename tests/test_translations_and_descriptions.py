@@ -11,16 +11,16 @@ import pytest
 import yaml
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 
-from custom_components.huawei_solar import (
+from custom_components.huawei_solar_plus import (
     DEVICE_CLASS_TO_TRANSLATION_KEY,
     number,
     select,
     sensor,
     switch,
 )
-from custom_components.huawei_solar.const import SERVICES
+from custom_components.huawei_solar_plus.const import SERVICES
 
-INTEGRATION_DIR = Path(__file__).parent.parent / "custom_components" / "huawei_solar"
+INTEGRATION_DIR = Path(__file__).parent.parent / "custom_components" / "huawei_solar_plus"
 STRINGS_PATH = INTEGRATION_DIR / "strings.json"
 EN_TRANSLATIONS_PATH = INTEGRATION_DIR / "translations" / "en.json"
 SERVICES_YAML_PATH = INTEGRATION_DIR / "services.yaml"

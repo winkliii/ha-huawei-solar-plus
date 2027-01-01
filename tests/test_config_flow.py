@@ -28,7 +28,7 @@ from huawei_solar import (
 from huawei_solar.device_discovery import DeviceInfo as HuaweiDeviceInfo
 from huawei_solar.exceptions import DeviceDetectionError
 
-from custom_components.huawei_solar.config_flow import (
+from custom_components.huawei_solar_plus.config_flow import (
     DeviceException,
     UnitIdsParseException,
     _auto_slave_discovery,
@@ -38,7 +38,7 @@ from custom_components.huawei_solar.config_flow import (
     validate_network_setup_login,
     validate_serial_setup,
 )
-from custom_components.huawei_solar.const import (
+from custom_components.huawei_solar_plus.const import (
     CONF_BAUDRATE,
     CONF_ENABLE_PARAMETER_CONFIGURATION,
     CONF_SLAVE_IDS,
@@ -59,11 +59,11 @@ def mock_setup_entry() -> Generator[AsyncMock]:
     """Prevent full integration setup during config flow tests."""
     with (
         patch(
-            "custom_components.huawei_solar.async_setup_entry",
+            "custom_components.huawei_solar_plus.async_setup_entry",
             return_value=True,
         ) as mock_setup,
         patch(
-            "custom_components.huawei_solar.async_unload_entry",
+            "custom_components.huawei_solar_plus.async_unload_entry",
             return_value=True,
         ),
     ):
@@ -167,7 +167,7 @@ async def test_auto_slave_discovery_finds_primary_and_sub_devices() -> None:
         raise TimeoutError("no response")
 
     with patch(
-        "custom_components.huawei_solar.config_flow.get_device_infos",
+        "custom_components.huawei_solar_plus.config_flow.get_device_infos",
         side_effect=_get_infos,
     ):
         result = await _auto_slave_discovery(
@@ -188,7 +188,7 @@ async def test_scan_slave_discovery_finds_all_or_raises() -> None:
         raise DeviceDetectionError("not found")
 
     with patch(
-        "custom_components.huawei_solar.config_flow.detect_device_type",
+        "custom_components.huawei_solar_plus.config_flow.detect_device_type",
         side_effect=_detect,
     ):
         result = await _scan_slave_discovery(client)
@@ -196,7 +196,7 @@ async def test_scan_slave_discovery_finds_all_or_raises() -> None:
 
     with (
         patch(
-            "custom_components.huawei_solar.config_flow.detect_device_type",
+            "custom_components.huawei_solar_plus.config_flow.detect_device_type",
             side_effect=DeviceDetectionError("none"),
         ),
         pytest.raises(DeviceException),
@@ -213,15 +213,15 @@ async def test_validate_helpers() -> None:
 
     with (
         patch(
-            "custom_components.huawei_solar.config_flow.create_scan_tcp_client",
+            "custom_components.huawei_solar_plus.config_flow.create_scan_tcp_client",
             return_value=primary.client,
         ),
         patch(
-            "custom_components.huawei_solar.config_flow.create_device_instance",
+            "custom_components.huawei_solar_plus.config_flow.create_device_instance",
             new=AsyncMock(return_value=primary),
         ),
         patch(
-            "custom_components.huawei_solar.config_flow.create_sub_device_instance",
+            "custom_components.huawei_solar_plus.config_flow.create_sub_device_instance",
             new=AsyncMock(return_value=sub),
         ),
     ):
@@ -241,11 +241,11 @@ async def test_validate_helpers() -> None:
     # Wrong primary slave ID wraps disconnect/timeout as DeviceException
     with (
         patch(
-            "custom_components.huawei_solar.config_flow.create_scan_tcp_client",
+            "custom_components.huawei_solar_plus.config_flow.create_scan_tcp_client",
             return_value=primary.client,
         ),
         patch(
-            "custom_components.huawei_solar.config_flow.create_device_instance",
+            "custom_components.huawei_solar_plus.config_flow.create_device_instance",
             new=AsyncMock(side_effect=TimeoutError("wrong slave")),
         ),
         pytest.raises(DeviceException) as exc_info,
@@ -261,11 +261,11 @@ async def test_validate_helpers() -> None:
     # Serial validation
     with (
         patch(
-            "custom_components.huawei_solar.config_flow.create_rtu_client",
+            "custom_components.huawei_solar_plus.config_flow.create_rtu_client",
             return_value=primary.client,
         ),
         patch(
-            "custom_components.huawei_solar.config_flow.create_device_instance",
+            "custom_components.huawei_solar_plus.config_flow.create_device_instance",
             new=AsyncMock(return_value=primary),
         ),
     ):
@@ -278,11 +278,11 @@ async def test_validate_helpers() -> None:
     # Login helper: success and InvalidCredentials
     with (
         patch(
-            "custom_components.huawei_solar.config_flow.create_tcp_client",
+            "custom_components.huawei_solar_plus.config_flow.create_tcp_client",
             return_value=primary.client,
         ),
         patch(
-            "custom_components.huawei_solar.config_flow.create_device_instance",
+            "custom_components.huawei_solar_plus.config_flow.create_device_instance",
             new=AsyncMock(return_value=primary),
         ),
     ):
@@ -300,11 +300,11 @@ async def test_validate_helpers() -> None:
     primary.__dict__["login"] = AsyncMock(side_effect=InvalidCredentials("bad"))
     with (
         patch(
-            "custom_components.huawei_solar.config_flow.create_tcp_client",
+            "custom_components.huawei_solar_plus.config_flow.create_tcp_client",
             return_value=primary.client,
         ),
         patch(
-            "custom_components.huawei_solar.config_flow.create_device_instance",
+            "custom_components.huawei_solar_plus.config_flow.create_device_instance",
             new=AsyncMock(return_value=primary),
         ),
     ):
@@ -348,7 +348,7 @@ async def test_user_network_manual_flow_success(hass: HomeAssistant) -> None:
     assert result["errors"] == {"base": "invalid_slave_ids"}
 
     with patch(
-        "custom_components.huawei_solar.config_flow.validate_network_setup",
+        "custom_components.huawei_solar_plus.config_flow.validate_network_setup",
         new=_async_return(
             {
                 "model_name": "SUN2000-10KTL-M1",
@@ -397,7 +397,7 @@ async def test_user_network_elevated_login_flow(hass: HomeAssistant) -> None:
     )
 
     with patch(
-        "custom_components.huawei_solar.config_flow.validate_network_setup",
+        "custom_components.huawei_solar_plus.config_flow.validate_network_setup",
         new=_async_return(
             {
                 "model_name": "SUN2000-10KTL-M1",
@@ -424,7 +424,7 @@ async def test_user_network_elevated_login_flow(hass: HomeAssistant) -> None:
 
     # Bad password
     with patch(
-        "custom_components.huawei_solar.config_flow.validate_network_setup_login",
+        "custom_components.huawei_solar_plus.config_flow.validate_network_setup_login",
         new=AsyncMock(return_value=False),
     ):
         result = await hass.config_entries.flow.async_configure(
@@ -442,7 +442,7 @@ async def test_user_network_elevated_login_flow(hass: HomeAssistant) -> None:
         (RuntimeError("boom"), "unknown"),
     ):
         with patch(
-            "custom_components.huawei_solar.config_flow.validate_network_setup_login",
+            "custom_components.huawei_solar_plus.config_flow.validate_network_setup_login",
             new=AsyncMock(side_effect=exc),
         ):
             result = await hass.config_entries.flow.async_configure(
@@ -453,7 +453,7 @@ async def test_user_network_elevated_login_flow(hass: HomeAssistant) -> None:
 
     # Valid credentials
     with patch(
-        "custom_components.huawei_solar.config_flow.validate_network_setup_login",
+        "custom_components.huawei_solar_plus.config_flow.validate_network_setup_login",
         new=AsyncMock(return_value=True),
     ):
         result = await hass.config_entries.flow.async_configure(
@@ -487,7 +487,7 @@ async def test_user_network_manual_connect_error_and_retry(
     )
 
     with patch(
-        "custom_components.huawei_solar.config_flow.validate_network_setup",
+        "custom_components.huawei_solar_plus.config_flow.validate_network_setup",
         new=_async_raise(exc),
     ):
         result = await hass.config_entries.flow.async_configure(
@@ -525,15 +525,15 @@ async def test_user_network_auto_discovery_and_scan_fallback(
 
     with (
         patch(
-            "custom_components.huawei_solar.config_flow._tcp_auto_slave_discovery",
+            "custom_components.huawei_solar_plus.config_flow._tcp_auto_slave_discovery",
             new=_async_return(None),
         ),
         patch(
-            "custom_components.huawei_solar.config_flow._tcp_scan_slave_discovery",
+            "custom_components.huawei_solar_plus.config_flow._tcp_scan_slave_discovery",
             new=_async_return((1, [2])),
         ),
         patch(
-            "custom_components.huawei_solar.config_flow._connect_to_discovered_devices",
+            "custom_components.huawei_solar_plus.config_flow._connect_to_discovered_devices",
             new=_async_return(
                 {
                     "model_name": "SUN2000-10KTL-M1",
@@ -593,7 +593,7 @@ async def test_user_serial_manual_and_error_flow(hass: HomeAssistant) -> None:
         (RuntimeError("boom"), "unknown"),
     ):
         with patch(
-            "custom_components.huawei_solar.config_flow.validate_serial_setup",
+            "custom_components.huawei_solar_plus.config_flow.validate_serial_setup",
             new=AsyncMock(side_effect=exc),
         ):
             result = await hass.config_entries.flow.async_configure(
@@ -604,7 +604,7 @@ async def test_user_serial_manual_and_error_flow(hass: HomeAssistant) -> None:
 
     # Success
     with patch(
-        "custom_components.huawei_solar.config_flow.validate_serial_setup",
+        "custom_components.huawei_solar_plus.config_flow.validate_serial_setup",
         new=AsyncMock(
             return_value={
                 "model_name": "SUN2000-5KTL-L1",
@@ -640,11 +640,11 @@ async def test_user_serial_auto_discovery_flow(hass: HomeAssistant) -> None:
 
     with (
         patch(
-            "custom_components.huawei_solar.config_flow._rtu_auto_slave_discovery",
+            "custom_components.huawei_solar_plus.config_flow._rtu_auto_slave_discovery",
             new=_async_return((1, [])),
         ),
         patch(
-            "custom_components.huawei_solar.config_flow.validate_serial_setup",
+            "custom_components.huawei_solar_plus.config_flow.validate_serial_setup",
             new=_async_return(
                 {
                     "model_name": "SUN2000-5KTL-L1",
@@ -679,7 +679,7 @@ async def test_dhcp_discovery_flow_success_and_aborts(hass: HomeAssistant) -> No
 
     # Unreachable port -> abort cannot_connect
     with patch(
-        "custom_components.huawei_solar.config_flow._async_probe_modbus_port",
+        "custom_components.huawei_solar_plus.config_flow._async_probe_modbus_port",
         new=AsyncMock(return_value=None),
     ):
         result = await hass.config_entries.flow.async_init(
@@ -693,11 +693,11 @@ async def test_dhcp_discovery_flow_success_and_aborts(hass: HomeAssistant) -> No
     # Port open but ESN probe fails -> abort cannot_connect
     with (
         patch(
-            "custom_components.huawei_solar.config_flow._async_probe_modbus_port",
+            "custom_components.huawei_solar_plus.config_flow._async_probe_modbus_port",
             new=AsyncMock(return_value=502),
         ),
         patch(
-            "custom_components.huawei_solar.config_flow._async_probe_dhcp_device",
+            "custom_components.huawei_solar_plus.config_flow._async_probe_dhcp_device",
             new=AsyncMock(return_value=(None, None, None)),
         ),
     ):
@@ -712,11 +712,11 @@ async def test_dhcp_discovery_flow_success_and_aborts(hass: HomeAssistant) -> No
     # Happy path -> shows setup_network pre-filled
     with (
         patch(
-            "custom_components.huawei_solar.config_flow._async_probe_modbus_port",
+            "custom_components.huawei_solar_plus.config_flow._async_probe_modbus_port",
             new=AsyncMock(return_value=502),
         ),
         patch(
-            "custom_components.huawei_solar.config_flow._async_probe_dhcp_device",
+            "custom_components.huawei_solar_plus.config_flow._async_probe_dhcp_device",
             new=AsyncMock(return_value=("HV2210000055", "SDongleA-05", [100, 1])),
         ),
     ):
@@ -737,11 +737,11 @@ async def test_dhcp_discovery_flow_success_and_aborts(hass: HomeAssistant) -> No
     existing.add_to_hass(hass)
     with (
         patch(
-            "custom_components.huawei_solar.config_flow._async_probe_modbus_port",
+            "custom_components.huawei_solar_plus.config_flow._async_probe_modbus_port",
             new=AsyncMock(return_value=502),
         ),
         patch(
-            "custom_components.huawei_solar.config_flow._async_probe_dhcp_device",
+            "custom_components.huawei_solar_plus.config_flow._async_probe_dhcp_device",
             new=AsyncMock(return_value=("HV2210000055", "SDongleA-05", [100, 1])),
         ),
     ):
@@ -794,7 +794,7 @@ async def test_reconfigure_flow_success_and_mismatch(hass: HomeAssistant) -> Non
     assert result["step_id"] == "setup_network"
 
     with patch(
-        "custom_components.huawei_solar.config_flow.validate_network_setup",
+        "custom_components.huawei_solar_plus.config_flow.validate_network_setup",
         new=_async_return(
             {
                 "model_name": "SUN2000-10KTL-M1",
@@ -830,7 +830,7 @@ async def test_reconfigure_flow_success_and_mismatch(hass: HomeAssistant) -> Non
         result["flow_id"], {CONF_TYPE: "network"}
     )
     with patch(
-        "custom_components.huawei_solar.config_flow.validate_network_setup",
+        "custom_components.huawei_solar_plus.config_flow.validate_network_setup",
         new=_async_return(
             {
                 "model_name": "SUN2000-10KTL-M1",
@@ -873,7 +873,7 @@ async def test_reauth_flow_updates_credentials(hass: HomeAssistant) -> None:
     assert result["step_id"] == "network_login"
 
     with patch(
-        "custom_components.huawei_solar.config_flow.validate_network_setup_login",
+        "custom_components.huawei_solar_plus.config_flow.validate_network_setup_login",
         new=AsyncMock(return_value=True),
     ):
         result = await hass.config_entries.flow.async_configure(
@@ -898,7 +898,7 @@ async def test_progress_step_handles_immediately_completing_task(
         result["flow_id"], {CONF_TYPE: "network"}
     )
     with patch(
-        "custom_components.huawei_solar.config_flow.validate_network_setup",
+        "custom_components.huawei_solar_plus.config_flow.validate_network_setup",
         new=AsyncMock(
             return_value={
                 "model_name": "SUN2000-10KTL-M1",
@@ -931,7 +931,7 @@ async def test_progress_step_handles_immediately_completing_task(
         result["flow_id"], {CONF_TYPE: "network"}
     )
     with patch(
-        "custom_components.huawei_solar.config_flow.validate_network_setup",
+        "custom_components.huawei_solar_plus.config_flow.validate_network_setup",
         new=AsyncMock(side_effect=ConnectionException("immediate failure")),
     ):
         result = await hass.config_entries.flow.async_configure(
@@ -972,7 +972,7 @@ async def test_reconfigure_round_trip_tcp_to_serial_and_back(
     )
     assert result["step_id"] == "setup_serial"
     with patch(
-        "custom_components.huawei_solar.config_flow.validate_serial_setup",
+        "custom_components.huawei_solar_plus.config_flow.validate_serial_setup",
         new=AsyncMock(
             return_value={
                 "model_name": "SUN2000-10KTL-M1",
@@ -1000,7 +1000,7 @@ async def test_reconfigure_round_trip_tcp_to_serial_and_back(
     )
     assert result["step_id"] == "setup_network"
     with patch(
-        "custom_components.huawei_solar.config_flow.validate_network_setup",
+        "custom_components.huawei_solar_plus.config_flow.validate_network_setup",
         new=AsyncMock(
             return_value={
                 "model_name": "SUN2000-10KTL-M1",
@@ -1050,7 +1050,7 @@ async def test_reconfigure_escalate_permissions_stores_credentials(
         result["flow_id"], {CONF_TYPE: "network"}
     )
     with patch(
-        "custom_components.huawei_solar.config_flow.validate_network_setup",
+        "custom_components.huawei_solar_plus.config_flow.validate_network_setup",
         new=_async_return(
             {
                 "model_name": "SUN2000-10KTL-M1",
@@ -1076,7 +1076,7 @@ async def test_reconfigure_escalate_permissions_stores_credentials(
     assert result["step_id"] == "network_login"
 
     with patch(
-        "custom_components.huawei_solar.config_flow.validate_network_setup_login",
+        "custom_components.huawei_solar_plus.config_flow.validate_network_setup_login",
         new=AsyncMock(return_value=True),
     ):
         result = await hass.config_entries.flow.async_configure(
@@ -1113,7 +1113,7 @@ async def test_auto_slave_discovery_handles_nonzero_first_unit_id() -> None:
         raise TimeoutError("no response")
 
     with patch(
-        "custom_components.huawei_solar.config_flow.get_device_infos",
+        "custom_components.huawei_solar_plus.config_flow.get_device_infos",
         side_effect=_get_infos,
     ):
         result = await _auto_slave_discovery(client)

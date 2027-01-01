@@ -94,7 +94,7 @@ body:
       logger:
         default: debug
         logs:
-          custom_components.huawei_solar: debug
+          custom_components.huawei_solar_plus: debug
           huawei_solar: debug
           tmodbus: debug # only include this if you're having connectivity issues
       ```

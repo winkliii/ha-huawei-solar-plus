@@ -43,7 +43,7 @@ ignore = [
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["custom_components.huawei_solar"]
+known-first-party = ["custom_components.huawei_solar_plus"]
 combine-as-imports = true
 
 [tool.ty.environment]

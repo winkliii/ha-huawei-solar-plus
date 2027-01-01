@@ -4,7 +4,7 @@ from datetime import timedelta
 
 from huawei_solar.register_definitions.periods import ChargeFlag
 
-DOMAIN = "huawei_solar"
+DOMAIN = "huawei_solar_plus"
 DEFAULT_PORT = 502
 DEFAULT_SLAVE_ID = 0
 DEFAULT_SERIAL_SLAVE_ID = 1

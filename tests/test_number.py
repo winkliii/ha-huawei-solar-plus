@@ -26,8 +26,8 @@ from huawei_solar.modbus_pdu import PermissionDeniedError
 from pytest_homeassistant.common import snapshot_platform
 from syrupy.assertion import SnapshotAssertion
 
-from custom_components.huawei_solar.const import DOMAIN
-from custom_components.huawei_solar.number import get_number_registers
+from custom_components.huawei_solar_plus.const import DOMAIN
+from custom_components.huawei_solar_plus.number import get_number_registers
 
 from .conftest import (
     as_mock,
@@ -50,7 +50,7 @@ async def test_number_skipped_when_parameter_configuration_disabled(
     )
     entry = make_config_entry(enable_parameter_configuration=False)
 
-    with patch("custom_components.huawei_solar.PLATFORMS", [Platform.NUMBER]):
+    with patch("custom_components.huawei_solar_plus.PLATFORMS", [Platform.NUMBER]):
         await setup_integration(hass, entry, device)
 
     assert er.async_entries_for_config_entry(entity_registry, entry.entry_id) == []
@@ -94,7 +94,7 @@ async def test_number_sun2000_snapshot(
     )
     entry = make_config_entry(enable_parameter_configuration=True)
 
-    with patch("custom_components.huawei_solar.PLATFORMS", [Platform.NUMBER]):
+    with patch("custom_components.huawei_solar_plus.PLATFORMS", [Platform.NUMBER]):
         await setup_integration(hass, entry, device)
 
     await snapshot_platform(hass, entity_registry, snapshot, entry.entry_id)
@@ -113,7 +113,7 @@ async def test_number_set_value_and_error_translation(
         },
     )
     entry = make_config_entry(enable_parameter_configuration=True)
-    with patch("custom_components.huawei_solar.PLATFORMS", [Platform.NUMBER]):
+    with patch("custom_components.huawei_solar_plus.PLATFORMS", [Platform.NUMBER]):
         await setup_integration(hass, entry, device)
 
     entity_id = entity_registry.async_get_entity_id(
@@ -169,7 +169,7 @@ async def test_number_dynamic_bounds_lg_resu_and_energy_manager_lock(
         },
     )
     entry = make_config_entry(enable_parameter_configuration=True)
-    with patch("custom_components.huawei_solar.PLATFORMS", [Platform.NUMBER]):
+    with patch("custom_components.huawei_solar_plus.PLATFORMS", [Platform.NUMBER]):
         await setup_integration(hass, entry, inverter)
 
     # Held parameter must not be exposed as a writable number entity
@@ -252,7 +252,7 @@ async def test_number_emma_charger_gun_and_smartload_dynamic_max(
         slave_ids=[0, 2, 3, 5],
         enable_parameter_configuration=True,
     )
-    with patch("custom_components.huawei_solar.PLATFORMS", [Platform.NUMBER]):
+    with patch("custom_components.huawei_solar_plus.PLATFORMS", [Platform.NUMBER]):
         await setup_integration(
             hass,
             entry,
@@ -382,7 +382,7 @@ async def test_negative_active_power_percentage_derating_write(
         registers={rn.ACTIVE_POWER_PERCENTAGE_DERATING: Result(100.0, "%")},
     )
     entry = make_config_entry(enable_parameter_configuration=True)
-    with patch("custom_components.huawei_solar.PLATFORMS", [Platform.NUMBER]):
+    with patch("custom_components.huawei_solar_plus.PLATFORMS", [Platform.NUMBER]):
         await setup_integration(hass, entry, device)
 
     entity_id = entity_registry.async_get_entity_id(
@@ -433,7 +433,7 @@ async def test_charger_gun_max_current_clamping(
         slave_ids=[0, 3],
         enable_parameter_configuration=True,
     )
-    with patch("custom_components.huawei_solar.PLATFORMS", [Platform.NUMBER]):
+    with patch("custom_components.huawei_solar_plus.PLATFORMS", [Platform.NUMBER]):
         await setup_integration(hass, entry, emma, sub_devices={3: gun})
 
     gun_id = entity_registry.async_get_entity_id(

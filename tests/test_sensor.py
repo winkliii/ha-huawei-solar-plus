@@ -18,7 +18,7 @@ from huawei_solar.register_definitions.periods import (
 from pytest_homeassistant.common import snapshot_platform
 from syrupy.assertion import SnapshotAssertion
 
-from custom_components.huawei_solar.const import DOMAIN
+from custom_components.huawei_solar_plus.const import DOMAIN
 
 from .conftest import (
     as_mock,
@@ -114,7 +114,7 @@ async def test_sensor_sun2000_full_profile_snapshot(
     )
     entry = make_config_entry(enable_parameter_configuration=True)
 
-    with patch("custom_components.huawei_solar.PLATFORMS", [Platform.SENSOR]):
+    with patch("custom_components.huawei_solar_plus.PLATFORMS", [Platform.SENSOR]):
         await setup_integration(hass, entry, device)
 
     devices = dr.async_entries_for_config_entry(device_registry, entry.entry_id)
@@ -159,7 +159,7 @@ async def test_sensor_emma_hems_profile_snapshot(
         slave_ids=[0, 2, 3, 4, 5, 11],
         enable_parameter_configuration=True,
     )
-    with patch("custom_components.huawei_solar.PLATFORMS", [Platform.SENSOR]):
+    with patch("custom_components.huawei_solar_plus.PLATFORMS", [Platform.SENSOR]):
         await setup_integration(
             hass,
             entry,
@@ -196,7 +196,7 @@ async def test_sensor_smartlogger_meter_sdongle_snapshot(
         title=logger.model_name,
         slave_ids=[0, 11, 100],
     )
-    with patch("custom_components.huawei_solar.PLATFORMS", [Platform.SENSOR]):
+    with patch("custom_components.huawei_solar_plus.PLATFORMS", [Platform.SENSOR]):
         await setup_integration(
             hass,
             entry,
@@ -233,7 +233,7 @@ async def test_sensor_alarm_forcible_charge_and_lg_resu_tou_formatting(
         },
     )
     entry = make_config_entry(enable_parameter_configuration=True)
-    with patch("custom_components.huawei_solar.PLATFORMS", [Platform.SENSOR]):
+    with patch("custom_components.huawei_solar_plus.PLATFORMS", [Platform.SENSOR]):
         await setup_integration(hass, entry, device)
 
     alarm_entity_id = entity_registry.async_get_entity_id(

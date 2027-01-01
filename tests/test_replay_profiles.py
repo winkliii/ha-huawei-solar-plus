@@ -23,8 +23,8 @@ from huawei_solar import (
 from huawei_solar.modbus_client import AsyncHuaweiSolarClient
 from huawei_solar.registers import REGISTERS
 
-from custom_components.huawei_solar.const import DOMAIN
-from custom_components.huawei_solar.types import HuaweiSolarInverterData
+from custom_components.huawei_solar_plus.const import DOMAIN
+from custom_components.huawei_solar_plus.types import HuaweiSolarInverterData
 
 from .conftest import make_config_entry
 from .replay_transport import ReplayTransport
@@ -65,7 +65,7 @@ async def test_replay_emma_and_sun2000_10k_lc0_from_issue_1382(
     entry.add_to_hass(hass)
 
     with patch(
-        "custom_components.huawei_solar.create_tcp_client",
+        "custom_components.huawei_solar_plus.create_tcp_client",
         return_value=client,
     ):
         assert await hass.config_entries.async_setup(entry.entry_id)
@@ -142,7 +142,7 @@ async def test_replay_sun2000_8ktl_m1_full_zero_seed_with_22_optimizers_issue_13
     entry.add_to_hass(hass)
 
     with patch(
-        "custom_components.huawei_solar.create_tcp_client",
+        "custom_components.huawei_solar_plus.create_tcp_client",
         return_value=client,
     ):
         assert await hass.config_entries.async_setup(entry.entry_id)
@@ -206,7 +206,7 @@ async def test_replay_emma_and_sun2000_6k_map0_with_11_optimizers_from_issue_141
     entry.add_to_hass(hass)
 
     with patch(
-        "custom_components.huawei_solar.create_tcp_client",
+        "custom_components.huawei_solar_plus.create_tcp_client",
         return_value=client,
     ):
         assert await hass.config_entries.async_setup(entry.entry_id)

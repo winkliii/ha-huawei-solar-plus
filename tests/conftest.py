@@ -37,7 +37,7 @@ from huawei_solar.files import (
 )
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.huawei_solar.const import (
+from custom_components.huawei_solar_plus.const import (
     CONF_BAUDRATE,
     CONF_ENABLE_PARAMETER_CONFIGURATION,
     CONF_SLAVE_IDS,
@@ -480,19 +480,19 @@ def patch_setup_devices(
 
     with (
         patch(
-            "custom_components.huawei_solar.create_tcp_client",
+            "custom_components.huawei_solar_plus.create_tcp_client",
             return_value=primary_device.client,
         ) as mock_tcp,
         patch(
-            "custom_components.huawei_solar.create_rtu_client",
+            "custom_components.huawei_solar_plus.create_rtu_client",
             return_value=primary_device.client,
         ) as mock_rtu,
         patch(
-            "custom_components.huawei_solar.create_device_instance",
+            "custom_components.huawei_solar_plus.create_device_instance",
             new=AsyncMock(return_value=primary_device),
         ) as mock_primary,
         patch(
-            "custom_components.huawei_solar.create_sub_device_instance",
+            "custom_components.huawei_solar_plus.create_sub_device_instance",
             new=AsyncMock(side_effect=_create_sub),
         ) as mock_sub,
     ):

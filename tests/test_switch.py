@@ -24,8 +24,8 @@ from huawei_solar import Result, register_names as rn, register_values as rv
 from pytest_homeassistant.common import snapshot_platform
 from syrupy.assertion import SnapshotAssertion
 
-from custom_components.huawei_solar.const import DOMAIN
-from custom_components.huawei_solar.switch import SmartGuardOffGridSwitchEntity
+from custom_components.huawei_solar_plus.const import DOMAIN
+from custom_components.huawei_solar_plus.switch import SmartGuardOffGridSwitchEntity
 
 from .conftest import (
     as_mock,
@@ -47,7 +47,7 @@ async def test_switch_skipped_when_parameter_configuration_disabled(
     device = make_sun2000_device()
     entry = make_config_entry(enable_parameter_configuration=False)
 
-    with patch("custom_components.huawei_solar.PLATFORMS", [Platform.SWITCH]):
+    with patch("custom_components.huawei_solar_plus.PLATFORMS", [Platform.SWITCH]):
         await setup_integration(hass, entry, device)
 
     assert er.async_entries_for_config_entry(entity_registry, entry.entry_id) == []
@@ -78,7 +78,7 @@ async def test_switch_sun2000_snapshot(
     )
     entry = make_config_entry(enable_parameter_configuration=True)
 
-    with patch("custom_components.huawei_solar.PLATFORMS", [Platform.SWITCH]):
+    with patch("custom_components.huawei_solar_plus.PLATFORMS", [Platform.SWITCH]):
         await setup_integration(hass, entry, device)
 
     await snapshot_platform(hass, entity_registry, snapshot, entry.entry_id)
@@ -103,7 +103,7 @@ async def test_standard_switch_and_inverter_on_off_switch(
         },
     )
     entry = make_config_entry(enable_parameter_configuration=True)
-    with patch("custom_components.huawei_solar.PLATFORMS", [Platform.SWITCH]):
+    with patch("custom_components.huawei_solar_plus.PLATFORMS", [Platform.SWITCH]):
         await setup_integration(hass, entry, device)
 
     cfg_id = entity_registry.async_get_entity_id(
@@ -200,7 +200,7 @@ async def test_smartload_charger_and_gun_switches(
         slave_ids=[0, 2, 3, 5],
         enable_parameter_configuration=True,
     )
-    with patch("custom_components.huawei_solar.PLATFORMS", [Platform.SWITCH]):
+    with patch("custom_components.huawei_solar_plus.PLATFORMS", [Platform.SWITCH]):
         await setup_integration(
             hass, entry, emma, sub_devices={2: charger, 3: gun, 5: smartload}
         )
@@ -257,7 +257,7 @@ async def test_smartguard_off_grid_switch_flows(
         slave_ids=[0, 4],
         enable_parameter_configuration=True,
     )
-    with patch("custom_components.huawei_solar.PLATFORMS", [Platform.SWITCH]):
+    with patch("custom_components.huawei_solar_plus.PLATFORMS", [Platform.SWITCH]):
         await setup_integration(hass, entry, emma, sub_devices={4: guard})
 
     switch_id = entity_registry.async_get_entity_id(

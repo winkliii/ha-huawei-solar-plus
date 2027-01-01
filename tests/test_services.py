@@ -33,7 +33,7 @@ from huawei_solar.register_definitions.periods import (
 )
 from tmodbus.exceptions import IllegalDataValueError, IllegalFunctionError
 
-from custom_components.huawei_solar.const import (
+from custom_components.huawei_solar_plus.const import (
     DOMAIN,
     SERVICE_FORCIBLE_CHARGE,
     SERVICE_FORCIBLE_CHARGE_SOC,
