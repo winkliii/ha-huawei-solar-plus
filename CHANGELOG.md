@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- Preluarea entităților: entitățile pe care Home Assistant le-a dezactivat odată cu integrarea originală („dezactivate de intrarea de configurare”) sunt pornite din nou când trec la Huawei Solar Plus. Cele oprite de mână rămân oprite.
+
 ## 0.1.0 (2027-01-01)
 
 First release of Huawei Solar Plus, based on wlcrs/huawei_solar 2.4.0b1

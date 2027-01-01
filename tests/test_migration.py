@@ -89,7 +89,19 @@ async def test_takes_over_entities_of_disabled_original(hass: HomeAssistant) -> 
         config_entry=old,
         suggested_object_id="inverter_input_power",
     )
-    ent_reg.async_update_entity(moved.entity_id, name="PV acum")
+    ent_reg.async_update_entity(
+        moved.entity_id,
+        name="PV acum",
+        disabled_by=er.RegistryEntryDisabler.CONFIG_ENTRY,
+    )
+    by_user = ent_reg.async_get_or_create(
+        "sensor",
+        OLD_DOMAIN,
+        f"{SERIAL}_pv_01_voltage",
+        config_entry=old,
+        suggested_object_id="inverter_pv_1_voltage",
+        disabled_by=er.RegistryEntryDisabler.USER,
+    )
     # Old unique-ID suffix from before the original's 1.2 migration.
     legacy = ent_reg.async_get_or_create(
         "sensor",
@@ -109,6 +121,12 @@ async def test_takes_over_entities_of_disabled_original(hass: HomeAssistant) -> 
     assert taken.platform == DOMAIN
     assert taken.config_entry_id == entry.entry_id
     assert taken.name == "PV acum"
+    # Disabled only because the old entry was disabled: on again.
+    assert taken.disabled_by is None
+    # Turned off by the user: stays off.
+    assert ent_reg.async_get(by_user.entity_id).disabled_by is (
+        er.RegistryEntryDisabler.USER
+    )
     assert hass.states.get("sensor.inverter_input_power") is not None
     assert (
         ent_reg.async_get(legacy.entity_id).unique_id == f"{SERIAL}_charger_temperature"

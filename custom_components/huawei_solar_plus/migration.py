@@ -168,6 +168,12 @@ def adopt_disabled_entries(hass: HomeAssistant, entry: ConfigEntry) -> AdoptionR
                 result.skipped.append(ent.entity_id)
             else:
                 result.moved.append(ent.entity_id)
+                # Disabling the original entry disabled its entities with it
+                # ("disabled by config entry"). They belong to an enabled
+                # entry now, so switch them back on; entities the user turned
+                # off by hand (or that are off by default) stay off.
+                if ent.disabled_by is er.RegistryEntryDisabler.CONFIG_ENTRY:
+                    ent_reg.async_update_entity(ent.entity_id, disabled_by=None)
 
     if result.moved:
         _LOGGER.info(
