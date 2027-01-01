@@ -1643,6 +1643,9 @@
             },
             "charger_session_energy": {
                 "name": "Energie sesiune de încărcare"
+            },
+            "settings_held_by_emma": {
+                "name": "Setări controlate de EMMA"
             }
         },
         "switch": {
@@ -1782,6 +1785,9 @@
         },
         "wrong_device_type": {
             "message": "Tip greșit de dispozitiv Huawei Solar pentru ID-ul {device_id}: se aștepta {expected_type}, s-a obținut {actual_type}"
+        },
+        "held_by_emma": {
+            "message": "Setarea e controlată de EMMA. Schimb-o din aplicația FusionSolar, la EMMA (managerul de energie), nu la invertor."
         }
     },
     "services": {
@@ -2024,7 +2030,7 @@
         },
         "entities_adopted": {
             "title": "Entități preluate din Huawei Solar",
-            "description": "{moved} entități au fost mutate din integrarea originală Huawei Solar și {restored} și-au primit înapoi ID-ul vechi. Panourile, automatizările și istoricul merg mai departe. Acum poți șterge integrarea originală Huawei Solar (cea dezactivată). Atenție: serviciile se numesc acum `huawei_solar_plus.*` în loc de `huawei_solar.*`."
+            "description": "{moved} entități au fost mutate din integrarea originală Huawei Solar și {restored} și-au primit înapoi ID-ul vechi. Panourile, automatizările și istoricul merg mai departe. Acum poți șterge integrarea originală Huawei Solar (cea dezactivată). Atenție: serviciile se numesc acum `huawei_solar_plus.*` în loc de `huawei_solar.*`. Entități care nu mai există (le poți șterge; sunt înlocuite de exemplu de entitățile EMMA): {stale}."
         }
     }
 }

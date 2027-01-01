@@ -392,23 +392,23 @@ async def test_inverter_parameters_held_by_energy_manager_split_writable_and_loc
     )
     await setup_integration(hass, entry, emma, sub_devices={1: inverter})
 
-    # Held parameters are NOT exposed as writable number/switch
-    assert (
-        entity_registry.async_get_entity_id(
-            "number",
-            DOMAIN,
-            f"{inverter.serial_number}_{rn.STORAGE_CHARGING_CUTOFF_CAPACITY}",
+    # Huawei Solar Plus: held parameters stay visible as read-only entities
+    for platform, register in (
+        ("number", rn.STORAGE_CHARGING_CUTOFF_CAPACITY),
+        ("switch", rn.STORAGE_CHARGE_FROM_GRID_FUNCTION),
+    ):
+        held_id = entity_registry.async_get_entity_id(
+            platform, DOMAIN, f"{inverter.serial_number}_{register}"
         )
-        is None
+        assert held_id is not None
+        assert hass.states.get(held_id).attributes["read_only"] is True
+    held_list = next(
+        state
+        for state in hass.states.async_all("sensor")
+        if state.entity_id.endswith("_settings_held_by_emma")
     )
-    assert (
-        entity_registry.async_get_entity_id(
-            "switch",
-            DOMAIN,
-            f"{inverter.serial_number}_{rn.STORAGE_CHARGE_FROM_GRID_FUNCTION}",
-        )
-        is None
-    )
+    assert int(held_list.state) == 2
+    assert rn.STORAGE_CHARGING_CUTOFF_CAPACITY in held_list.attributes["settings"]
 
     # Unheld parameter remains writable and available immediately
     max_chg_id = entity_registry.async_get_entity_id(

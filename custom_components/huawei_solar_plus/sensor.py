@@ -30,6 +30,7 @@ from huawei_solar.register_definitions.periods import (
     PeakSettingPeriod,
 )
 
+from .emma_held import HeldByEmmaSensor
 from .charger_session import SESSION_ENERGY, ChargerSessionEnergySensor
 from .const import TOU_CHARGE_FLAG_TOKENS
 from .sensor_descriptions import (
@@ -163,6 +164,9 @@ def create_sun2000_entities(
         )
         for entity_description in _inverter_sensor_descriptions(ucs.device)
     ]
+    if has_emma:
+        # Huawei Solar Plus: list the settings that only the EMMA can change
+        entities_to_add.append(HeldByEmmaSensor(ucs.device, ucs.device_info))
     entities_to_add.append(
         HuaweiSolarAlarmSensorEntity(ucs.update_coordinator, ucs.device_info)
     )

@@ -126,6 +126,8 @@ class AdoptionResult:
     moved: list[str] = field(default_factory=list)
     skipped: list[str] = field(default_factory=list)
     restored: list[str] = field(default_factory=list)
+    # taken over, but not provided any more (e.g. replaced by an EMMA entity)
+    stale: list[str] = field(default_factory=list)
     devices_copied: int = 0
 
 
@@ -260,6 +262,14 @@ def report_adoption(
     """Tell the user, once, what was taken over and what is left to do."""
     if not (result.moved or result.restored):
         return
+    ent_reg = er.async_get(hass)
+    result.stale = sorted(
+        entity_id
+        for entity_id in result.moved
+        if hass.states.get(entity_id) is None
+        and (ent := ent_reg.async_get(entity_id)) is not None
+        and ent.disabled_by is None
+    )
     ir.async_create_issue(
         hass,
         DOMAIN,
@@ -271,5 +281,6 @@ def report_adoption(
         translation_placeholders={
             "moved": str(len(result.moved)),
             "restored": str(len(result.restored)),
+            "stale": ", ".join(result.stale) or "-",
         },
     )

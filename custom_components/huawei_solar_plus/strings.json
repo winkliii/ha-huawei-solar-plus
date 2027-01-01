@@ -1643,6 +1643,9 @@
             },
             "charger_session_energy": {
                 "name": "Charging session energy"
+            },
+            "settings_held_by_emma": {
+                "name": "Settings held by EMMA"
             }
         },
         "switch": {
@@ -1782,6 +1785,9 @@
         },
         "wrong_device_type": {
             "message": "Got wrong Huawei Solar device type for ID {device_id}: expected {expected_type}, got {actual_type}"
+        },
+        "held_by_emma": {
+            "message": "This setting is controlled by the EMMA. Change it in the FusionSolar app on the EMMA (energy manager), not on the inverter."
         }
     },
     "services": {
@@ -2024,7 +2030,7 @@
         },
         "entities_adopted": {
             "title": "Entities taken over from Huawei Solar",
-            "description": "{moved} entities were moved from the original Huawei Solar integration and {restored} got their previous entity ID back. Dashboards, automations and history keep working. You can now delete the disabled original Huawei Solar integration. Note: its services are now called `huawei_solar_plus.*` instead of `huawei_solar.*`."
+            "description": "{moved} entities were moved from the original Huawei Solar integration and {restored} got their previous entity ID back. Dashboards, automations and history keep working. You can now delete the disabled original Huawei Solar integration. Note: its services are now called `huawei_solar_plus.*` instead of `huawei_solar.*`. Entities that no longer exist (you can delete them, they are replaced e.g. by the EMMA entities): {stale}."
         }
     }
 }

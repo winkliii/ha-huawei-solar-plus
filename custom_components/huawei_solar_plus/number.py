@@ -41,6 +41,7 @@ from .types import (
     HuaweiSolarEntityContext,
     HuaweiSolarEntityDescription,
     HuaweiSolarInverterData,
+    HELD_ATTRIBUTES,
     is_held_by_energy_manager,
 )
 from .update_coordinator import HuaweiSolarUpdateCoordinator
@@ -514,11 +515,10 @@ def _get_number_entity_specs(
                 device.client.unit_id,
             )
 
-    return [
-        (desc, on_battery_device)
-        for desc, on_battery_device in specs
-        if not is_held_by_energy_manager(device, desc.key)
-    ]
+    # Huawei Solar Plus: settings held by an EMMA stay visible, read-only
+    # (writing raises a clear error) instead of being hidden, so existing
+    # dashboards and automations that read them keep working.
+    return specs
 
 
 async def async_setup_entry(
@@ -589,6 +589,8 @@ class HuaweiSolarNumberEntity(HuaweiSolarCoordinatorEntity, NumberEntity):
 
         self._attr_device_info = device_info
         self._attr_unique_id = f"{device.serial_number}_{description.key}"
+        if is_held_by_energy_manager(device, description.key):
+            self._attr_extra_state_attributes = HELD_ATTRIBUTES
 
     def _get_limit_value(
         self,

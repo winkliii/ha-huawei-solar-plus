@@ -164,6 +164,7 @@ async def test_number_dynamic_bounds_lg_resu_and_energy_manager_lock(
         parameters_held_by_energy_manager=rv.ParameterLockFlags.END_OF_CHARGE_SOC,
         registers={
             rn.STORAGE_DISCHARGING_CUTOFF_CAPACITY: Result(15.0, "%"),
+            rn.STORAGE_CHARGING_CUTOFF_CAPACITY: Result(100.0, "%"),
             rn.ACTIVE_POWER_FIXED_VALUE_DERATING: Result(6000.0, "W"),
             rn.P_MAX: Result(8500.0, "W"),
         },
@@ -172,15 +173,25 @@ async def test_number_dynamic_bounds_lg_resu_and_energy_manager_lock(
     with patch("custom_components.huawei_solar_plus.PLATFORMS", [Platform.NUMBER]):
         await setup_integration(hass, entry, inverter)
 
-    # Held parameter must not be exposed as a writable number entity
-    assert (
-        entity_registry.async_get_entity_id(
-            NUMBER_DOMAIN,
-            DOMAIN,
-            f"{inverter.serial_number}_{rn.STORAGE_CHARGING_CUTOFF_CAPACITY}",
-        )
-        is None
+    # Huawei Solar Plus: the held parameter stays visible, read-only
+    held_entity_id = entity_registry.async_get_entity_id(
+        NUMBER_DOMAIN,
+        DOMAIN,
+        f"{inverter.serial_number}_{rn.STORAGE_CHARGING_CUTOFF_CAPACITY}",
     )
+    assert held_entity_id is not None
+    held_state = hass.states.get(held_entity_id)
+    assert held_state is not None
+    assert held_state.attributes["read_only"] is True
+    assert held_state.attributes["controlled_by"] == "EMMA"
+    with pytest.raises(HomeAssistantError):
+        await hass.services.async_call(
+            NUMBER_DOMAIN,
+            SERVICE_SET_VALUE,
+            {ATTR_ENTITY_ID: held_entity_id, ATTR_VALUE: 90.0},
+            blocking=True,
+        )
+    as_mock(inverter.set).assert_not_called()
 
     discharge_entity_id = entity_registry.async_get_entity_id(
         NUMBER_DOMAIN,

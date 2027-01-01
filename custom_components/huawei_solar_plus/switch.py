@@ -34,6 +34,7 @@ from .types import (
     HuaweiSolarEntityDescription,
     HuaweiSolarInverterData,
     async_call_with_device_error_handling,
+    HELD_ATTRIBUTES,
     is_held_by_energy_manager,
 )
 from .update_coordinator import HuaweiSolarUpdateCoordinator
@@ -156,11 +157,10 @@ def _get_config_switch_entity_specs(
     elif isinstance(device, SmartLoadDevice):
         specs.extend((desc, False) for desc in SMARTLOAD_SWITCH_DESCRIPTIONS)
 
-    return [
-        (desc, on_battery_device)
-        for desc, on_battery_device in specs
-        if not is_held_by_energy_manager(device, desc.key)
-    ]
+    # Huawei Solar Plus: settings held by an EMMA stay visible, read-only
+    # (writing raises a clear error) instead of being hidden, so existing
+    # dashboards and automations that read them keep working.
+    return specs
 
 
 async def async_setup_entry(
@@ -236,11 +236,7 @@ async def async_setup_entry(
                 )
             )
 
-        entities_to_add.extend(
-            entity
-            for entity in slave_entities
-            if not is_held_by_energy_manager(ucs.device, entity.entity_description.key)
-        )
+        entities_to_add.extend(slave_entities)
 
     async_add_entities(entities_to_add)
 
@@ -525,6 +521,8 @@ class HuaweiSolarSwitchEntity(HuaweiSolarCoordinatorEntity, SwitchEntity):
 
         self._attr_device_info = device_info
         self._attr_unique_id = f"{device.serial_number}_{description.key}"
+        if is_held_by_energy_manager(device, description.key):
+            self._attr_extra_state_attributes = HELD_ATTRIBUTES
 
     @callback
     @override

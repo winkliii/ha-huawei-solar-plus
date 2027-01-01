@@ -150,6 +150,12 @@ class HuaweiSolarEntity(Entity):
 
     async def _async_set_register(self, register: RegisterName, value: Any) -> None:
         """Write a register and translate device communication errors."""
+        if self.device.is_parameter_held_by_energy_manager(register):
+            # Huawei Solar Plus: the entity is kept (read-only) instead of hidden
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="held_by_emma",
+            )
         await async_call_with_device_error_handling(self.device.set(register, value))
 
 
@@ -229,6 +235,10 @@ class HuaweiSolarCoordinatorEntity[
         """When entity is added to hass update state from existing coordinator data."""
         await super().async_added_to_hass()
         self._async_update_attrs()
+
+
+# State attributes of a setting the EMMA holds (Huawei Solar Plus).
+HELD_ATTRIBUTES = {"read_only": True, "controlled_by": "EMMA"}
 
 
 def is_held_by_energy_manager(device: HuaweiSolarDevice, register_name: str) -> bool:
