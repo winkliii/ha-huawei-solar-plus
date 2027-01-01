@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.14.2"
 
 [[package]]
@@ -1030,6 +1030,33 @@ wheels = [
 ]
 
 [[package]]
+name = "ha-huawei-solar-plus"
+version = "0.0.0"
+source = { virtual = "." }
+dependencies = [
+    { name = "huawei-solar" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "pytest-homeassistant", extra = ["bluetooth"] },
+    { name = "ruff" },
+    { name = "syrupy" },
+    { name = "ty" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "huawei-solar", specifier = "==3.3.0b2" }]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "pytest-homeassistant", extras = ["bluetooth"], specifier = ">=2026.11.0" },
+    { name = "ruff", specifier = ">=0.15.0" },
+    { name = "syrupy", specifier = ">=4.8.0" },
+    { name = "ty", specifier = ">=0.0.1a0" },
+]
+
+[[package]]
 name = "habluetooth"
 version = "7.2.1"
 source = { registry = "https://pypi.org/simple" }
@@ -1258,33 +1285,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/e3/5d/da33704d2f1cb404d5a6a300f37788294a4ddb662c3d849299d37359578f/huawei_solar-3.3.0b2.tar.gz", hash = "sha256:c367ade566b37acd0c49563fb6f410f8604954f271e9ba10a300c79e4edbf643", size = 290576, upload-time = "2026-12-27T15:35:26.638Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/cf/15/f70b86f35108f4ab803938a933d51319303a6c68f17f4770792f54a82d1c/huawei_solar-3.3.0b2-py3-none-any.whl", hash = "sha256:0e79b9cfb331cc6f8213715ab1991440fd241868e98f2549c3090e67cb5758e4", size = 147310, upload-time = "2026-12-27T15:35:24.899Z" },
-]
-
-[[package]]
-name = "huawei-solar-ha"
-version = "0.0.0"
-source = { virtual = "." }
-dependencies = [
-    { name = "huawei-solar" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "pytest-homeassistant", extra = ["bluetooth"] },
-    { name = "ruff" },
-    { name = "syrupy" },
-    { name = "ty" },
-]
-
-[package.metadata]
-requires-dist = [{ name = "huawei-solar", specifier = "==3.3.0b2" }]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "pytest-homeassistant", extras = ["bluetooth"], specifier = ">=2026.11.0" },
-    { name = "ruff", specifier = ">=0.15.0" },
-    { name = "syrupy", specifier = ">=4.8.0" },
-    { name = "ty", specifier = ">=0.0.1a0" },
 ]
 
 [[package]]

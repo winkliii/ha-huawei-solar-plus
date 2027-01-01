@@ -1,3 +1,0 @@
-files:
-  - source: /custom_components/huawei_solar_plus/strings.json
-    translation: /custom_components/huawei_solar_plus/translations/%two_letters_code%.json
