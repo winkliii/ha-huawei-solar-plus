@@ -213,6 +213,84 @@ async def test_config_flow_aborts_while_original_enabled(hass: HomeAssistant) ->
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": config_entries.SOURCE_USER}
     )
+    # First it offers to take the original over; declining it aborts.
+    assert result["step_id"] == "import_original"
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"import_from": "manual"}
+    )
 
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "old_integration_active"
+
+
+async def test_config_flow_takes_over_original(hass: HomeAssistant) -> None:
+    """One click: settings copied, original disabled, entities kept and enabled."""
+    old = MockConfigEntry(
+        domain=OLD_DOMAIN,
+        title="EMMA-A02",
+        unique_id=SERIAL,
+        entry_id="old_entry_id",
+        data={
+            "host": "192.168.1.100",
+            "port": 502,
+            "slave_ids": [1],
+            "enable_parameter_configuration": True,
+            "username": None,
+            "password": None,
+        },
+    )
+    old.add_to_hass(hass)
+    ent_reg = er.async_get(hass)
+    ent = ent_reg.async_get_or_create(
+        "sensor",
+        OLD_DOMAIN,
+        f"{SERIAL}_input_power",
+        config_entry=old,
+        suggested_object_id="inverter_input_power",
+    )
+
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_USER}
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "import_original"
+
+    with patch_setup_devices(_device()):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {"import_from": old.entry_id}
+        )
+        await hass.async_block_till_done()
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["title"] == "EMMA-A02"
+    assert result["data"]["host"] == "192.168.1.100"
+    assert result["data"]["slave_ids"] == [1]
+    assert result["data"]["enable_parameter_configuration"] is True
+    assert result["result"].unique_id == SERIAL
+    # The original is disabled, not deleted.
+    assert old.disabled_by is ConfigEntryDisabler.USER
+    assert hass.config_entries.async_get_entry(old.entry_id) is not None
+
+    entry = result["result"]
+    assert entry.state is ConfigEntryState.LOADED
+    taken = ent_reg.async_get(ent.entity_id)
+    assert taken.entity_id == "sensor.inverter_input_power"
+    assert taken.platform == DOMAIN
+    assert taken.config_entry_id == entry.entry_id
+    assert taken.disabled_by is None
+    assert hass.states.get("sensor.inverter_input_power") is not None
+
+
+async def test_config_flow_no_offer_when_already_taken_over(
+    hass: HomeAssistant,
+) -> None:
+    """An original already taken over is not offered again."""
+    _old_entry(disabled=True).add_to_hass(hass)
+    make_config_entry(slave_ids=[1], unique_id=SERIAL).add_to_hass(hass)
+
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_USER}
+    )
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "user"

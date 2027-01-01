@@ -106,6 +106,13 @@
                     "type": "Connection type"
                 },
                 "title": "Select connection type"
+            },
+            "import_original": {
+                "title": "Take over Huawei Solar",
+                "description": "The original **Huawei Solar** integration is installed. Huawei Solar Plus can take it over: it copies the connection settings, **disables** the original integration (it is not deleted, you can still go back) and keeps the same entity IDs, names, areas and history, so automations and dashboards keep working.\n\nChoose what to take over, or set up a new connection.",
+                "data": {
+                    "import_from": "Take over"
+                }
             }
         },
         "flow_title": "{name}"
@@ -2079,6 +2086,11 @@
                 "day_power": "Daily energy yield",
                 "hour_power": "Hourly energy yield",
                 "month_power": "Monthly energy yield"
+            }
+        },
+        "import_from": {
+            "options": {
+                "manual": "No, set up a new connection"
             }
         }
     },

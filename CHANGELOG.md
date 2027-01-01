@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- Instalare: dacă integrarea originală **Huawei Solar** e instalată, primul pas oferă „Preia de la Huawei Solar”:
+  copiază setările de conectare, dezactivează (nu șterge) integrarea veche și preia entitățile cu aceleași nume,
+  denumiri, camere și istoric. Integrarea deja preluată nu mai e oferită.
+
 ## 0.1.1
 
 - Preluarea entităților: entitățile pe care Home Assistant le-a dezactivat odată cu integrarea originală („dezactivate de intrarea de configurare”) sunt pornite din nou când trec la Huawei Solar Plus. Cele oprite de mână rămân oprite.

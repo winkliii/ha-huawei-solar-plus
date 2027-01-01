@@ -43,27 +43,34 @@ Ajută la scăderea tensiunii în rețea (invertorul nu mai reduce puterea din c
 2. Instalează **Huawei Solar Plus**, repornește Home Assistant.
 3. Setări → Dispozitive și servicii → *Adaugă integrare* → **Huawei Solar Plus**.
 
-## Trecerea de la integrarea originală Huawei Solar
+## Trecerea de la integrarea originală Huawei Solar (automat)
 
-> Nu le ține pe amândouă active: ar citi același dispozitiv în același timp.
-
-1. Setări → Dispozitive și servicii → **Huawei Solar** → ⋮ → **Dezactivează** (NU șterge încă).
-2. Instalează Huawei Solar Plus (HACS), repornește HA, adaug-o cu aceeași adresă IP / port / ID-uri.
-3. La pornire preia toate entitățile vechi cu **aceleași entity_id**, nume, zone. O notificare în
-   *Reparații* spune câte a preluat și care nu mai există.
-4. Verifică panourile, apoi șterge integrarea veche (dezactivată).
+1. Instalează Huawei Solar Plus din HACS și repornește Home Assistant (o singură dată).
+2. Setări → Dispozitive și servicii → *Adaugă integrare* → **Huawei Solar Plus**.
+3. Dacă integrarea originală e instalată, primul pas te întreabă **„Preia de la Huawei Solar”**.
+   Alegi integrarea veche și gata:
+   - setările de conectare (IP, port, ID-uri Modbus, permisiuni) se copiază singure;
+   - integrarea veche se **dezactivează** (nu se șterge; te poți întoarce oricând);
+   - entitățile trec la Huawei Solar Plus cu **aceleași entity_id**, denumiri, camere, istoric și
+     statistici, deci automatizările și panourile merg mai departe; camerele și numele dispozitivelor
+     se copiază și ele.
+4. În *Reparații* o notificare spune câte entități a preluat și care nu mai există.
 5. Serviciile se numesc acum `huawei_solar_plus.*` (ex. `huawei_solar_plus.forcible_charge_soc`) —
    schimbă-le în automatizări, dacă le folosești.
 
-Dacă ai șters deja integrarea veche, Huawei Solar Plus încearcă să redea entităților ID-urile vechi
-(cât timp Home Assistant le mai ține minte, ~30 de zile).
+Cele două integrări nu citesc niciodată dispozitivul în același timp: cât integrarea veche e activă,
+Huawei Solar Plus nu se conectează. Dacă alegi „configurez o conexiune nouă” sau ai dezactivat-o de
+mână înainte, preluarea entităților se face la fel la pornire. Dacă ai șters deja integrarea veche,
+Huawei Solar Plus încearcă să redea entităților ID-urile vechi (cât timp Home Assistant le mai ține
+minte, ~30 de zile).
 
 ## Switching from the original Huawei Solar (English)
 
-Disable (don't delete) the original *Huawei Solar* config entry, install and add *Huawei Solar Plus*
-with the same connection settings. Its entities are taken over with the same entity IDs (history,
-statistics, dashboards and automations keep working). Then delete the disabled original entry.
-Services are now `huawei_solar_plus.*`.
+Install *Huawei Solar Plus*, restart, then add it. When the original *Huawei Solar* is installed, the
+first step offers **"Take over Huawei Solar"**: it copies the connection settings, disables (never
+deletes) the original entry and takes over its entities with the same entity IDs, names, areas,
+history and statistics, so dashboards and automations keep working. Services are now
+`huawei_solar_plus.*`.
 
 ## Documentație
 

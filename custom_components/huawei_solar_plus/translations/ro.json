@@ -106,6 +106,13 @@
                     "type": "Tip de conexiune"
                 },
                 "title": "Alegeți tipul de conexiune"
+            },
+            "import_original": {
+                "title": "Preia de la Huawei Solar",
+                "description": "Integrarea originală **Huawei Solar** e instalată. Huawei Solar Plus o poate prelua: copiază setările de conectare, **dezactivează** integrarea originală (nu o șterge, te poți întoarce) și păstrează aceleași nume de entități, denumiri, camere și istoric, deci automatizările și panourile merg mai departe.\n\nAlege ce să preia sau configurează o conexiune nouă.",
+                "data": {
+                    "import_from": "Preia"
+                }
             }
         },
         "flow_title": "{name}"
@@ -2079,6 +2086,11 @@
                 "day_power": "Energie produsă pe zi",
                 "hour_power": "Energie produsă pe oră",
                 "month_power": "Energie produsă pe lună"
+            }
+        },
+        "import_from": {
+            "options": {
+                "manual": "Nu, configurez o conexiune nouă"
             }
         }
     },

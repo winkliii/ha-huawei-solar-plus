@@ -21,6 +21,7 @@ from homeassistant.const import (
 )
 from homeassistant.core import callback
 from homeassistant.helpers.selector import (
+    SelectOptionDict,
     SelectSelector,
     SelectSelectorConfig,
     SelectSelectorMode,
@@ -50,13 +51,15 @@ from .const import (
     CONF_ALLOW_REACTIVE_WRITE,
     CONF_BAUDRATE,
     CONF_ENABLE_PARAMETER_CONFIGURATION,
+    CONF_IMPORT_FROM,
     CONF_SLAVE_IDS,
     DEFAULT_BAUDRATE,
     DEFAULT_PORT,
     DEFAULT_USERNAME,
     DOMAIN,
+    IMPORT_MANUAL,
 )
-from .migration import any_active_old_entry
+from .migration import OLD_DOMAIN, any_active_old_entry
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -567,11 +570,105 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         """Options of Huawei Solar Plus."""
         return HuaweiSolarPlusOptionsFlow()
 
+    def _importable_old_entries(self) -> list[config_entries.ConfigEntry]:
+        """Original Huawei Solar entries that are not set up here yet."""
+        ours = {
+            entry.unique_id
+            for entry in self.hass.config_entries.async_entries(DOMAIN)
+            if entry.unique_id
+        }
+        return [
+            old
+            for old in self.hass.config_entries.async_entries(OLD_DOMAIN)
+            if old.unique_id not in ours
+        ]
+
+    async def async_step_import_original(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Offer to take over an existing original Huawei Solar entry.
+
+        Copies its connection settings, disables it (never deletes it) so that
+        the device is not polled twice, and creates our entry. Setting up our
+        entry then takes over its entities with the same entity IDs.
+        """
+        candidates = {old.entry_id: old for old in self._importable_old_entries()}
+        if user_input is not None:
+            choice = user_input[CONF_IMPORT_FROM]
+            if choice == IMPORT_MANUAL or choice not in candidates:
+                return await self.async_step_user_manual()
+            old = candidates[choice]
+            if old.unique_id:
+                await self.async_set_unique_id(old.unique_id)
+                self._abort_if_unique_id_configured()
+            data = {
+                key: old.data.get(key)
+                for key in (
+                    CONF_HOST,
+                    CONF_PORT,
+                    CONF_BAUDRATE,
+                    CONF_SLAVE_IDS,
+                    CONF_ENABLE_PARAMETER_CONFIGURATION,
+                    CONF_USERNAME,
+                    CONF_PASSWORD,
+                )
+            }
+            if data[CONF_HOST] is None and data[CONF_BAUDRATE] is None:
+                data[CONF_BAUDRATE] = DEFAULT_BAUDRATE
+            if old.disabled_by is None:
+                # Frees the Modbus connection before our entry connects.
+                await self.hass.config_entries.async_set_disabled_by(
+                    old.entry_id, config_entries.ConfigEntryDisabler.USER
+                )
+            _LOGGER.info(
+                "Taking over the original Huawei Solar entry %s (%s)",
+                old.title,
+                old.entry_id,
+            )
+            return self.async_create_entry(title=old.title, data=data)
+
+        options = [
+            SelectOptionDict(
+                value=old.entry_id,
+                label=f"{old.title} ({old.data.get(CONF_HOST) or old.data.get(CONF_PORT)})",
+            )
+            for old in candidates.values()
+        ]
+        options.append(SelectOptionDict(value=IMPORT_MANUAL, label=IMPORT_MANUAL))
+        return self.async_show_form(
+            step_id="import_original",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(
+                        CONF_IMPORT_FROM, default=options[0]["value"]
+                    ): SelectSelector(
+                        SelectSelectorConfig(
+                            options=options,
+                            mode=SelectSelectorMode.LIST,
+                            translation_key="import_from",
+                        )
+                    )
+                }
+            ),
+        )
+
     @override
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Step when user initializes an integration."""
+        if (
+            user_input is None
+            and self.source == config_entries.SOURCE_USER
+            and self._importable_old_entries()
+        ):
+            return await self.async_step_import_original()
+        return await self.async_step_user_manual(user_input)
+
+    async def async_step_user_manual(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Choose the connection type (serial or network)."""
         if self.source == config_entries.SOURCE_USER and any_active_old_entry(
             self.hass
         ):
@@ -601,6 +698,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 )
             }
         )
+        # Submitted back to async_step_user, which routes here with the input.
         return self.async_show_form(step_id="user", data_schema=schema)
 
     def _update_config_data_from_entry_data(self, entry_data: dict[str, Any]) -> None:

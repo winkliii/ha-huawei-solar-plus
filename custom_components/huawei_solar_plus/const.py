@@ -73,3 +73,7 @@ SERVICES = (
     SERVICE_SET_CAPACITY_CONTROL_PERIODS,
     SERVICE_SET_FIXED_CHARGE_PERIODS,
 )
+
+# Config flow: take over an original Huawei Solar entry
+CONF_IMPORT_FROM = "import_from"
+IMPORT_MANUAL = "manual"
