@@ -384,6 +384,11 @@ class HspRoofCard extends HTMLElement {
   }
 
   openEditor() {
+    this._dbFaces = null;
+    this._h.callWS({ type: "solar_forecast_free/roof_faces" }).then((r) => {
+      const F = (r?.faces || []).filter((f) => f.azimuth != null && (f.pts || []).length >= 3);
+      if (F.length && this._ed) { this._dbFaces = F; this.draw(); }
+    }).catch(() => {});
     const l = this._d.layout;
     this._ed = { buildings: l.buildings.map((b) => ({ ...b, planes: [...b.planes] })), strings: { ...l.strings }, panels: { ...(l.panels || {}) }, hidden: [...(l.hidden || [])], extra: { ...l.extra }, marked: (this._d.marked || []).map((f) => ({ ...f, pts: (f.pts || []).map((p) => [...p]) })) };
     // fețele găsite din istoric: se pot corecta pe loc (clădirea, numărul de panouri, direcția)
@@ -634,6 +639,7 @@ ${M.planes.filter((p) => !p.marked && !p.detected).length ? M.planes.filter((p) 
 <span class="m">${tr("fără optimizator", "no optimizer")}</span><input type="number" min="0" max="500" data-extra="${esc(p.id)}" value="${+(ed.extra[p.id] || 0)}"></div>`).join("") : ed.marked.length ? "" : `<div class="m">${tr("Fețele vin din prognoză (prognoza inclusă sau Dynamic Battery). Adaugă-le acolo.", "Faces come from the forecast (built-in or Dynamic Battery). Add them there.")}</div>`}
 ${d.without_optimizer ? `<div class="m">${tr("La instalare ai spus", "At setup you said")}: ${d.without_optimizer} ${tr("panouri fără optimizator", "panels without optimizer")}.</div>` : ""}
 <h4>${tr("Fețele cu panouri", "Faces with panels")}</h4>
+${this._dbFaces?.length ? `<div class="row"><button class="btn" id="bdbfaces">⇩ ${tr(`Preia fețele din Dynamic Battery (${this._dbFaces.length})`, `Take the faces from Dynamic Battery (${this._dbFaces.length})`)}</button><span class="m">${tr("fețele marcate pe harta din Dynamic Battery", "the faces marked on the Dynamic Battery map")}</span></div>` : ""}
 ${ed.marked.some((f) => f.fromDetect) ? `<div class="m">${tr("Fețele de mai jos sunt găsite din istoricul optimizatoarelor. Alege clădirea fiecăreia și corectează numărul de panouri (și direcția, dacă știi); la salvare panourile se împart din nou după numerele tale. Sau marchează fețele pe hartă.", "The faces below were found from the optimizer history. Pick each one's building and correct the panel count (and direction, if you know it); on save the panels are split again by your counts. Or mark the faces on the map.")}</div>` : ""}
 <div class="m">${tr("Pentru fiecare față cu panouri: apasă „＋ Față pe hartă”, apoi pe streașină la un capăt, la celălalt capăt și un punct spre coamă. Scrie câte panouri are. Autodetecția ia direcția de pe hartă și numărul de panouri, iar din istoric află ce panou e pe fiecare față și înclinarea.", "For each face with panels: press “＋ Face on map”, then on the eave at one end, at the other end and one point towards the ridge. Enter how many panels it has. The detection takes the direction from the map and the panel count; from the history it finds which panel is on each face and the tilt.")}</div>
 <div class="sat" id="sat"><canvas></canvas><div class="zb"><button data-z="1">+</button><button data-z="-1">−</button></div><div class="cr" id="satcr"></div></div>
@@ -866,6 +872,21 @@ ${strs ? `<h4>${tr("Șirurile de optimizatoare", "Optimizer strings")}</h4>${str
       if (ed.buildings.length < 2) return;
       const [gone] = ed.buildings.splice(i, 1);
       ed.buildings[0].planes.push(...gone.planes);
+      this.draw();
+    } else if (id === "bdbfaces") {
+      const ed = this._ed, wp = this._d.panel_wp || 450, ids = [];
+      ed.marked = this._dbFaces.map((f, i) => {
+        const id = ("db" + i + "_" + String(f.id || "").replace(/[^a-z0-9]/gi, "")).slice(0, 30);
+        ids.push(id);
+        return { id, name: (f.name || "").slice(0, 40), azimuth: ((+f.azimuth % 360) + 360) % 360, tilt: f.tilt ?? null, count: f.count ?? (f.kwp ? Math.round((f.kwp * 1000) / wp) : 0), pts: (f.pts || []).slice(0, 3) };
+      });
+      // pe clădirea dată de Dynamic Battery (după nume), altfel pe prima
+      ed.buildings.forEach((b) => (b.planes = []));
+      this._dbFaces.forEach((f, i) => {
+        let b = f.building && ed.buildings.find((x) => x.name === f.building);
+        if (!b && f.building) { b = { id: "n" + Date.now().toString(36) + i, name: String(f.building).slice(0, 40), planes: [] }; ed.buildings.push(b); }
+        (b || ed.buildings[0]).planes.push(ids[i]);
+      });
       this.draw();
     } else if (id === "bmark") {
       this._mk = this._mk ? null : [];

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.13
+
+- Editorul cardului Acoperiș: „⇩ Preia fețele din Dynamic Battery” când Dynamic Battery (≥ 0.27.1) are fețe marcate
+  pe harta lui (comanda `solar_forecast_free/roof_faces`): direcția, înclinarea, punctele de pe hartă, numărul de
+  panouri (din kWp dacă lipsește) și clădirea (după nume). Verifici și salvezi; nu le mai marchezi a doua oară.
+
 ## 0.10.12
 
 - Un șir pus de mână pe o față (lista „Șirurile de optimizatoare” din editor — de exemplu invertorul de pe a doua
