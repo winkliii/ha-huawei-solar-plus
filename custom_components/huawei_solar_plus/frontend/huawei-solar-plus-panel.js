@@ -54,7 +54,8 @@ function resolve(hass) {
     const list = (byKey[key] || []).filter((x) => hass.states[x.id]);
     return (pred ? list.find(pred) : null)?.id || list[0]?.id || null;
   };
-  const inv = (x) => /^SUN2000/i.test(x.model) && !/-P\d|W-P/i.test(x.model);
+  // invertoarele: SUN2000 și SUN5000 (…-MAP0 etc.); optimizatoarele au modele ca SUN2000-450W-P
+  const inv = (x) => /^SUN\d{4}/i.test(x.model) && !/-P\d|W-P/i.test(x.model);
   const agg = (x) => x.model === "Batteries";
   const M = {
     // EMMA
@@ -127,6 +128,17 @@ function resolve(hass) {
     pmin: first("charger_min_charging_power"),
     pmax: first("charger_max_charging_power"),
   };
+  // fiecare invertor cu entitățile lui (pe pagină câte un card pe invertor)
+  const invDevs = [];
+  for (const l of Object.values(byKey)) for (const x of l) if (inv(x) && hass.states[x.id] && !invDevs.includes(x.dev)) invDevs.push(x.dev);
+  const onDev = (key, dev) => first(key, (x) => x.dev === dev && inv(x));
+  M.invs = invDevs.map((dev) => ({
+    name: hass.devices?.[dev]?.name_by_user || hass.devices?.[dev]?.name || "",
+    st: onDev("device_status", dev), p: onDev("input_power", dev), ac: onDev("active_power", dev), y: onDev("daily_yield_energy", dev),
+    ab: onDev("line_voltage_a_b", dev), t: onDev("internal_temperature", dev), der: onDev("active_power_fixed_value_derating", dev),
+    pv: Object.keys(byKey).filter((k) => /^pv_\d\d_voltage$/.test(k)).sort().map((k) => onDev(k, dev)).filter(Boolean),
+  })).filter((I) => I.st || I.p);
+  M.invs.sort((a, b) => a.name.localeCompare(b.name));
   M.fc = resolveForecasts(hass);
   return M;
 }
@@ -275,12 +287,12 @@ ${M.e_load || (M.i_ac && M.m_p) ? row("ld", M.e_load || M.i_ac, "mdi:home-lightn
 // ---------- Invertor ----------
 class HspInvertor extends Base {
   build() {
-    const M = this.M;
-    this.html(`<div class="hd"><span class="t"><ha-icon icon="mdi:solar-power-variant"></ha-icon>${tr("Invertor", "Inverter")}</span><span class="pill" id="st" data-e="${M.i_st || ""}"><i></i><span></span></span></div>
-<div><div class="hero"><div data-e="${M.i_p || ""}"><div class="big" id="p"></div><div class="m">${tr("putere de la panouri acum", "power from panels now")}</div></div><div class="yd" data-e="${M.i_y || ""}"><b id="y"></b><div class="m">${tr("produs azi", "produced today")}</div></div></div>
+    const M = this.M, I = this.I || { st: I.st, p: I.p, y: I.y, ab: I.ab, t: I.t, der: I.der, pv: I.pv, name: "" };
+    this.html(`<div class="hd"><span class="t"><ha-icon icon="mdi:solar-power-variant"></ha-icon>${tr("Invertor", "Inverter")}${I.name ? " · " + I.name.replace(/[<>&]/g, "") : ""}</span><span class="pill" id="st" data-e="${I.st || ""}"><i></i><span></span></span></div>
+<div><div class="hero"><div data-e="${I.p || ""}"><div class="big" id="p"></div><div class="m">${tr("putere de la panouri acum", "power from panels now")}</div></div><div class="yd" data-e="${I.y || ""}"><b id="y"></b><div class="m">${tr("produs azi", "produced today")}</div></div></div>
 <div class="bar" style="margin-top:10px"><span id="pb" style="background:linear-gradient(90deg,#EF9F27,#1D9E75)"></span></div></div>
-${M.pv.length ? `<div class="sec">${tr("Șiruri panouri", "PV strings")}</div><div class="g3">${M.pv.map((e, i) => `<div class="tile" data-e="${e}"><span class="m">${tr("Șir PV", "PV string")} ${i + 1}</span><b id="pv${i}"></b><div class="bar"><span id="pvb${i}" style="background:#EF9F27"></span></div></div>`).join("")}</div>` : ""}
-<div class="g2">${M.i_ab ? `<div class="tile" data-e="${M.i_ab}"><span class="m">${tr("Tensiune rețea A-B", "Grid voltage A-B")}</span><b id="ab"></b></div>` : ""}${M.i_t ? `<div class="tile" data-e="${M.i_t}"><span class="m">${tr("Temperatură internă", "Internal temperature")}</span><b id="t"></b><div class="bar"><span id="tb"></span></div></div>` : ""}</div>
+${I.pv.length ? `<div class="sec">${tr("Șiruri panouri", "PV strings")}</div><div class="g3">${I.pv.map((e, i) => `<div class="tile" data-e="${e}"><span class="m">${tr("Șir PV", "PV string")} ${i + 1}</span><b id="pv${i}"></b><div class="bar"><span id="pvb${i}" style="background:#EF9F27"></span></div></div>`).join("")}</div>` : ""}
+<div class="g2">${I.ab ? `<div class="tile" data-e="${I.ab}"><span class="m">${tr("Tensiune rețea A-B", "Grid voltage A-B")}</span><b id="ab"></b></div>` : ""}${I.t ? `<div class="tile" data-e="${I.t}"><span class="m">${tr("Temperatură internă", "Internal temperature")}</span><b id="t"></b><div class="bar"><span id="tb"></span></div></div>` : ""}</div>
 ${M.b_chg ? `<div class="rng"><div class="r"><span data-e="${M.b_chg}">${tr("Putere maximă încărcare baterie", "Maximum battery charging power")}</span><b id="chgv"></b></div><input type="range" id="chg" min="0" max="7500" step="100"></div>` : ""}`);
     const c = this.$("chg");
     if (c) {
@@ -289,17 +301,18 @@ ${M.b_chg ? `<div class="rng"><div class="r"><span data-e="${M.b_chg}">${tr("Put
     }
   }
   upd() {
-    const M = this.M, st = this.s(M.i_st)?.state || "unavailable", pill = this.$("st");
+    const M = this.M, I = this.I || { st: I.st, p: I.p, y: I.y, ab: I.ab, t: I.t, der: I.der, pv: I.pv };
+    const st = this.s(I.st)?.state || "unavailable", pill = this.$("st");
     const ok = /on-grid|grid connected|normal/i.test(st), idle = /standby|stand-by|shutdown|off|no irradiation|initializ/i.test(st);
     pill.className = "pill " + (ok ? "ok" : idle ? "idle" : "bad"); pill.querySelector("span").textContent = st === "unavailable" ? tr("indisponibil", "unavailable") : st;
-    const p = this.v(M.i_p), der = this.s(M.i_der), max = parseFloat(der?.attributes?.max) || 10000;
+    const p = this.v(I.p), der = this.s(I.der), max = parseFloat(der?.attributes?.max) || 10000;
     this.$("p").innerHTML = isNaN(p) ? "–" : p >= 1000 ? nf(p / 1000, 2) + "<small>kW</small>" : nf(p, 0) + "<small>W</small>";
     this.$("pb").style.width = Math.min(100, Math.max(0, ((p || 0) / max) * 100)) + "%";
-    this.$("y").textContent = nf(this.v(M.i_y), 2) + " kWh";
-    M.pv.forEach((e, i) => { const v = this.v(e); this.$("pv" + i).innerHTML = nf(v, 1) + "<small>V</small>"; this.$("pvb" + i).style.width = Math.min(100, Math.max(0, ((v || 0) / 600) * 100)) + "%"; });
-    if (this.$("ab")) this.$("ab").innerHTML = nf(this.v(M.i_ab), 1) + "<small>V</small>";
+    this.$("y").textContent = nf(this.v(I.y), 2) + " kWh";
+    I.pv.forEach((e, i) => { const v = this.v(e); this.$("pv" + i).innerHTML = nf(v, 1) + "<small>V</small>"; this.$("pvb" + i).style.width = Math.min(100, Math.max(0, ((v || 0) / 600) * 100)) + "%"; });
+    if (this.$("ab")) this.$("ab").innerHTML = nf(this.v(I.ab), 1) + "<small>V</small>";
     if (this.$("t")) {
-      const t = this.v(M.i_t), tc = t >= 65 ? "#DB4437" : t >= 50 ? "#EF9F27" : "#1D9E75";
+      const t = this.v(I.t), tc = t >= 65 ? "#DB4437" : t >= 50 ? "#EF9F27" : "#1D9E75";
       this.$("t").innerHTML = `<span style="color:${tc}">${nf(t, 1)}</span><small>°C</small>`; const tb = this.$("tb"); tb.style.width = Math.min(100, Math.max(0, ((t || 0) / 80) * 100)) + "%"; tb.style.background = tc;
     }
     const el = this.$("chg");
@@ -464,10 +477,11 @@ class HuaweiSolarPlusPanel extends HTMLElement {
   _render() {
     const M = resolve(this._h), wrap = this._root.getElementById("wrap");
     wrap.innerHTML = ""; this._cards = [];
-    const add = (tag, full) => { const el = document.createElement(tag); el.setup(M); if (full) el.classList.add("full"); wrap.appendChild(el); this._cards.push(el); };
+    const add = (tag, full, I) => { const el = document.createElement(tag); el.setup(M); if (I) el.I = I; if (full) el.classList.add("full"); wrap.appendChild(el); this._cards.push(el); };
     if (M.d_pv || M.i_y) add("hsp-azi", true);
     if (M.e_pv || M.i_p) add("hsp-putere");
-    if (M.i_st || M.i_p) add("hsp-invertor");
+    if (M.invs.length) M.invs.forEach((I) => add("hsp-invertor", false, I));
+    else if (M.i_st || M.i_p) add("hsp-invertor");
     add("hsp-prognoza");
     if (M.c.st) add("hsp-statie");
     add("huawei-solar-plus-roof-card", true);

@@ -15,7 +15,7 @@ from typing import Any
 import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
@@ -57,6 +57,14 @@ def without_optimizer(hass: HomeAssistant) -> tuple[int, int]:
 def optimizers(hass: HomeAssistant) -> list[dict[str, Any]]:
     """Every optimizer with its string, position, rated power and the last values read."""
     ent_reg = er.async_get(hass)
+    dev_reg = dr.async_get(hass)
+
+    def name_of(ident: str) -> str | None:
+        """The device's name as Home Assistant shows it (the one given by the user, or
+        taken over from the original integration)."""
+        dev = dev_reg.async_get_device(identifiers={(DOMAIN, ident)})
+        return (dev.name_by_user or dev.name) if dev else None
+
     out: list[dict[str, Any]] = []
     for entry in hass.config_entries.async_entries(DOMAIN):
         for dd in getattr(entry, "runtime_data", None) or []:
@@ -66,6 +74,7 @@ def optimizers(hass: HomeAssistant) -> list[dict[str, Any]]:
             coord = getattr(dd, "optimizer_update_coordinator", None)
             data = (coord.data if coord else None) or {}
             inv = str(getattr(dd.device, "serial_number", "") or entry.entry_id)
+            inv_name = name_of(inv)
             for addr, info in infos.items():
                 rt = data.get(addr)
                 m = RATED_RE.search(getattr(info, "model", "") or "")
@@ -77,6 +86,13 @@ def optimizers(hass: HomeAssistant) -> list[dict[str, Any]]:
                     {
                         "key": f"{inv}:{info.string_number}",
                         "inverter": inv,
+                        "inverter_name": inv_name,
+                        # only a name the user gave: the default one is the serial again
+                        "name": getattr(
+                            dev_reg.async_get_device(identifiers={(DOMAIN, info.sn)}),
+                            "name_by_user",
+                            None,
+                        ),
                         "string": info.string_number,
                         "position": info.position_in_current_string,
                         "sn": info.sn,
@@ -260,10 +276,16 @@ def pv_strings(hass: HomeAssistant) -> list[dict[str, Any]]:
                     "sensor", DOMAIN, f"{inv}_pv_{i:02}_current"
                 )
                 if v and c:
+                    dev = dr.async_get(hass).async_get_device(
+                        identifiers={(DOMAIN, inv)}
+                    )
                     out.append(
                         {
                             "key": f"{inv}:{i}",
                             "inverter": inv,
+                            "inverter_name": (dev.name_by_user or dev.name)
+                            if dev
+                            else None,
                             "string": i,
                             "v": v,
                             "i": c,
@@ -381,6 +403,7 @@ async def layout_data(hass: HomeAssistant) -> dict[str, Any]:
             {
                 "key": s["key"],
                 "inverter": s["inverter"],
+                "inverter_name": s.get("inverter_name"),
                 "string": s["string"],
                 "today_kwh": today_pv.get(s["key"]),
                 "power": _vi(hass, s),

@@ -14,6 +14,8 @@ const CARD_EN = { N: "north", NE: "north-east", E: "east", SE: "south-east", S: 
 const dir = (az) => CARD[Math.round((((az % 360) + 360) % 360) / 45) % 8];
 const dirName = (az) => (EN ? CARD_EN : CARD_RO)[dir(az)];
 const RAD = Math.PI / 180;
+// numele invertorului din Home Assistant (preluat din integrarea veche / dat de om), altfel seria
+const invName = (o) => (o.inverter_name ? esc(o.inverter_name) : tr("Invertor", "Inverter") + " …" + esc(String(o.inverter).slice(-4)));
 const dupDir = (ms) => ms.some((f, i) => f.tilt == null && ms.some((g, j) => j !== i && g.tilt == null && Math.abs(wrap180(f.azimuth - g.azimuth)) <= 15));
 const wrap180 = (x) => ((((x + 180) % 360) + 360) % 360) - 180;
 // Orientarea învățată din istoricul optimizatoarelor pentru șirurile unei fețe (medie ponderată cu kWp).
@@ -438,12 +440,13 @@ class HspRoofCard extends HTMLElement {
     const d = this._d || {}, t = d.today || {};
     if (o.kind === "opt") {
       const k = t[o.sn];
-      return `<b>${k != null ? nf(k, 2) + " kWh" : "–"}</b> ${tr("azi", "today")}<br>${tr("Panou", "Panel")} · ${tr("șir", "string")} ${o.string}${o.position != null ? " · " + tr("poziția", "pos.") + " " + o.position : ""}<br>${tr("acum", "now")} ${o.power != null ? nf(o.power, 0) + " W" : "–"}`;
+      const multi = new Set((d.optimizers || []).map((x) => x.inverter)).size > 1;
+      return `<b>${k != null ? nf(k, 2) + " kWh" : "–"}</b> ${tr("azi", "today")}<br>${o.name ? esc(o.name) : tr("Panou", "Panel")}${multi ? " · " + invName(o) : ""} · ${tr("șir", "string")} ${o.string}${o.position != null ? " · " + tr("poziția", "pos.") + " " + o.position : ""}<br>${tr("acum", "now")} ${o.power != null ? nf(o.power, 0) + " W" : "–"}`;
     }
     const free = (d.pv_strings || []).filter((s) => !s.optimizers && s.today_kwh != null);
     if (!free.length) return `${esc(o.plane?.name || "")}<br>${tr("fără date pe panou sau pe șir", "no panel or string data")}`;
     const sum = free.reduce((a, s) => a + s.today_kwh, 0);
-    const rows = free.map((s) => `PV${s.string}${free.some((x) => x.inverter !== s.inverter) ? " …" + String(s.inverter).slice(-4) : ""}: ${nf(s.today_kwh, 2)} kWh${s.power != null ? " · " + nf(s.power, 0) + " W" : ""}`).join("<br>");
+    const rows = free.map((s) => `${free.some((x) => x.inverter !== s.inverter) ? invName(s) + " · " : ""}PV${s.string}: ${nf(s.today_kwh, 2)} kWh${s.power != null ? " · " + nf(s.power, 0) + " W" : ""}`).join("<br>");
     return `<b>${nf(sum, 2)} kWh</b> ${tr("azi", "today")} · ${free.length > 1 ? tr("șirurile fără optimizatoare", "strings without optimizers") : tr("șirul", "the string")}<br>${rows}`;
   }
 
@@ -452,7 +455,7 @@ class HspRoofCard extends HTMLElement {
     if (o.kind === "plain") return `${o.plane?.name || ""} · ${tr("estimat din kWp, fără date pe panou", "estimated from kWp, no per-panel data")}`;
     const pct = o.power != null && o.rated ? ` (${nf((o.power / o.rated) * 100, 0)} %)` : "";
     const st = o.status && o.status !== "running" ? ` · ${o.status}` : "";
-    return `${tr("Șir", "String")} ${o.string}${o.position != null ? " · " + tr("poziția", "position") + " " + o.position : ""} · ${o.sn} · ${o.power != null ? nf(o.power, 0) + " W" : "–"}${pct}${o.voltage != null ? " · " + nf(o.voltage, 1) + " V" : ""}${o.temperature != null ? " · " + nf(o.temperature, 0) + " °C" : ""}${st}`;
+    return `${o.name ? esc(o.name) + " · " : ""}${new Set((this._d?.optimizers || []).map((x) => x.inverter)).size > 1 ? invName(o) + " · " : ""}${tr("Șir", "String")} ${o.string}${o.position != null ? " · " + tr("poziția", "position") + " " + o.position : ""} · ${o.sn} · ${o.power != null ? nf(o.power, 0) + " W" : "–"}${pct}${o.voltage != null ? " · " + nf(o.voltage, 1) + " V" : ""}${o.temperature != null ? " · " + nf(o.temperature, 0) + " °C" : ""}${st}`;
   }
 
   legend(M, d) {
@@ -524,7 +527,7 @@ class HspRoofCard extends HTMLElement {
     const strs = Object.entries(M.strings).map(([k, list]) => {
       const now = list.reduce((s, o) => s + (o.power || 0), 0);
       const s = M.learned[k], det = s && s.azimuth != null ? ` · <span style="color:#1D9E75">${tr("detectat", "detected")} ${Math.round(s.azimuth)}° ${dirName(s.azimuth)}, ${Math.round(s.tilt)}° (${s.precision ?? "–"} %)</span>` : "";
-      return `<div class="row"><span class="l">${tr("Invertor", "Inverter")} …${esc(String(list[0].inverter).slice(-4))} · ${tr("șir", "string")} ${list[0].string} · ${list.length} ${tr("panouri", "panels")} · ${nf(now, 0)} W${det}</span><select data-str="${esc(k)}">${mixed(k) ? `<option selected>— ${tr("pe mai multe fețe, din istoric", "on several faces, from history")} —</option>` : ""}${pOpts(mixed(k) ? null : strOn(k))}</select></div>`;
+      return `<div class="row"><span class="l">${invName(list[0])} · ${tr("șir", "string")} ${list[0].string} · ${list.length} ${tr("panouri", "panels")} · ${nf(now, 0)} W${det}</span><select data-str="${esc(k)}">${mixed(k) ? `<option selected>— ${tr("pe mai multe fețe, din istoric", "on several faces, from history")} —</option>` : ""}${pOpts(mixed(k) ? null : strOn(k))}</select></div>`;
     }).join("");
     el.innerHTML = `<h4>${tr("Clădiri", "Buildings")}</h4>
 ${ed.buildings.map((b, i) => `<div class="row"><input data-bname="${i}" value="${esc(b.name)}" maxlength="40"><button class="btn" data-bdel="${i}"${ed.buildings.length < 2 ? " disabled" : ""} title="${tr("Șterge clădirea (fețele ei trec pe prima)", "Delete the building (its faces move to the first one)")}">✕</button></div>`).join("")}

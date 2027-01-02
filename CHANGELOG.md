@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.2
+
+- Pagina Fotovoltaic: un card „Invertor” pentru fiecare invertor (cu numele lui), nu doar pentru primul; invertoarele
+  SUN5000 (de ex. SUN5000-12K-MAP0) sunt recunoscute (înainte doar SUN2000, deci pagina lua entități la întâmplare).
+- Cardul Acoperiș arată invertoarele cu numele lor din Home Assistant (cel preluat din integrarea originală sau dat
+  de om, de ex. „InvertorMaster”), nu cu finalul seriei; optimizatoarele cu numele dat de om, dacă au.
+
 ## 0.10.1
 
 - Cardul Acoperiș: cu mouse-ul pe un panou apare producția lui de azi (kWh, din statisticile de 5 minute ale
