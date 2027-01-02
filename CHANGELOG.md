@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.7.0
+
+- Cardul Acoperiș în 3D: casa cu acoperișul în două / patru ape (sau plat), fețele puse pe laturi după orientarea
+  și înclinarea lor, mai multe clădiri una lângă alta, busolă.
+- Fiecare panou după optimizatorul lui (șirul, locul în șir, puterea nominală), colorat după puterea de acum; la
+  apăsare: puterea, tensiunea, temperatura și legătura spre entitate. Panoul mult sub vecinii din șir e încercuit.
+- **✎ Clădiri** (doar administratorii): clădire nouă, fața pe ce clădire, șirul pe ce față, panouri fără
+  optimizator pe față. Se salvează în integrare (`huawei_solar_plus/layout`, `huawei_solar_plus/layout/save`).
+- La instalare (și în opțiuni): „Toate panourile au optimizator?”, câte nu au și puterea lor; intră și în kWp-ul
+  prognozei incluse.
+
 ## 0.6.2
 
 - Pagina Fotovoltaic și cardul Acoperiș urmează limba din Home Assistant: română dacă HA e în română,

@@ -70,6 +70,8 @@ class HuaweiSolarInverterData(HuaweiSolarDeviceData):
     battery_1: DeviceInfo | None
     battery_2: DeviceInfo | None
     optimizer_device_infos: dict[int, DeviceInfo] | None
+    # string / position / rated power of each optimizer (read once at setup), for the roof card
+    optimizer_system_infos: dict[int, Any] | None = None
 
     power_meter_update_coordinator: HuaweiSolarUpdateCoordinator | None
     energy_storage_update_coordinator: HuaweiSolarUpdateCoordinator | None

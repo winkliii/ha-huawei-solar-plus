@@ -114,6 +114,19 @@
                 "data": {
                     "import_from": "Take over"
                 }
+            },
+            "optimizers": {
+                "title": "Optimizers",
+                "description": "Does every panel have a Huawei optimizer? The roof card draws each panel from its optimizer (string and position) and colours it by the power it gives now. Panels without an optimizer are drawn grey and counted in the system power.",
+                "data": {
+                    "all_optimizers": "Every panel has an optimizer",
+                    "panels_without_optimizer": "Panels without an optimizer",
+                    "panel_wp": "Power of a panel without an optimizer (W)"
+                },
+                "data_description": {
+                    "panels_without_optimizer": "Only if not every panel has an optimizer.",
+                    "panel_wp": "Used for the system power (kWp) and for drawing them."
+                }
             }
         },
         "flow_title": "{name}"
@@ -2231,11 +2244,16 @@
                     "adopt_entities": "Take over the entities of the original Huawei Solar integration (same entity IDs)",
                     "allow_reactive_power_write": "Allow changing reactive power (power factor, Q/S, Q-U thresholds)",
                     "show_panel": "Show the “Fotovoltaic” page in the sidebar",
-                    "forecast": "Production forecast"
+                    "forecast": "Production forecast",
+                    "all_optimizers": "Every panel has an optimizer",
+                    "panels_without_optimizer": "Panels without an optimizer",
+                    "panel_wp": "Power of a panel without an optimizer (W)"
                 },
                 "data_description": {
                     "show_panel": "A ready-made page with today's energy, the power flow, the inverter and the charging station, found automatically from this integration's entities.",
-                    "forecast": "Automatic: the built-in forecast (Open-Meteo, learns from your production) starts only when no other forecast integration (Dynamic Battery, Solcast, Forecast.Solar, Open-Meteo Solar Forecast) is installed."
+                    "forecast": "Automatic: the built-in forecast (Open-Meteo, learns from your production) starts only when no other forecast integration (Dynamic Battery, Solcast, Forecast.Solar, Open-Meteo Solar Forecast) is installed.",
+                    "panels_without_optimizer": "Only if not every panel has an optimizer.",
+                    "panel_wp": "Used for the system power (kWp) and for drawing them."
                 }
             }
         }

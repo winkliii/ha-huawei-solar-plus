@@ -1,0 +1,227 @@
+"""The buildings of the roof card: which roof face is on which building, which optimizer string is
+on which face, and how many panels without an optimizer each face has.
+
+The faces (planes) come from the forecast (built-in or Dynamic Battery, see ``roof.py``); the
+optimizers from the inverters (string number, position, rated power, live output). The layout is
+set from the card and kept in a Store, so it is the same everywhere.
+"""
+
+from __future__ import annotations
+
+import re
+import uuid
+from typing import Any
+
+import voluptuous as vol
+from homeassistant.components import websocket_api
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.storage import Store
+
+from .const import (
+    CONF_ALL_OPTIMIZERS,
+    CONF_PANEL_WP,
+    CONF_PANELS_WITHOUT_OPTIMIZER,
+    DEFAULT_PANEL_WP,
+    DOMAIN,
+)
+
+WS_GET = f"{DOMAIN}/layout"
+WS_SAVE = f"{DOMAIN}/layout/save"
+_DATA_WS = "layout_ws_registered"
+_DATA_STORE = "layout_store"
+STORE_KEY = f"{DOMAIN}.layout"
+RATED_RE = re.compile(r"(\d{3,4})W", re.IGNORECASE)
+
+
+def _store(hass: HomeAssistant) -> Store:
+    data = hass.data.setdefault(DOMAIN, {})
+    if _DATA_STORE not in data:
+        data[_DATA_STORE] = Store(hass, 1, STORE_KEY)
+    return data[_DATA_STORE]
+
+
+def without_optimizer(hass: HomeAssistant) -> tuple[int, int]:
+    """Panels without an optimizer and their power (W), from the integration options."""
+    count, wp = 0, DEFAULT_PANEL_WP
+    for entry in hass.config_entries.async_entries(DOMAIN):
+        if entry.options.get(CONF_ALL_OPTIMIZERS, True):
+            continue
+        count += int(entry.options.get(CONF_PANELS_WITHOUT_OPTIMIZER, 0) or 0)
+        wp = int(entry.options.get(CONF_PANEL_WP, wp) or wp)
+    return count, wp
+
+
+@callback
+def optimizers(hass: HomeAssistant) -> list[dict[str, Any]]:
+    """Every optimizer with its string, position, rated power and the last values read."""
+    ent_reg = er.async_get(hass)
+    out: list[dict[str, Any]] = []
+    for entry in hass.config_entries.async_entries(DOMAIN):
+        for dd in getattr(entry, "runtime_data", None) or []:
+            infos = getattr(dd, "optimizer_system_infos", None)
+            if not infos:
+                continue
+            coord = getattr(dd, "optimizer_update_coordinator", None)
+            data = (coord.data if coord else None) or {}
+            inv = str(getattr(dd.device, "serial_number", "") or entry.entry_id)
+            for addr, info in infos.items():
+                rt = data.get(addr)
+                m = RATED_RE.search(getattr(info, "model", "") or "")
+                rated = getattr(info, "rated_power", None) or (
+                    int(m.group(1)) if m else None
+                )
+                status = getattr(getattr(rt, "running_status", None), "name", None)
+                out.append(
+                    {
+                        "key": f"{inv}:{info.string_number}",
+                        "inverter": inv,
+                        "string": info.string_number,
+                        "position": info.position_in_current_string,
+                        "sn": info.sn,
+                        "model": info.model,
+                        "rated": rated,
+                        "power": rt.output_power if rt else None,
+                        "voltage": rt.input_voltage if rt else None,
+                        "temperature": rt.temperature if rt else None,
+                        "status": status.lower() if status else None,
+                        "entity": ent_reg.async_get_entity_id(
+                            "sensor", DOMAIN, f"{info.sn}_output_power"
+                        ),
+                    }
+                )
+    out.sort(key=lambda o: (o["inverter"], o["string"], o["position"] or 0, o["sn"]))
+    return out
+
+
+def default_layout(
+    planes: list[dict[str, Any]], opts: list[dict[str, Any]], extra: int
+) -> dict[str, Any]:
+    """One building with every face; each string on the face with the most kWp still free."""
+    free = {p["id"]: float(p.get("kwp") or 0) * 1000 for p in planes}
+    strings: dict[str, float] = {}
+    for o in opts:
+        strings[o["key"]] = strings.get(o["key"], 0) + float(o["rated"] or 450)
+    assign: dict[str, str] = {}
+    for key, w in sorted(strings.items(), key=lambda kv: -kv[1]):
+        if not free:
+            break
+        pid = max(free, key=lambda k: free[k])
+        assign[key] = pid
+        free[pid] -= w
+    extra_on: dict[str, int] = {}
+    if extra and free:
+        extra_on[max(free, key=lambda k: free[k])] = extra
+    return {
+        "buildings": [
+            {"id": "b1", "name": "Casa", "planes": [p["id"] for p in planes]}
+        ],
+        "strings": assign,
+        "extra": extra_on,
+        "saved": False,
+    }
+
+
+def _clean(layout: dict[str, Any], planes: list[dict[str, Any]]) -> dict[str, Any]:
+    """Drop faces that no longer exist; a face not on any building goes on the first one."""
+    ids = [p["id"] for p in planes]
+    buildings = [dict(b) for b in layout.get("buildings") or []] or [
+        {"id": "b1", "name": "Casa", "planes": []}
+    ]
+    seen: set[str] = set()
+    for b in buildings:
+        b["planes"] = [p for p in b.get("planes") or [] if p in ids and p not in seen]
+        seen.update(b["planes"])
+    buildings[0]["planes"] += [p for p in ids if p not in seen]
+    return {
+        "buildings": buildings,
+        "strings": {k: v for k, v in (layout.get("strings") or {}).items() if v in ids},
+        "extra": {
+            k: int(v) for k, v in (layout.get("extra") or {}).items() if k in ids
+        },
+        "saved": bool(layout.get("saved", True)),
+    }
+
+
+async def layout_data(hass: HomeAssistant) -> dict[str, Any]:
+    from .roof import roof_data  # roof imports this module
+
+    roof = roof_data(hass) or {"planes": []}
+    planes = roof.get("planes") or []
+    opts = optimizers(hass)
+    extra, wp = without_optimizer(hass)
+    stored = await _store(hass).async_load()
+    layout = _clean(stored or default_layout(planes, opts, extra), planes)
+    return {
+        "roof": roof,
+        "layout": layout,
+        "optimizers": opts,
+        "without_optimizer": extra,
+        "panel_wp": wp,
+    }
+
+
+@websocket_api.websocket_command({vol.Required("type"): WS_GET})
+@websocket_api.async_response
+async def ws_layout(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict
+) -> None:
+    data = await layout_data(hass)
+    data["admin"] = bool(connection.user and connection.user.is_admin)
+    connection.send_result(msg["id"], data)
+
+
+_NAME = vol.All(str, vol.Length(min=1, max=40))
+_ID = vol.All(str, vol.Length(min=1, max=64))
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): WS_SAVE,
+        vol.Required("buildings"): vol.All(
+            [
+                {
+                    vol.Optional("id"): _ID,
+                    vol.Required("name"): _NAME,
+                    vol.Required("planes"): [_ID],
+                }
+            ],
+            vol.Length(min=1, max=20),
+        ),
+        vol.Optional("strings", default={}): {_ID: _ID},
+        vol.Optional("extra", default={}): {
+            _ID: vol.All(vol.Coerce(int), vol.Range(min=0, max=500))
+        },
+    }
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_layout_save(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict
+) -> None:
+    buildings = [
+        {
+            "id": b.get("id") or uuid.uuid4().hex[:8],
+            "name": b["name"].strip() or "Casa",
+            "planes": b["planes"],
+        }
+        for b in msg["buildings"]
+    ]
+    await _store(hass).async_save(
+        {
+            "buildings": buildings,
+            "strings": msg["strings"],
+            "extra": {k: v for k, v in msg["extra"].items() if v},
+            "saved": True,
+        }
+    )
+    connection.send_result(msg["id"], await layout_data(hass))
+
+
+@callback
+def async_register(hass: HomeAssistant) -> None:
+    data = hass.data.setdefault(DOMAIN, {})
+    if not data.get(_DATA_WS):
+        websocket_api.async_register_command(hass, ws_layout)
+        websocket_api.async_register_command(hass, ws_layout_save)
+        data[_DATA_WS] = True

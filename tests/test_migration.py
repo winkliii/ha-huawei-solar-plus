@@ -259,6 +259,12 @@ async def test_config_flow_takes_over_original(hass: HomeAssistant) -> None:
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"], {"import_from": old.entry_id}
         )
+        assert result["step_id"] == "optimizers"
+        # Nothing is disabled before the last answer.
+        assert old.disabled_by is None
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {"all_optimizers": False, "panels_without_optimizer": 4}
+        )
         await hass.async_block_till_done()
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
@@ -267,6 +273,8 @@ async def test_config_flow_takes_over_original(hass: HomeAssistant) -> None:
     assert result["data"]["slave_ids"] == [1]
     assert result["data"]["enable_parameter_configuration"] is True
     assert result["result"].unique_id == SERIAL
+    assert result["result"].options["all_optimizers"] is False
+    assert result["result"].options["panels_without_optimizer"] == 4
     # The original is disabled, not deleted.
     assert old.disabled_by is ConfigEntryDisabler.USER
     assert hass.config_entries.async_get_entry(old.entry_id) is not None

@@ -18,6 +18,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from homeassistant.util import dt as dt_util
 
 from ..const import DOMAIN
+from ..layout import without_optimizer
 from .api import OpenMeteoClient, OpenMeteoError, OpenMeteoRateLimited
 from .const import (
     API_INTERVAL,
@@ -65,7 +66,8 @@ def detect_system(hass: HomeAssistant) -> dict[str, Any]:
         elif m := INVERTER_RE.search(dev.model):
             inverter_kw += float(m.group(1))
     if opt_w:
-        kwp, source = opt_w / 1000, "optimizers"
+        extra, wp = without_optimizer(hass)
+        kwp, source = (opt_w + extra * wp) / 1000, "optimizers"
     elif inverter_kw:
         kwp, source = inverter_kw * DC_AC_GUESS, "inverter"
     else:

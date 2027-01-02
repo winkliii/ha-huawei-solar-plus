@@ -82,6 +82,11 @@ IMPORT_MANUAL = "manual"
 CONF_SHOW_PANEL = "show_panel"
 
 CONF_FORECAST = "forecast"
+# Are all panels on an optimizer? If not, how many are without one and their power (W).
+CONF_ALL_OPTIMIZERS = "all_optimizers"
+CONF_PANELS_WITHOUT_OPTIMIZER = "panels_without_optimizer"
+CONF_PANEL_WP = "panel_wp"
+DEFAULT_PANEL_WP = 450
 FORECAST_AUTO = "auto"
 FORECAST_ON = "on"
 FORECAST_OFF = "off"

@@ -374,6 +374,8 @@ async def test_user_network_manual_flow_success(hass: HomeAssistant) -> None:
     assert result["step_id"] == "confirm_setup"
 
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
+    assert result["step_id"] == "optimizers"
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "SUN2000-10KTL-M1"
     assert result["data"] == {
@@ -461,6 +463,8 @@ async def test_user_network_elevated_login_flow(hass: HomeAssistant) -> None:
             {CONF_USERNAME: "installer", CONF_PASSWORD: "correct"},
         )
 
+    assert result["step_id"] == "optimizers"
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"][CONF_ENABLE_PARAMETER_CONFIGURATION] is True
     assert result["data"][CONF_USERNAME] == "installer"
@@ -562,6 +566,8 @@ async def test_user_network_auto_discovery_and_scan_fallback(
     assert result["step_id"] == "confirm_setup"
 
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
+    assert result["step_id"] == "optimizers"
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"][CONF_SLAVE_IDS] == [1, 2]
 
@@ -617,6 +623,8 @@ async def test_user_serial_manual_and_error_flow(hass: HomeAssistant) -> None:
             {CONF_PORT: "/dev/ttyUSB0", CONF_BAUDRATE: "19200", CONF_SLAVE_IDS: "1,2"},
         )
 
+    assert result["step_id"] == "optimizers"
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"] == {
         CONF_HOST: None,
@@ -664,6 +672,8 @@ async def test_user_serial_auto_discovery_flow(hass: HomeAssistant) -> None:
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "confirm_setup"
 
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
+    assert result["step_id"] == "optimizers"
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"][CONF_SLAVE_IDS] == [1]

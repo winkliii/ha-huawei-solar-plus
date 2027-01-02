@@ -48,14 +48,18 @@ from tmodbus.exceptions import ModbusConnectionError
 
 from .const import (
     CONF_ADOPT_ENTITIES,
+    CONF_ALL_OPTIMIZERS,
     CONF_ALLOW_REACTIVE_WRITE,
     CONF_BAUDRATE,
     CONF_ENABLE_PARAMETER_CONFIGURATION,
     CONF_FORECAST,
     CONF_IMPORT_FROM,
+    CONF_PANEL_WP,
+    CONF_PANELS_WITHOUT_OPTIMIZER,
     CONF_SHOW_PANEL,
     CONF_SLAVE_IDS,
     DEFAULT_BAUDRATE,
+    DEFAULT_PANEL_WP,
     DEFAULT_PORT,
     DEFAULT_USERNAME,
     DOMAIN,
@@ -67,6 +71,34 @@ from .const import (
 from .migration import OLD_DOMAIN, any_active_old_entry
 
 _LOGGER = logging.getLogger(__name__)
+
+
+def _optimizer_fields(values: dict[str, Any]) -> dict[Any, Any]:
+    """Are all panels on an optimizer; if not, how many are without one and their power."""
+    return {
+        vol.Optional(
+            CONF_ALL_OPTIMIZERS, default=values.get(CONF_ALL_OPTIMIZERS, True)
+        ): bool,
+        vol.Optional(
+            CONF_PANELS_WITHOUT_OPTIMIZER,
+            default=int(values.get(CONF_PANELS_WITHOUT_OPTIMIZER, 0) or 0),
+        ): vol.All(vol.Coerce(int), vol.Range(min=0, max=500)),
+        vol.Optional(
+            CONF_PANEL_WP, default=int(values.get(CONF_PANEL_WP, DEFAULT_PANEL_WP))
+        ): vol.All(vol.Coerce(int), vol.Range(min=50, max=1000)),
+    }
+
+
+def _optimizer_options(user_input: dict[str, Any]) -> dict[str, Any]:
+    full = bool(user_input.get(CONF_ALL_OPTIMIZERS, True))
+    return {
+        CONF_ALL_OPTIMIZERS: full,
+        CONF_PANELS_WITHOUT_OPTIMIZER: 0
+        if full
+        else int(user_input.get(CONF_PANELS_WITHOUT_OPTIMIZER, 0) or 0),
+        CONF_PANEL_WP: int(user_input.get(CONF_PANEL_WP, DEFAULT_PANEL_WP)),
+    }
+
 
 BAUDRATE_OPTIONS = ["9600", "19200"]
 BAUDRATE_SELECTOR = SelectSelector(
@@ -544,6 +576,11 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     # Only used for async_step_network_login
     _inverter_info: dict[str, Any] | None = None
 
+    # The entry waiting for the optimizer question (title, data, old entry to take over)
+    _pending: tuple[str, dict[str, Any], config_entries.ConfigEntry | None] | None = (
+        None
+    )
+
     # Used across the auto/scan/finish discovery steps
     _discovery_task: asyncio.Task | None = None
     _discovered_primary_unit_id: int | None = None
@@ -620,6 +657,29 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             }
             if data[CONF_HOST] is None and data[CONF_BAUDRATE] is None:
                 data[CONF_BAUDRATE] = DEFAULT_BAUDRATE
+            self._pending = (old.title, data, old)
+            return await self.async_step_optimizers()
+
+        options = [
+            SelectOptionDict(
+                value=old.entry_id,
+                label=f"{old.title} ({old.data.get(CONF_HOST) or old.data.get(CONF_PORT)})",
+            )
+            for old in candidates.values()
+        ]
+        return self._import_form(options)
+
+    async def async_step_optimizers(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Ask whether every panel has an optimizer (for the roof card and the kWp)."""
+        assert self._pending
+        title, data, old = self._pending
+        if user_input is None:
+            return self.async_show_form(
+                step_id="optimizers", data_schema=vol.Schema(_optimizer_fields({}))
+            )
+        if old is not None:
             if old.disabled_by is None:
                 # Frees the Modbus connection before our entry connects.
                 await self.hass.config_entries.async_set_disabled_by(
@@ -630,15 +690,11 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 old.title,
                 old.entry_id,
             )
-            return self.async_create_entry(title=old.title, data=data)
+        return self.async_create_entry(
+            title=title, data=data, options=_optimizer_options(user_input)
+        )
 
-        options = [
-            SelectOptionDict(
-                value=old.entry_id,
-                label=f"{old.title} ({old.data.get(CONF_HOST) or old.data.get(CONF_PORT)})",
-            )
-            for old in candidates.values()
-        ]
+    def _import_form(self, options: list[SelectOptionDict]) -> ConfigFlowResult:
         options.append(SelectOptionDict(value=IMPORT_MANUAL, label=IMPORT_MANUAL))
         return self.async_show_form(
             step_id="import_original",
@@ -1420,7 +1476,8 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         self._abort_if_unique_id_configured(updates=data)
 
-        return self.async_create_entry(title=inverter_info["model_name"], data=data)
+        self._pending = (inverter_info["model_name"], data, None)
+        return await self.async_step_optimizers()
 
 
 class UnitIdsParseException(Exception):
@@ -1444,7 +1501,9 @@ class HuaweiSolarPlusOptionsFlow(config_entries.OptionsFlowWithReload):
     ) -> ConfigFlowResult:
         """Show the options."""
         if user_input is not None:
-            return self.async_create_entry(data=user_input)
+            return self.async_create_entry(
+                data={**user_input, **_optimizer_options(user_input)}
+            )
         options = self.config_entry.options
         return self.async_show_form(
             step_id="init",
@@ -1468,6 +1527,7 @@ class HuaweiSolarPlusOptionsFlow(config_entries.OptionsFlowWithReload):
                             mode=SelectSelectorMode.DROPDOWN,
                         )
                     ),
+                    **_optimizer_fields(options),
                     vol.Optional(
                         CONF_ALLOW_REACTIVE_WRITE,
                         default=options.get(CONF_ALLOW_REACTIVE_WRITE, False),

@@ -13,7 +13,7 @@ import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
 
-from . import forecast
+from . import forecast, layout
 from .const import DOMAIN
 from .prognoza.precision import precision
 
@@ -24,7 +24,10 @@ _DATA_WS = "roof_ws_registered"
 @callback
 def roof_data(hass: HomeAssistant) -> dict[str, Any] | None:
     for coord in hass.data.get(forecast.DATA_KEY, {}).values():
-        return coord.roof()
+        data = coord.roof()
+        for i, p in enumerate(data.get("planes") or []):
+            p.setdefault("id", f"p{i}")
+        return data
     for entry in hass.config_entries.async_entries("solar_forecast_free"):
         coord = getattr(entry, "runtime_data", None)
         if coord is None or not hasattr(coord, "orientation"):
@@ -46,6 +49,7 @@ def _dynamic_battery(entry: Any, coord: Any) -> dict[str, Any]:
         )
         planes.append(
             {
+                "id": sub.subentry_id,
                 "name": re.sub(r"\s*\(.*\)\s*$", "", sub.title) or sub.title,
                 "azimuth": float(sub.data.get("azimuth", 180)),
                 "tilt": float(sub.data.get("tilt", 30)),
@@ -84,3 +88,4 @@ def async_register(hass: HomeAssistant) -> None:
     if not data.get(_DATA_WS):
         websocket_api.async_register_command(hass, ws_roof)
         data[_DATA_WS] = True
+    layout.async_register(hass)

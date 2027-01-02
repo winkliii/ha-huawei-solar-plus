@@ -114,6 +114,19 @@
                 "data": {
                     "import_from": "Preia"
                 }
+            },
+            "optimizers": {
+                "title": "Optimizatoare",
+                "description": "Toate panourile au optimizator Huawei? Cardul Acoperiș desenează fiecare panou după optimizatorul lui (șirul și locul în șir) și îl colorează după puterea pe care o dă acum. Panourile fără optimizator sunt desenate gri și intră în puterea sistemului.",
+                "data": {
+                    "all_optimizers": "Toate panourile au optimizator",
+                    "panels_without_optimizer": "Panouri fără optimizator",
+                    "panel_wp": "Puterea unui panou fără optimizator (W)"
+                },
+                "data_description": {
+                    "panels_without_optimizer": "Doar dacă nu toate panourile au optimizator.",
+                    "panel_wp": "Pentru puterea sistemului (kWp) și pentru desen."
+                }
             }
         },
         "flow_title": "{name}"
@@ -2231,11 +2244,16 @@
                     "adopt_entities": "Preia entitățile integrării originale Huawei Solar (aceleași ID-uri)",
                     "allow_reactive_power_write": "Permite modificarea puterii reactive (factor de putere, Q/S, praguri Q-U)",
                     "show_panel": "Arată pagina „Fotovoltaic” în bara laterală",
-                    "forecast": "Prognoză producție"
+                    "forecast": "Prognoză producție",
+                    "all_optimizers": "Toate panourile au optimizator",
+                    "panels_without_optimizer": "Panouri fără optimizator",
+                    "panel_wp": "Puterea unui panou fără optimizator (W)"
                 },
                 "data_description": {
                     "show_panel": "O pagină gata făcută cu energia de azi, puterea acum, invertorul și stația de încărcare, găsite automat din entitățile integrării.",
-                    "forecast": "Automat: prognoza inclusă (Open-Meteo, învață din producția ta) pornește doar dacă nu ai altă integrare de prognoză (Dynamic Battery, Solcast, Forecast.Solar, Open-Meteo Solar Forecast)."
+                    "forecast": "Automat: prognoza inclusă (Open-Meteo, învață din producția ta) pornește doar dacă nu ai altă integrare de prognoză (Dynamic Battery, Solcast, Forecast.Solar, Open-Meteo Solar Forecast).",
+                    "panels_without_optimizer": "Doar dacă nu toate panourile au optimizator.",
+                    "panel_wp": "Pentru puterea sistemului (kWp) și pentru desen."
                 }
             }
         }

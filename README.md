@@ -48,6 +48,13 @@ opțiunile integrării („Arată pagina Fotovoltaic în bara laterală”).
 
 **Cardul Acoperiș pe tabloul tău:** adaugă un card manual cu `type: custom:huawei-solar-plus-roof-card`.
 
+**Cardul Acoperiș** desenează clădirile în 3D: fiecare față de acoperiș (din prognoza inclusă sau din Dynamic
+Battery) e pusă pe latura casei după orientarea ei, iar fiecare panou e desenat după optimizatorul lui (șirul și
+locul în șir) și colorat după puterea pe care o dă acum; panoul mult sub vecinii din șir e încercuit cu roșu.
+Cu butonul **✎ Clădiri** (doar administratorii) adaugi o clădire nouă, alegi pe ce clădire e fiecare față, pe ce
+față e fiecare șir de optimizatoare și câte panouri fără optimizator are fiecare față. La instalare integrarea
+întreabă dacă toate panourile au optimizator (se poate schimba din opțiuni).
+
 ## Stația de încărcare și SDongle
 
 Stația de încărcare Huawei (SCharger) se vede prin Modbus **doar printr-un EMMA**: cu EMMA integrarea găsește
