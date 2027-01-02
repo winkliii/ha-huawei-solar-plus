@@ -240,3 +240,36 @@ def test_real_roof_house_and_garage() -> None:
         sum(n for (az, steep), n in faces.items() if not steep and az != 170) == 8
     )  # garage
     assert all(not (az >= 300 or az <= 60) for az, _ in faces)  # nothing facing north
+
+
+def test_marked_faces_decide_the_split_on_the_real_roof() -> None:
+    """Faces marked on the satellite image (direction + panel count): the history only
+    decides which panel goes where and the tilt."""
+    import json
+    from collections import Counter
+    from pathlib import Path
+
+    per = json.loads((Path(__file__).parent / "fixtures_real_roof.json").read_text())
+    marked = [
+        {"id": "hs", "azimuth": 170, "count": 12},
+        {"id": "he", "azimuth": 80, "count": 9},
+        {"id": "hw", "azimuth": 260, "count": 9},
+        {"id": "ge", "azimuth": 80, "count": 4},
+        {"id": "gw", "azimuth": 260, "count": 4},
+    ]
+    panels, tilts = string_orient.assign_marked(per, marked)
+    assert Counter(panels.values()) == {"hs": 12, "he": 9, "hw": 9, "ge": 4, "gw": 4}
+    assert tilts["he"] > tilts["ge"] + 8 and tilts["hw"] > tilts["gw"] + 8
+
+
+async def test_layout_uses_marked_faces(hass) -> None:
+    import json
+    from pathlib import Path
+
+    from custom_components.huawei_solar_plus import layout
+
+    per = json.loads((Path(__file__).parent / "fixtures_real_roof.json").read_text())
+    learned = {"optimizers": per}
+    marked = [{"id": "hs", "name": "Sud", "azimuth": 170, "count": 38, "pts": []}]
+    planes, panels = layout.marked_planes(marked, learned, 450)
+    assert planes[0]["kwp"] == round(38 * 0.45, 3) and len(panels) == 38

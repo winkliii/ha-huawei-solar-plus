@@ -143,11 +143,36 @@ async def test_layout_websocket_and_save(
         assert res["layout"]["buildings"][1]["id"]
         assert res["layout"]["extra"] == {"b": 2} and res["layout"]["saved"] is True
 
+        await ws.send_json(
+            {
+                "id": 3,
+                "type": "huawei_solar_plus/layout/save",
+                "buildings": [{"id": "b1", "name": "Casa", "planes": ["m1"]}],
+                "marked": [
+                    {
+                        "id": "m1",
+                        "name": "Sud",
+                        "azimuth": 172.5,
+                        "tilt": None,
+                        "count": 12,
+                        "pts": [[46.1, 24.3], [46.1, 24.31], [46.11, 24.305]],
+                    }
+                ],
+            }
+        )
+        res = (await ws.receive_json())["result"]
+        assert [p["id"] for p in res["roof"]["planes"]] == ["m1"]
+        assert (
+            res["roof"]["planes"][0]["azimuth"] == 172.5
+            and res["marked"][0]["count"] == 12
+        )
+        assert res["layout"]["buildings"][0]["planes"] == ["m1"] and "home" in res
+
         # a non-admin cannot save
         hass_admin_user.groups = []
         await ws.send_json(
             {
-                "id": 3,
+                "id": 30,
                 "type": "huawei_solar_plus/layout/save",
                 "buildings": [{"name": "X", "planes": []}],
             }

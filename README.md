@@ -55,6 +55,9 @@ Cu butonul **✎ Clădiri** (doar administratorii) adaugi o clădire nouă, aleg
 față e fiecare șir de optimizatoare și câte panouri fără optimizator are fiecare față. La instalare integrarea
 întreabă dacă toate panourile au optimizator (se poate schimba din opțiuni).
 
+**Pe harta din satelit:** în editorul cardului Acoperiș marchezi fiecare față cu panouri (3 apăsări pe poză) și
+numărul de panouri; poza e ortofoto ANCPI în România sau Esri. Detecția folosește apoi direcțiile de pe hartă.
+
 **Orientarea din istoric:** integrarea citește istoricul optimizatoarelor din Home Assistant (ultimele 90 de zile)
 și află orientarea și înclinarea fiecărui șir, cu precizia ei, fără să aștepte zile senine noi. Vremea acelor zile
 vine de la Open-Meteo (gratuit, fără cont).

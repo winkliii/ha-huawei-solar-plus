@@ -14,6 +14,7 @@ const CARD_EN = { N: "north", NE: "north-east", E: "east", SE: "south-east", S: 
 const dir = (az) => CARD[Math.round((((az % 360) + 360) % 360) / 45) % 8];
 const dirName = (az) => (EN ? CARD_EN : CARD_RO)[dir(az)];
 const RAD = Math.PI / 180;
+const dupDir = (ms) => ms.some((f, i) => f.tilt == null && ms.some((g, j) => j !== i && g.tilt == null && Math.abs(wrap180(f.azimuth - g.azimuth)) <= 15));
 const wrap180 = (x) => ((((x + 180) % 360) + 360) % 360) - 180;
 // Orientarea învățată din istoricul optimizatoarelor pentru șirurile unei fețe (medie ponderată cu kWp).
 function faceLearned(keys, learned) {
@@ -27,6 +28,72 @@ function faceLearned(keys, learned) {
   }
   if (!w) return null;
   return { azimuth: ((Math.atan2(sx, sy) / RAD) + 360) % 360, tilt: t / w, precision: Math.round(pr / w), clear_days: days };
+}
+
+
+// ---------- harta din satelit (Esri World Imagery, gratuit, fără cheie) ----------
+const TILE = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/";
+// ortofoto ANCPI (România, gratuit): serviciul cere un dreptunghi în metri Web Mercator
+const ANCPI = "https://geoportal.ancpi.ro/server/rest/services/ortofoto_mozaic_vt_2024/MapServer/export";
+const SOURCES = {
+  ancpi: { name: "ANCPI (România)", max: 21, credit: "ANCPI — ortofotoplan", url: (z, x, y) => {
+    const n = 2 ** z, R = 20037508.342789244, t = (2 * R) / n;
+    const x0 = -R + x * t, y1 = R - y * t;
+    return `${ANCPI}?bbox=${x0},${y1 - t},${x0 + t},${y1}&bboxSR=3857&imageSR=3857&size=256,256&format=jpg&f=image`;
+  } },
+  esri: { name: "Esri", max: 19, credit: "Esri, Maxar, Earthstar Geographics", url: (z, x, y) => TILE + z + "/" + y + "/" + x },
+};
+const inRomania = (lat, lon) => lat > 43.6 && lat < 48.3 && lon > 20.2 && lon < 29.8;
+const TILES = new Map();
+function tileImg(src, z, x, y, redraw) {
+  const k = src + "/" + z + "/" + y + "/" + x;
+  let im = TILES.get(k);
+  if (!im) { im = new Image(); im.onload = redraw; im.src = SOURCES[src].url(z, x, y); TILES.set(k, im); }
+  return im;
+}
+const worldPx = (lat, lon, z) => {
+  const n = 256 * 2 ** z, s = Math.sin(lat * RAD);
+  return [((lon + 180) / 360) * n, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n];
+};
+const worldLL = (x, y, z) => {
+  const n = 256 * 2 ** z, lon = (x / n) * 360 - 180;
+  const lat = Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / n))) / RAD;
+  return [lat, lon];
+};
+// metri locali (est, nord) față de primul punct
+// cel mai mare zoom cu poză în locul ăsta (Esri dă o dală gri „Map data not yet available”, ~2,5 kB)
+const MAXZ = new Map();
+async function maxZoom(lat, lon, redraw) {
+  const k = lat.toFixed(3) + "," + lon.toFixed(3);
+  if (MAXZ.has(k)) return MAXZ.get(k);
+  MAXZ.set(k, 18);
+  for (let z = 19; z >= 17; z--) {
+    const [x, y] = worldPx(lat, lon, z).map((v) => Math.floor(v / 256));
+    try {
+      const b = await (await fetch(TILE + z + "/" + y + "/" + x)).blob();
+      if (b.size > 4000) { MAXZ.set(k, z); break; }
+    } catch (e) { break; }
+  }
+  redraw();
+  return MAXZ.get(k);
+}
+const toM = (a, b) => [(b[1] - a[1]) * 111320 * Math.cos(a[0] * RAD), (b[0] - a[0]) * 110540];
+// 3 puncte: streașina (A, B) și un punct spre coamă (C) → colțurile feței și direcția în care coboară
+function markGeom(pts) {
+  const [A, B, C] = pts;
+  const ab = toM(A, B), ac = toM(A, C), L = Math.hypot(ab[0], ab[1]) || 1;
+  const u = [ab[0] / L, ab[1] / L];
+  let nrm = [-u[1], u[0]];
+  const h = ac[0] * nrm[0] + ac[1] * nrm[1]; // cât urcă spre coamă
+  if (h < 0) nrm = [-nrm[0], -nrm[1]];
+  const down = [-nrm[0], -nrm[1]]; // panta coboară dinspre coamă spre streașină
+  const az = ((Math.atan2(down[0], down[1]) / RAD) + 360) % 360;
+  return { az, up: [nrm[0] * Math.abs(h), nrm[1] * Math.abs(h)] };
+}
+function corners(pts) {
+  const g = markGeom(pts), [A, B] = pts;
+  const off = (p, m) => [p[0] + m[1] / 110540, p[1] + m[0] / (111320 * Math.cos(p[0] * RAD))];
+  return [A, B, off(B, g.up), off(A, g.up)];
 }
 
 const CSS = `:host{display:block}ha-card{padding:16px;display:flex;flex-direction:column;gap:14px;height:100%;box-sizing:border-box}
@@ -58,7 +125,11 @@ const CSS = `:host{display:block}ha-card{padding:16px;display:flex;flex-directio
 .row .l{flex:1 1 200px;min-width:0;font-size:14px}
 .ed input,.ed select{font:inherit;font-size:14px;padding:6px 8px;border-radius:8px;border:1px solid var(--divider-color);background:var(--card-background-color,var(--primary-background-color));color:var(--primary-text-color)}
 .ed input[type=number]{width:72px}
-.err{color:#DB4437;font-size:13px}`;
+.err{color:#DB4437;font-size:13px}
+.sat{position:relative;border-radius:12px;overflow:hidden;background:#1b2230;touch-action:none}.sat canvas{display:block;width:100%;height:380px;cursor:grab}.sat.mk canvas{cursor:crosshair}
+.sat .zb{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px}.sat .zb button{width:32px;height:32px;border:0;border-radius:8px;background:rgba(0,0,0,.6);color:#fff;font-size:18px;cursor:pointer}
+.sat .cr{position:absolute;left:6px;bottom:4px;font-size:10px;color:#fff;text-shadow:0 0 3px #000}
+.sat .hint{position:absolute;left:8px;top:8px;right:48px;font-size:13px;color:#fff;background:rgba(0,0,0,.6);border-radius:8px;padding:6px 10px}`;
 
 // ---------- 3D: proiecție oblică, casa rotită după orientarea reală a fețelor ----------
 const EL = 30 * RAD; // cât de sus privim
@@ -432,9 +503,15 @@ class HspRoofCard extends HTMLElement {
 ${ed.buildings.map((b, i) => `<div class="row"><input data-bname="${i}" value="${esc(b.name)}" maxlength="40"><button class="btn" data-bdel="${i}"${ed.buildings.length < 2 ? " disabled" : ""} title="${tr("Șterge clădirea (fețele ei trec pe prima)", "Delete the building (its faces move to the first one)")}">✕</button></div>`).join("")}
 <div class="row"><button class="btn" id="badd">＋ ${tr("Clădire nouă", "New building")}</button></div>
 <h4>${tr("Fețele acoperișului", "Roof faces")}</h4>
-${M.planes.length ? M.planes.map((p) => `<div class="row"><span class="l">${esc(p.name || p.id)} · ${Math.round(p.azimuth)}° ${dirName(p.azimuth)}, ${Math.round(p.tilt)}° · ${nf(p.kwp, 1)} kWp</span><select data-plane="${esc(p.id)}">${bOpts(bOf(p.id))}</select>
-<span class="m">${tr("fără optimizator", "no optimizer")}</span><input type="number" min="0" max="500" data-extra="${esc(p.id)}" value="${+(ed.extra[p.id] || 0)}"></div>`).join("") : `<div class="m">${tr("Fețele vin din prognoză (prognoza inclusă sau Dynamic Battery). Adaugă-le acolo.", "Faces come from the forecast (built-in or Dynamic Battery). Add them there.")}</div>`}
+${M.planes.filter((p) => !p.marked).length ? M.planes.filter((p) => !p.marked).map((p) => `<div class="row"><span class="l">${esc(p.name || p.id)} · ${Math.round(p.azimuth)}° ${dirName(p.azimuth)}, ${Math.round(p.tilt)}° · ${nf(p.kwp, 1)} kWp</span><select data-plane="${esc(p.id)}">${bOpts(bOf(p.id))}</select>
+<span class="m">${tr("fără optimizator", "no optimizer")}</span><input type="number" min="0" max="500" data-extra="${esc(p.id)}" value="${+(ed.extra[p.id] || 0)}"></div>`).join("") : ed.marked.length ? "" : `<div class="m">${tr("Fețele vin din prognoză (prognoza inclusă sau Dynamic Battery). Adaugă-le acolo.", "Faces come from the forecast (built-in or Dynamic Battery). Add them there.")}</div>`}
 ${d.without_optimizer ? `<div class="m">${tr("La instalare ai spus", "At setup you said")}: ${d.without_optimizer} ${tr("panouri fără optimizator", "panels without optimizer")}.</div>` : ""}
+<h4>${tr("Pe harta din satelit", "On the satellite map")}</h4>
+<div class="m">${tr("Pentru fiecare față cu panouri: apasă „＋ Față pe hartă”, apoi pe streașină la un capăt, la celălalt capăt și un punct spre coamă. Scrie câte panouri are. Autodetecția ia direcția de pe hartă și numărul de panouri, iar din istoric află ce panou e pe fiecare față și înclinarea.", "For each face with panels: press “＋ Face on map”, then on the eave at one end, at the other end and one point towards the ridge. Enter how many panels it has. The detection takes the direction from the map and the panel count; from the history it finds which panel is on each face and the tilt.")}</div>
+<div class="sat" id="sat"><canvas></canvas><div class="zb"><button data-z="1">+</button><button data-z="-1">−</button></div><div class="cr" id="satcr"></div></div>
+<div class="row"><button class="btn" id="bmark">＋ ${tr("Față pe hartă", "Face on map")}</button><span class="m">${tr("Poza", "Image")}</span><select id="satsrc">${Object.entries(SOURCES).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join("")}</select><span class="m" id="bmarkm"></span></div>
+${ed.marked.map((f, i) => `<div class="row"><input data-mname="${i}" value="${esc(f.name)}" maxlength="40" style="width:140px"><span class="m">${Math.round(f.azimuth)}° ${dirName(f.azimuth)}</span><span class="m">${tr("panouri", "panels")}</span><input type="number" min="0" max="500" data-mcount="${i}" value="${f.count}"><span class="m">${tr("înclinare", "tilt")}</span><input type="number" min="0" max="90" data-mtilt="${i}" value="${f.tilt ?? ""}" placeholder="${tr("din istoric", "from history")}" style="width:96px"><select data-plane="${esc(f.id)}">${bOpts(bOf(f.id))}</select><button class="btn" data-mdel="${i}">✕</button></div>`).join("")}
+${ed.marked.length ? `<div class="m">${tr("Total marcat", "Marked in total")}: ${ed.marked.reduce((a, f) => a + (+f.count || 0), 0)} ${tr("panouri", "panels")} · ${tr("optimizatoare", "optimizers")}: ${(d.optimizers || []).length}${dupDir(ed.marked) ? " · " + tr("două fețe pe aceeași direcție: scrie înclinarea aproximativă ca să le deosebesc sigur (altfel panourile mai înclinate merg pe fața mai mare)", "two faces in the same direction: enter an approximate tilt to tell them apart (otherwise the steeper panels go to the bigger face)") : ""}</div>` : ""}
 ${strs ? `<h4>${tr("Șirurile de optimizatoare", "Optimizer strings")}</h4>${strs}<div class="row"><button class="btn" id="bdetect">⟳ ${tr("Detectează orientarea din istoric", "Detect orientation from history")}</button><span class="m" id="bdetm">${d.string_orient?.at ? tr("ultima dată: ", "last: ") + new Date(d.string_orient.at).toLocaleString(EN ? "en-GB" : "ro-RO") : ""}</span></div>` : ""}
 <div class="row"><button class="btn p" id="bsave">${tr("Salvează", "Save")}</button><button class="btn" id="bcancel">${tr("Renunță", "Cancel")}</button><span class="err" id="berr"></span></div>`;
     el.querySelectorAll("[data-bname]").forEach((x) => x.addEventListener("change", () => { ed.buildings[+x.dataset.bname].name = x.value.trim() || tr("Clădire", "Building"); this.draw(); }));
@@ -446,7 +523,138 @@ ${strs ? `<h4>${tr("Șirurile de optimizatoare", "Optimizer strings")}</h4>${str
       this.draw();
     }));
     el.querySelectorAll("[data-extra]").forEach((x) => x.addEventListener("change", () => { ed.extra[x.dataset.extra] = Math.max(0, Math.min(500, parseInt(x.value, 10) || 0)); this.draw(); }));
+    el.querySelectorAll("[data-mname]").forEach((x) => x.addEventListener("change", () => { ed.marked[+x.dataset.mname].name = x.value.trim(); }));
+    el.querySelectorAll("[data-mcount]").forEach((x) => x.addEventListener("change", () => { ed.marked[+x.dataset.mcount].count = Math.max(0, Math.min(500, parseInt(x.value, 10) || 0)); this.draw(); }));
+    el.querySelectorAll("[data-mtilt]").forEach((x) => x.addEventListener("change", () => { const v = x.value === "" ? null : Math.max(0, Math.min(90, +x.value)); ed.marked[+x.dataset.mtilt].tilt = v; this.draw(); }));
+    this.satMount(el.querySelector("#sat"), d);
     el.querySelectorAll("[data-str]").forEach((x) => x.addEventListener("change", () => { const k = x.dataset.str; for (const o of M.strings[k]) delete ed.panels[o.sn]; if (x.value) ed.strings[k] = x.value; else delete ed.strings[k]; this.draw(); }));
+  }
+
+  satMount(box, d) {
+    if (!box) return;
+    const cv = box.querySelector("canvas");
+    const home = d.home || {};
+    if (!this._sat) {
+      const lat = +home.latitude || 46, lon = +home.longitude || 24;
+      this._sat = { lat, lon, z: 20, src: localStorage.getItem("hsp_sat_src") || (inRomania(lat, lon) ? "ancpi" : "esri") };
+    }
+    const sel = box.parentElement.querySelector("#satsrc");
+    if (sel) { sel.value = this._sat.src; sel.addEventListener("change", () => { this._sat.src = sel.value; localStorage.setItem("hsp_sat_src", sel.value); this.satDraw(); }); }
+    this._satBox = box; this._satCv = cv;
+    let drag = null;
+    const xy = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * (cv.width / r.width), (e.clientY - r.top) * (cv.height / r.height)]; };
+    const ll = (p) => { const S = this._sat, c = worldPx(S.lat, S.lon, S.z); return worldLL(c[0] + p[0] - cv.width / 2, c[1] + p[1] - cv.height / 2, S.z); };
+    cv.addEventListener("pointerdown", (e) => {
+      if (this._mk) return;
+      drag = { p: xy(e), c: worldPx(this._sat.lat, this._sat.lon, this._sat.z), moved: false }; cv.setPointerCapture(e.pointerId);
+    });
+    cv.addEventListener("pointermove", (e) => {
+      if (this._mk) { this._hover = xy(e); this.satDraw(); return; }
+      if (!drag) return;
+      const p = xy(e), S = this._sat; drag.moved = true;
+      [S.lat, S.lon] = worldLL(drag.c[0] - (p[0] - drag.p[0]), drag.c[1] - (p[1] - drag.p[1]), S.z); this.satDraw();
+    });
+    cv.addEventListener("pointerup", (e) => {
+      drag = null;
+      if (!this._mk) return;
+      this._mk.push(ll(xy(e)));
+      if (this._mk.length === 3) {
+        const pts = this._mk, g = markGeom(pts), ed = this._ed, id = "m" + Date.now().toString(36);
+        ed.marked.push({ id, name: tr("Față", "Face") + " " + (ed.marked.length + 1), azimuth: g.az, tilt: null, count: 0, pts });
+        ed.buildings[0].planes.push(id);
+        this._mk = null; this.draw();
+        setTimeout(() => this.$("ed")?.querySelector(`[data-mcount="${ed.marked.length - 1}"]`)?.focus(), 0);
+        return;
+      }
+      this.satDraw();
+    });
+    cv.addEventListener("wheel", (e) => { e.preventDefault(); const S = this._sat; S.z = Math.max(16, Math.min(21, S.z + (e.deltaY < 0 ? 1 : -1))); this.satDraw(); }, { passive: false });
+    this.satDraw();
+  }
+
+  // ANCPI: o singură poză pentru ce se vede (serverul lor e lent și răspunde uneori 502/503)
+  ancpiDraw(g, S, x0, y0, w, h) {
+    const R = 20037508.342789244, n = 256 * 2 ** S.z, m = (2 * R) / n; // metri pe pixel
+    const box = [-R + x0 * m, R - (y0 + h) * m, -R + (x0 + w) * m, R - y0 * m];
+    const A = this._anc;
+    if (A?.im?.naturalWidth) {
+      const sx = (A.box[2] - A.box[0]) / m, sy = (A.box[3] - A.box[1]) / m;
+      g.drawImage(A.im, (A.box[0] + R) / m - x0, (R - A.box[3]) / m - y0, sx, sy);
+    }
+    const inside = (b) => b && box[0] >= b[0] && box[1] >= b[1] && box[2] <= b[2] && box[3] <= b[3];
+    if (A && A.z === S.z && (A.loading ? inside(A.want) : inside(A.box) && A.im?.naturalWidth)) return;
+    clearTimeout(this._ancT);
+    this._ancT = setTimeout(() => {
+      const pad = [(box[2] - box[0]) / 4, (box[3] - box[1]) / 4]; // puțin mai mare, pentru mutări mici
+      const bb = [box[0] - pad[0], box[1] - pad[1], box[2] + pad[0], box[3] + pad[1]];
+      const pw = Math.min(2048, Math.round(w * 1.5)), ph = Math.min(2048, Math.round(h * 1.5));
+      const url = `${ANCPI}?bbox=${bb.join(",")}&bboxSR=3857&imageSR=3857&size=${pw},${ph}&format=jpg&f=image`;
+      const old = this._anc;
+      const st = { z: S.z, want: bb, im: old?.im, box: old?.box, loading: true, tries: 0 };
+      this._anc = st;
+      const im = new Image();
+      im.onload = () => { if (this._anc === st) { st.im = im; st.box = bb; st.loading = false; this.satDraw(); } };
+      im.onerror = () => {
+        if (this._anc !== st) return;
+        if (++st.tries < 4) setTimeout(() => { if (this._anc === st) im.src = url + "&r=" + st.tries; }, 1500 * st.tries);
+        else { st.loading = false; this.satDraw(); }
+      };
+      im.src = url;
+    }, 350);
+  }
+
+  satDraw() {
+    const cv = this._satCv, S = this._sat;
+    if (!cv || !S || !cv.isConnected) return;
+    const w = Math.round(cv.clientWidth * (window.devicePixelRatio || 1)) || 800, h = Math.round(380 * (window.devicePixelRatio || 1));
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    if (S.maxz == null) { S.maxz = 18; maxZoom(S.lat, S.lon, () => this.satDraw()).then((z) => { S.maxz = z; this.satDraw(); }); }
+    const cap = S.maxz ?? 18;
+    const g = cv.getContext("2d"), tz = Math.min(S.z, cap), k = 2 ** (S.z - tz);
+    g.imageSmoothingQuality = "high";
+    const c = worldPx(S.lat, S.lon, S.z), x0 = c[0] - w / 2, y0 = c[1] - h / 2;
+    g.fillStyle = "#1b2230"; g.fillRect(0, 0, w, h);
+    const ts = 256 * k, redraw = () => this.satDraw();
+    // Esri se vede mereu (imediat); ANCPI vine peste ea când răspunde serverul lor
+    for (let tx = Math.floor(x0 / ts); tx <= Math.floor((x0 + w) / ts); tx++)
+      for (let ty = Math.floor(y0 / ts); ty <= Math.floor((y0 + h) / ts); ty++) {
+        const im = tileImg("esri", tz, tx, ty, redraw);
+        if (im.complete && im.naturalWidth) g.drawImage(im, tx * ts - x0, ty * ts - y0, ts, ts);
+      }
+    if (S.src === "ancpi") this.ancpiDraw(g, S, x0, y0, w, h);
+    const px = (p) => { const q = worldPx(p[0], p[1], S.z); return [q[0] - x0, q[1] - y0]; };
+    const dpr = window.devicePixelRatio || 1;
+    g.lineWidth = 2 * dpr; g.font = `${13 * dpr}px sans-serif`;
+    (this._ed?.marked || []).forEach((f) => {
+      if (!f.pts || f.pts.length < 3) return;
+      const cs = corners(f.pts).map(px);
+      g.beginPath(); cs.forEach((p, i) => (i ? g.lineTo(...p) : g.moveTo(...p))); g.closePath();
+      g.fillStyle = "rgba(250,204,40,.28)"; g.fill(); g.strokeStyle = "#facc28"; g.stroke();
+      // săgeata pantei: de la coamă spre streașină
+      const top = [(cs[2][0] + cs[3][0]) / 2, (cs[2][1] + cs[3][1]) / 2], bot = [(cs[0][0] + cs[1][0]) / 2, (cs[0][1] + cs[1][1]) / 2];
+      g.beginPath(); g.moveTo(...top); g.lineTo(...bot); g.stroke();
+      const a = Math.atan2(bot[1] - top[1], bot[0] - top[0]), L = 9 * dpr;
+      g.beginPath(); g.moveTo(...bot); g.lineTo(bot[0] - L * Math.cos(a - 0.5), bot[1] - L * Math.sin(a - 0.5)); g.lineTo(bot[0] - L * Math.cos(a + 0.5), bot[1] - L * Math.sin(a + 0.5)); g.closePath(); g.fillStyle = "#facc28"; g.fill();
+      const mid = [(top[0] + bot[0]) / 2, (top[1] + bot[1]) / 2], t = `${f.name || ""} · ${f.count || 0}`;
+      g.fillStyle = "rgba(0,0,0,.65)"; const tw = g.measureText(t).width; g.fillRect(mid[0] - tw / 2 - 4 * dpr, mid[1] - 10 * dpr, tw + 8 * dpr, 18 * dpr);
+      g.fillStyle = "#fff"; g.fillText(t, mid[0] - tw / 2, mid[1] + 4 * dpr);
+    });
+    if (this._mk) {
+      const pts = this._mk.map(px);
+      if (this._hover) pts.push(this._hover);
+      g.strokeStyle = "#5fd1ff"; g.fillStyle = "#5fd1ff";
+      g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(...p) : g.moveTo(...p))); g.stroke();
+      this._mk.map(px).forEach((p) => { g.beginPath(); g.arc(p[0], p[1], 4 * dpr, 0, 7); g.fill(); });
+    }
+    this._satBox?.classList.toggle("mk", !!this._mk);
+    const A = this._anc, anc = S.src === "ancpi";
+    const cr = this._satBox?.querySelector("#satcr");
+    if (cr) cr.textContent = anc && A?.im?.naturalWidth ? SOURCES.ancpi.credit : SOURCES.esri.credit + (anc ? " · " + (A?.loading ? tr("se încarcă ortofoto ANCPI…", "loading ANCPI orthophoto…") : tr("ANCPI nu răspunde acum", "ANCPI is not answering now")) : "");
+    let hint = this._satBox?.querySelector(".hint");
+    const txt = this._mk ? [tr("Apasă pe streașină, la un capăt al panourilor", "Click on the eave, at one end of the panels"), tr("…acum la celălalt capăt al streașinii", "…now at the other end of the eave"), tr("…și un punct spre coamă (sus pe pantă)", "…and one point towards the ridge (up the slope)")][this._mk.length] : "";
+    if (txt && !hint) { hint = document.createElement("div"); hint.className = "hint"; this._satBox.appendChild(hint); }
+    if (hint) { hint.textContent = txt; hint.hidden = !txt; }
+    const bm = this.$("bmark"); if (bm) bm.textContent = this._mk ? "✕ " + tr("Renunță la marcare", "Stop marking") : "＋ " + tr("Față pe hartă", "Face on map");
   }
 
   async _click(e) {
@@ -464,7 +672,7 @@ ${strs ? `<h4>${tr("Șirurile de optimizatoare", "Optimizer strings")}</h4>${str
     if (id === "edit") {
       if (this._ed) { this._ed = null; this.$("ed").hidden = true; this.draw(); return; }
       const l = this._d.layout;
-      this._ed = { buildings: l.buildings.map((b) => ({ ...b, planes: [...b.planes] })), strings: { ...l.strings }, panels: { ...(l.panels || {}) }, hidden: [...(l.hidden || [])], extra: { ...l.extra } };
+      this._ed = { buildings: l.buildings.map((b) => ({ ...b, planes: [...b.planes] })), strings: { ...l.strings }, panels: { ...(l.panels || {}) }, hidden: [...(l.hidden || [])], extra: { ...l.extra }, marked: (this._d.marked || []).map((f) => ({ ...f, pts: (f.pts || []).map((p) => [...p]) })) };
       this.draw();
     } else if (id === "badd") {
       this._ed.buildings.push({ id: "n" + Date.now().toString(36), name: tr("Clădire", "Building") + " " + (this._ed.buildings.length + 1), planes: [] });
@@ -475,6 +683,16 @@ ${strs ? `<h4>${tr("Șirurile de optimizatoare", "Optimizer strings")}</h4>${str
       const [gone] = ed.buildings.splice(i, 1);
       ed.buildings[0].planes.push(...gone.planes);
       this.draw();
+    } else if (id === "bmark") {
+      this._mk = this._mk ? null : [];
+      this.satDraw();
+    } else if (btn.dataset.mdel != null) {
+      const [gone] = this._ed.marked.splice(+btn.dataset.mdel, 1);
+      this._ed.buildings.forEach((b) => { b.planes = b.planes.filter((q) => q !== gone.id); });
+      this.draw();
+    } else if (btn.dataset.z != null) {
+      const S = this._sat; if (!S) return;
+      S.z = Math.max(16, Math.min(21, S.z + +btn.dataset.z)); this.satDraw();
     } else if (id === "bdetect") {
       btn.disabled = true; this.$("bdetm").textContent = tr("se calculează din istoric, panou cu panou… (1–3 minute)", "working through the history, panel by panel… (1–3 minutes)");
       try {
@@ -488,7 +706,7 @@ ${strs ? `<h4>${tr("Șirurile de optimizatoare", "Optimizer strings")}</h4>${str
       btn.disabled = true;
       try {
         const ed = this._ed;
-        const res = await this._h.callWS({ type: "huawei_solar_plus/layout/save", buildings: ed.buildings.map((b) => ({ id: b.id, name: b.name, planes: b.planes })), strings: ed.strings, panels: ed.panels, hidden: ed.hidden, extra: ed.extra });
+        const res = await this._h.callWS({ type: "huawei_solar_plus/layout/save", buildings: ed.buildings.map((b) => ({ id: b.id, name: b.name, planes: b.planes })), strings: ed.strings, panels: ed.panels, hidden: ed.hidden, extra: ed.extra, marked: ed.marked.map((f) => ({ id: f.id, name: f.name || "", azimuth: Math.round(f.azimuth * 10) / 10, tilt: f.tilt ?? null, count: +f.count || 0, pts: f.pts })) });
         this._ed = null; this.$("ed").hidden = true;
         this._d = { ...res, admin: this._d.admin };
         this.draw();

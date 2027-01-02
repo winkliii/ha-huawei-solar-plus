@@ -158,6 +158,37 @@ def detected_planes(learned: dict[str, Any]) -> list[dict[str, Any]]:
     ]
 
 
+def marked_planes(
+    marked: list[dict[str, Any]], learned: dict[str, Any], wp: int
+) -> tuple[list[dict[str, Any]], dict[str, str]]:
+    """The faces marked on the satellite image, with the panels the history puts on each."""
+    from .string_orient import assign_marked  # imports this module
+
+    per = learned.get("optimizers") or {}
+    panels, tilts = assign_marked(per, marked)
+    rated = {sn: float(v.get("kwp") or 0) for sn, v in per.items()}
+    planes = []
+    for f in marked:
+        mine = [sn for sn, fid in panels.items() if fid == f["id"]]
+        kwp = sum(rated[sn] for sn in mine) or int(f.get("count") or 0) * wp / 1000
+        planes.append(
+            {
+                "id": f["id"],
+                "name": f.get("name") or "Față",
+                "azimuth": float(f["azimuth"]),
+                "tilt": float(
+                    f["tilt"] if f.get("tilt") is not None else tilts.get(f["id"], 30)
+                ),
+                "tilt_given": f.get("tilt") is not None,
+                "kwp": round(kwp, 3),
+                "count": int(f.get("count") or 0),
+                "marked": True,
+                "pts": f.get("pts") or [],
+            }
+        )
+    return planes, panels
+
+
 def detected_layout(
     planes: list[dict[str, Any]], learned: dict[str, Any], extra: int
 ) -> dict[str, Any]:
@@ -208,9 +239,23 @@ async def layout_data(hass: HomeAssistant) -> dict[str, Any]:
     extra, wp = without_optimizer(hass)
     so = string_orient.get(hass)
     learned = (so.result if so else {}) or {}
-    planes = planes + detected_planes(learned)
-    roof = {**roof, "planes": planes}
     stored = await _store(hass).async_load()
+    marked = (stored or {}).get("marked") or []
+    if marked:
+        mp, auto = marked_planes(marked, learned, wp)
+        planes = mp  # the marked faces replace the forecast's and the detected ones
+        # the string dropdown in the editor still moves a whole string by hand
+        by_string = (stored or {}).get("strings") or {}
+        keys = {sn: v.get("key") for sn, v in (learned.get("optimizers") or {}).items()}
+        stored = {
+            **stored,
+            "panels": {
+                sn: f for sn, f in auto.items() if keys.get(sn) not in by_string
+            },
+        }
+    else:
+        planes = planes + detected_planes(learned)
+    roof = {**roof, "planes": planes}
     if not stored:
         stored = (
             detected_layout(planes, learned, extra)
@@ -225,6 +270,11 @@ async def layout_data(hass: HomeAssistant) -> dict[str, Any]:
         "without_optimizer": extra,
         "panel_wp": wp,
         "string_orient": learned,
+        "marked": marked,
+        "home": {
+            "latitude": hass.config.latitude,
+            "longitude": hass.config.longitude,
+        },
     }
 
 
@@ -258,6 +308,28 @@ _ID = vol.All(str, vol.Length(min=1, max=64))
         vol.Optional("strings", default={}): {_ID: _ID},
         vol.Optional("panels", default={}): {_ID: _ID},
         vol.Optional("hidden", default=[]): [_ID],
+        vol.Optional("marked", default=[]): vol.All(
+            [
+                {
+                    vol.Required("id"): _ID,
+                    vol.Optional("name", default=""): vol.All(str, vol.Length(max=40)),
+                    vol.Required("azimuth"): vol.All(
+                        vol.Coerce(float), vol.Range(min=0, max=360)
+                    ),
+                    vol.Optional("tilt"): vol.Any(
+                        None, vol.All(vol.Coerce(float), vol.Range(min=0, max=90))
+                    ),
+                    vol.Required("count"): vol.All(
+                        vol.Coerce(int), vol.Range(min=0, max=500)
+                    ),
+                    vol.Optional("pts", default=[]): vol.All(
+                        [vol.All([vol.Coerce(float)], vol.Length(min=2, max=2))],
+                        vol.Length(max=3),
+                    ),
+                }
+            ],
+            vol.Length(max=20),
+        ),
         vol.Optional("extra", default={}): {
             _ID: vol.All(vol.Coerce(int), vol.Range(min=0, max=500))
         },
@@ -282,6 +354,7 @@ async def ws_layout_save(
             "strings": msg["strings"],
             "panels": msg["panels"],
             "hidden": msg["hidden"],
+            "marked": msg["marked"],
             "extra": {k: v for k, v in msg["extra"].items() if v},
             "saved": True,
         }

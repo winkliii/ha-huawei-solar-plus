@@ -362,6 +362,86 @@ def group_faces(per: dict[str, Any]) -> list[dict[str, Any]]:
     return faces
 
 
+def assign_marked(
+    per: dict[str, Any], marked: list[dict[str, Any]]
+) -> tuple[dict[str, str], dict[str, float]]:
+    """Put every optimizer on one of the faces the user marked on the satellite image.
+
+    A marked face brings what the history cannot tell well: its exact direction (measured
+    on the image) and how many panels it has. The history only decides which panel is on
+    which face (and the tilt the user did not give). Greedy by regret: the panel with the
+    clearest preference goes first, a face takes no more panels than marked; an unsure fit
+    counts little, so the counts decide for it.
+
+    Returns (serial → face id, face id → tilt learned from its panels).
+    """
+    faces = [f for f in marked if f.get("azimuth") is not None]
+    if not faces or not per:
+        return {}, {}
+    cap = {f["id"]: int(f.get("count") or 0) for f in faces}
+
+    def cost(v: dict[str, Any], f: dict[str, Any]) -> float:
+        w = max(0.15, min(1.0, (v.get("precision") or 0) / 100))
+        c = _adist(v["azimuth"], float(f["azimuth"]))
+        if f.get("tilt") is not None:
+            c += TILT_WEIGHT * abs(v["tilt"] - float(f["tilt"]))
+        return w * c
+
+    out: dict[str, str] = {}
+    todo = dict(per)
+    while todo:
+        open_ = [f for f in faces if cap[f["id"]] > 0] or faces
+        pick = None
+        for sn, v in todo.items():
+            cs = sorted((cost(v, f), i) for i, f in enumerate(open_))
+            regret = cs[1][0] - cs[0][0] if len(cs) > 1 else math.inf
+            key = (regret, -cs[0][0], v.get("precision") or 0)
+            if pick is None or key > pick[0]:
+                pick = (key, sn, open_[cs[0][1]]["id"])
+        assert pick is not None
+        _, sn, fid = pick
+        out[sn] = fid
+        cap[fid] -= 1
+        del todo[sn]
+    # faces on the same direction without a tilt given (house and garage): the history
+    # cannot tell them apart by direction, so the steeper panels go to the bigger face
+    done: set[str] = set()
+    for f in faces:
+        if f["id"] in done or f.get("tilt") is not None:
+            continue
+        same = [
+            g
+            for g in faces
+            if g.get("tilt") is None
+            and _adist(float(g["azimuth"]), float(f["azimuth"])) <= 15
+        ]
+        done.update(g["id"] for g in same)
+        if len(same) < 2:
+            continue
+        members = sorted(
+            (sn for sn, fid in out.items() if fid in {g["id"] for g in same}),
+            key=lambda sn: -per[sn]["tilt"],
+        )
+        i = 0
+        for g in sorted(same, key=lambda g: -int(g.get("count") or 0)):
+            n = int(g.get("count") or 0)
+            for sn in members[i : i + n]:
+                out[sn] = g["id"]
+            i += n
+        for sn in members[i:]:
+            out[sn] = same[0]["id"]
+    tilts: dict[str, float] = {}
+    for f in faces:
+        ms = [per[sn] for sn, fid in out.items() if fid == f["id"]]
+        w = sum(max(0.1, (m.get("precision") or 0) / 100) for m in ms)
+        if ms:
+            tilts[f["id"]] = round(
+                sum(m["tilt"] * max(0.1, (m.get("precision") or 0) / 100) for m in ms)
+                / w
+            )
+    return out, tilts
+
+
 def get(hass: HomeAssistant) -> StringOrientation | None:
     return hass.data.get(DOMAIN, {}).get(_DATA)
 

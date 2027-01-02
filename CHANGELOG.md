@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.10.0
+
+- Cardul Acoperiș → ✎ Clădiri → „Pe harta din satelit”: poza casei (coordonatele din Home Assistant) și „＋ Față pe
+  hartă” — 3 apăsări (streașina la un capăt, la celălalt, un punct spre coamă) dau direcția exactă a feței; scrii câte
+  panouri are (și, dacă știi, înclinarea). Poza: ortofoto ANCPI în România (gratuit, fără cont; vine peste poza Esri
+  când răspunde serverul lor) sau Esri (zoomul cel mai mare pe care îl are locul).
+- Cu fețele marcate, autodetecția ia direcțiile și numărul de panouri de pe hartă și din istoricul optimizatoarelor
+  află doar ce panou e pe fiecare față și înclinarea ei. Două fețe pe aceeași direcție (casă și garaj): deosebite
+  după înclinare (cea scrisă, altfel panourile mai înclinate merg pe fața mai mare). Pe un acoperiș real (casă
+  12 / 9 / 9, garaj 4 / 4) împărțirea iese exact.
+
 ## 0.9.2
 
 - Fețele detectate mai aproape de acoperișul real: un panou cu potrivire nesigură care iese spre nord (de obicei
