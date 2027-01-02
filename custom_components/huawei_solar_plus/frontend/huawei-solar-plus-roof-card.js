@@ -1,7 +1,10 @@
 // Huawei Solar Plus — cardul „Acoperiș”: fețele acoperișului, orientarea, înclinarea și
 // precizia detecției (din prognoza inclusă sau din Dynamic Battery, prin huawei_solar_plus/roof).
 // Folosit pe pagina Fotovoltaic și ca card Lovelace: type: custom:huawei-solar-plus-roof-card
-const nf = (x, d) => (isNaN(x) ? "–" : x.toLocaleString("ro-RO", { minimumFractionDigits: d, maximumFractionDigits: d }));
+// Limba: română dacă Home Assistant e în română, altfel engleză.
+let EN = false;
+const tr = (ro, en) => (EN ? en : ro);
+const nf = (x, d) => (isNaN(x) ? "–" : x.toLocaleString(EN ? "en-GB" : "ro-RO", { minimumFractionDigits: d, maximumFractionDigits: d }));
 const CSS = `:host{display:block}ha-card{padding:16px;display:flex;flex-direction:column;gap:14px;height:100%;box-sizing:border-box}
 .hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .t{font-size:16px;font-weight:500;display:flex;align-items:center;gap:8px}
@@ -58,18 +61,21 @@ input[type=range]{width:100%;accent-color:#378ADD}
 // ---------- Acoperiș: orientări, înclinare, precizia detecției ----------
 const CARD = ["N", "NE", "E", "SE", "S", "SV", "V", "NV"];
 const CARD_RO = { N: "nord", NE: "nord-est", E: "est", SE: "sud-est", S: "sud", SV: "sud-vest", V: "vest", NV: "nord-vest" };
+const CARD_EN = { N: "north", NE: "north-east", E: "east", SE: "south-east", S: "south", SV: "south-west", V: "west", NV: "north-west" };
+const dirName = (az) => (EN ? CARD_EN : CARD_RO)[dir(az)];
 const dir = (az) => CARD[Math.round((((az % 360) + 360) % 360) / 45) % 8];
 const esc = (x) => String(x ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 class HspRoofCard extends HTMLElement {
   setConfig(c) { this._cfg = c || {}; }
   getCardSize() { return 6; }
   setup() {}
-  set hass(h) { const first = !this._h; this._h = h; if (first) { this.attachShadow({ mode: "open" }); this.build(); } }
+  set hass(h) { const first = !this._h; this._h = h; const en = !String(h?.locale?.language || h?.language || "ro").toLowerCase().startsWith("ro"); const ch = en !== EN; EN = en; if (!first && ch) { this.build(); return; } if (first) { this.attachShadow({ mode: "open" }); this.build(); } }
   $(id) { return this.shadowRoot.getElementById(id); }
   html(x) { this.shadowRoot.innerHTML = `<style>${CSS}</style><ha-card>${x}</ha-card>`; }
   build() {
-    this.html(`<div class="hd"><span class="t"><ha-icon icon="mdi:home-roof"></ha-icon>Acoperiș — orientarea panourilor</span><span class="pill idle" id="src"><i></i><span id="srct">…</span></span></div>
-<div class="roof"><div id="svg"></div><div class="rinfo"><div><div class="m">Precizia detecției</div><div class="big" id="pr">–</div><div class="bar" style="margin-top:8px"><span id="prb"></span></div><div class="m" id="prm" style="margin-top:6px"></div></div><div id="pl" class="g2"></div><div class="m" id="note"></div></div></div>`);
+    clearInterval(this._t);
+    this.html(`<div class="hd"><span class="t"><ha-icon icon="mdi:home-roof"></ha-icon>${tr("Acoperiș — orientarea panourilor", "Roof — panel orientation")}</span><span class="pill idle" id="src"><i></i><span id="srct">…</span></span></div>
+<div class="roof"><div id="svg"></div><div class="rinfo"><div><div class="m">${tr("Precizia detecției", "Detection precision")}</div><div class="big" id="pr">–</div><div class="bar" style="margin-top:8px"><span id="prb"></span></div><div class="m" id="prm" style="margin-top:6px"></div></div><div id="pl" class="g2"></div><div class="m" id="note"></div></div></div>`);
     this._load();
     this._t = setInterval(() => this._load(), 10 * 60 * 1000);
   }
@@ -81,24 +87,24 @@ class HspRoofCard extends HTMLElement {
   }
   draw() {
     const d = this._d;
-    if (!d || !d.planes?.length) { this.$("svg").innerHTML = ""; this.$("srct").textContent = "fără date"; this.$("note").textContent = "Nu există încă o prognoză cu panouri (prognoza inclusă sau Dynamic Battery)."; return; }
+    if (!d || !d.planes?.length) { this.$("svg").innerHTML = ""; this.$("srct").textContent = tr("fără date", "no data"); this.$("note").textContent = tr("Nu există încă o prognoză cu panouri (prognoza inclusă sau Dynamic Battery).", "There is no forecast with panels yet (built-in forecast or Dynamic Battery)."); return; }
     const p = d.precision, pc = p == null ? 0 : p, col = pc >= 70 ? "#1D9E75" : pc >= 40 ? "#EF9F27" : "#DB4437";
-    this.$("srct").textContent = d.source === "builtin" ? "prognoza inclusă" : "Dynamic Battery";
+    this.$("srct").textContent = d.source === "builtin" ? tr("prognoza inclusă", "built-in forecast") : "Dynamic Battery";
     this.$("pr").innerHTML = p == null ? "–" : p + "<small>%</small>";
     this.$("pr").style.color = p == null ? "" : col;
     const b = this.$("prb"); b.style.width = pc + "%"; b.style.background = col;
-    const days = d.clear_days + (d.partly_clear_days ? ` (+${d.partly_clear_days} parțial)` : "");
+    const days = d.clear_days + (d.partly_clear_days ? tr(` (+${d.partly_clear_days} parțial)`, ` (+${d.partly_clear_days} partly)`) : "");
     this.$("prm").textContent = p == null
-      ? `Se învață: ${d.clear_days} din ${d.needed_days} zile senine necesare. Detecția se face în decursul mai multor zile însorite.`
-      : `din ${days} zile senine în ultimele 14` + (d.shaded_hours?.length ? ` · umbră recunoscută la orele ${d.shaded_hours.map((h) => { const t = new Date(); t.setUTCHours(+h, 0, 0, 0); return t.getHours(); }).sort((a, b) => a - b).join(", ")}` : "");
+      ? tr(`Se învață: ${d.clear_days} din ${d.needed_days} zile senine necesare. Detecția se face în decursul mai multor zile însorite.`, `Learning: ${d.clear_days} of ${d.needed_days} clear days needed. Detection takes several sunny days.`)
+      : tr(`din ${days} zile senine în ultimele 14`, `from ${days} clear days in the last 14`) + (d.shaded_hours?.length ? tr(" · umbră recunoscută la orele ", " · shade recognised at hours ") + `${d.shaded_hours.map((h) => { const t = new Date(); t.setUTCHours(+h, 0, 0, 0); return t.getHours(); }).sort((a, b) => a - b).join(", ")}` : "");
     this.$("pl").innerHTML = d.planes.map((q, i) => {
       const found = q.azimuth_found != null && (Math.abs(((q.azimuth_found - q.azimuth + 540) % 360) - 180) >= 15 || Math.abs(q.tilt_found - q.tilt) >= 10)
-        ? `<div class="m" style="color:#C77C0E">detectat: ${Math.round(q.azimuth_found)}° ${CARD_RO[dir(q.azimuth_found)]}, ${Math.round(q.tilt_found)}°</div>` : "";
-      return `<div class="tile"><span class="m">${esc(q.name || (d.planes.length > 1 ? "Fața " + (i + 1) : "Panouri"))} · ${nf(q.kwp, 1)} kWp</span>
-<b>${Math.round(q.azimuth)}° <small>${CARD_RO[dir(q.azimuth)]}</small></b><span class="m">înclinare ${Math.round(q.tilt)}°${q.azimuth_pm != null ? ` · ±${Math.round(q.azimuth_pm)}°` : ""}</span>${found}</div>`;
+        ? `<div class="m" style="color:#C77C0E">${tr("detectat", "detected")}: ${Math.round(q.azimuth_found)}° ${dirName(q.azimuth_found)}, ${Math.round(q.tilt_found)}°</div>` : "";
+      return `<div class="tile"><span class="m">${esc(q.name || (d.planes.length > 1 ? tr("Fața ", "Face ") + (i + 1) : tr("Panouri", "Panels")))} · ${nf(q.kwp, 1)} kWp</span>
+<b>${Math.round(q.azimuth)}° <small>${dirName(q.azimuth)}</small></b><span class="m">${tr("înclinare", "tilt")} ${Math.round(q.tilt)}°${q.azimuth_pm != null ? ` · ±${Math.round(q.azimuth_pm)}°` : ""}</span>${found}</div>`;
     }).join("");
-    const src = d.kwp_source === "optimizers" ? `${d.optimizers} optimizatoare` : d.kwp_source === "inverter" ? "estimat din invertor" : "";
-    this.$("note").textContent = (d.source === "builtin" ? (d.learned ? "Orientarea e învățată din producția reală." : "Până la detecție: panouri spre sud, la 30°.") : "Fețele și orientările setate în Dynamic Battery; detecția lui compară producția reală cu ele.") + (src ? ` Puterea panourilor: ${nf(d.kwp, 1)} kWp (${src}).` : "");
+    const src = d.kwp_source === "optimizers" ? `${d.optimizers} ${tr("optimizatoare", "optimizers")}` : d.kwp_source === "inverter" ? tr("estimat din invertor", "estimated from inverter") : "";
+    this.$("note").textContent = (d.source === "builtin" ? (d.learned ? tr("Orientarea e învățată din producția reală.", "The orientation is learned from real production.") : tr("Până la detecție: panouri spre sud, la 30°.", "Until detected: panels facing south, at 30°.")) : tr("Fețele și orientările setate în Dynamic Battery; detecția lui compară producția reală cu ele.", "Faces and orientations set in Dynamic Battery; its detection compares real production with them.")) + (src ? tr(` Puterea panourilor: ${nf(d.kwp, 1)} kWp (${src}).`, ` Panel power: ${nf(d.kwp, 1)} kWp (${src}).`) : "");
     this.$("svg").innerHTML = this.roofSvg(d.planes, pc / 100);
   }
   roofSvg(planes, conf) {
@@ -112,8 +118,8 @@ class HspRoofCard extends HTMLElement {
       return `<g transform="translate(${C} ${C}) rotate(${q.azimuth - 180})"><rect x="${-fw / 2}" y="0" width="${fw}" height="${fd}" fill="${i % 2 ? "#8a5a44" : "#a0654b"}" stroke="#5b3a2c" stroke-width="1.2"/>${cells}
 <line x1="0" y1="${fd + 4}" x2="0" y2="${fd + 18}" stroke="#EF9F27" stroke-width="2.5" marker-end="url(#ar)"/></g>`;
     }).join("");
-    const ticks = ["N", "E", "S", "V"].map((t, i) => { const a = (i * 90 * Math.PI) / 180; return `<text x="${C + Math.sin(a) * (R + 4)}" y="${C - Math.cos(a) * (R + 4) + 4}" text-anchor="middle" font-size="12" font-weight="600" fill="${t === "N" ? "#DB4437" : "var(--secondary-text-color)"}">${t}</text>`; }).join("");
-    return `<svg viewBox="0 0 ${W} ${W}" width="100%" style="max-width:300px" role="img" aria-label="Acoperiș cu panouri">
+    const ticks = ["N", "E", "S", EN ? "W" : "V"].map((t, i) => { const a = (i * 90 * Math.PI) / 180; return `<text x="${C + Math.sin(a) * (R + 4)}" y="${C - Math.cos(a) * (R + 4) + 4}" text-anchor="middle" font-size="12" font-weight="600" fill="${t === "N" ? "#DB4437" : "var(--secondary-text-color)"}">${t}</text>`; }).join("");
+    return `<svg viewBox="0 0 ${W} ${W}" width="100%" style="max-width:300px" role="img" aria-label="${tr("Acoperiș cu panouri", "Roof with panels")}">
 <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#EF9F27"/></marker></defs>
 <circle cx="${C}" cy="${C}" r="${R - 8}" fill="none" stroke="var(--divider-color)" stroke-dasharray="3 4"/>${ticks}${faces}
 <circle cx="${C}" cy="${C}" r="3" fill="#5b3a2c"/></svg>`;
@@ -123,4 +129,4 @@ class HspRoofCard extends HTMLElement {
 if (!customElements.get("huawei-solar-plus-roof-card")) customElements.define("huawei-solar-plus-roof-card", HspRoofCard);
 window.customCards = window.customCards || [];
 if (!window.customCards.some((c) => c.type === "huawei-solar-plus-roof-card"))
-  window.customCards.push({ type: "huawei-solar-plus-roof-card", name: "Huawei Solar Plus — Acoperiș", description: "Fețele acoperișului, orientarea, înclinarea și precizia detecției." });
+  window.customCards.push({ type: "huawei-solar-plus-roof-card", name: "Huawei Solar Plus — Roof", description: "Roof faces, orientation, tilt and detection precision." });

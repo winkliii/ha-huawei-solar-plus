@@ -5,13 +5,20 @@ import "./huawei-solar-plus-roof-card.js";
 
 const PLATFORM = "huawei_solar_plus";
 
-const nf = (x, d) => (isNaN(x) ? "–" : x.toLocaleString("ro-RO", { minimumFractionDigits: d, maximumFractionDigits: d }));
+// Limba: română dacă Home Assistant e în română, altfel engleză.
+let EN = false;
+const isEn = (h) => !String(h?.locale?.language || h?.language || "ro").toLowerCase().startsWith("ro");
+const tr = (ro, en) => (EN ? en : ro);
+const LOC = () => (EN ? "en-GB" : "ro-RO");
+const fname = (f) => (f.p === "huawei_solar_plus" ? tr("Prognoză inclusă", "Built-in forecast") : f.name);
+
+const nf = (x, d) => (isNaN(x) ? "–" : x.toLocaleString(LOC(), { minimumFractionDigits: d, maximumFractionDigits: d }));
 const pf = (w) =>
   isNaN(w)
     ? "–"
     : Math.abs(w) >= 1000
       ? nf(Math.abs(w) / 1000, 2) + " kW"
-      : Math.round(Math.abs(w)).toLocaleString("ro-RO") + " W";
+      : Math.round(Math.abs(w)).toLocaleString(LOC()) + " W";
 
 // ---------- prognoza de producție (altă integrare) ----------
 // Ordinea: Dynamic Battery (prognoză cu învățare), Solcast, Forecast.Solar (se adună pe toate intrările).
@@ -104,16 +111,16 @@ function resolve(hass) {
     mode: first("charger_gun_work_mode"),
     lockm: first("charger_gun_lock_control_mode"),
     sw: [
-      [first("charger_single_three_phase_switch"), "mdi:sine-wave", "Comutare automată faze (1 / 3)"],
-      [first("charger_dynamic_power_control"), "mdi:home-lightning-bolt", "Control dinamic după consumul casei"],
-      [first("charger_random_delay_charging"), "mdi:timer-sand", "Pornire cu întârziere aleatoare"],
+      [first("charger_single_three_phase_switch"), "mdi:sine-wave", tr("Comutare automată faze (1 / 3)", "Automatic phase switching (1 / 3)")],
+      [first("charger_dynamic_power_control"), "mdi:home-lightning-bolt", tr("Control dinamic după consumul casei", "Dynamic control by house load")],
+      [first("charger_random_delay_charging"), "mdi:timer-sand", tr("Pornire cu întârziere aleatoare", "Random delay start")],
     ].filter((x) => x[0]),
     rg: [
-      [first("charger_gun_max_current"), "Curent maxim de încărcare", "A"],
-      [first("charger_surplus_power_start_threshold"), "Pornește de la surplus PV de", "kW"],
-      [first("charger_max_power_from_grid"), "Putere maximă luată din rețea", "kW"],
-      [first("charger_dynamic_power_threshold"), "Limită putere dinamică", "kW"],
-      [first("charger_orderly_charging_power"), "Putere la încărcarea programată", "kW"],
+      [first("charger_gun_max_current"), tr("Curent maxim de încărcare", "Maximum charging current"), "A"],
+      [first("charger_surplus_power_start_threshold"), tr("Pornește de la surplus PV de", "Start at PV surplus of"), "kW"],
+      [first("charger_max_power_from_grid"), tr("Putere maximă luată din rețea", "Maximum power from grid"), "kW"],
+      [first("charger_dynamic_power_threshold"), tr("Limită putere dinamică", "Dynamic power limit"), "kW"],
+      [first("charger_orderly_charging_power"), tr("Putere la încărcarea programată", "Scheduled charging power"), "kW"],
     ].filter((x) => x[0]),
     brk: first("charger_main_breaker_capacity"),
     met: first("charger_meter_connect_status"),
@@ -180,7 +187,7 @@ input[type=range]{width:100%;accent-color:#378ADD}
 
 class Base extends HTMLElement {
   setup(M) { this.M = M; }
-  set hass(h) { this._h = h; if (!this._b) { this._b = true; this.attachShadow({ mode: "open" }); this.build(); this.shadowRoot.querySelectorAll("[data-e]").forEach((el) => el.addEventListener("click", (ev) => { ev.stopPropagation(); if (el.dataset.e) this.more(el.dataset.e); })); } this.upd(); }
+  set hass(h) { this._h = h; EN = isEn(h); if (!this._b) { this._b = true; this.attachShadow({ mode: "open" }); this.build(); this.shadowRoot.querySelectorAll("[data-e]").forEach((el) => el.addEventListener("click", (ev) => { ev.stopPropagation(); if (el.dataset.e) this.more(el.dataset.e); })); } this.upd(); }
   s(e) { return e ? this._h.states[e] : undefined; }
   v(e) { return parseFloat(this.s(e)?.state); }
   more(e) { this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: e }, bubbles: true, composed: true })); }
@@ -192,8 +199,8 @@ class Base extends HTMLElement {
 class HspAzi extends Base {
   build() {
     const M = this.M, t = (id, e, n) => (e ? `<div class="tile" data-e="${e}"><span class="m">${n}</span><b id="${id}"></b></div>` : "");
-    this.html(`<span class="t"><ha-icon icon="mdi:calendar-today"></ha-icon>Azi</span>
-<div class="g4">${t("pv", M.d_pv || M.i_y, "Produs de panouri")}${t("ld", M.d_load, "Consum casă")}${t("im", M.d_imp, "Cumpărat din rețea")}${t("ex", M.d_exp, "Trimis în rețea")}${t("ch", M.d_chg, "Încărcat în baterie")}${t("ds", M.d_dis, "Descărcat din baterie")}</div>
+    this.html(`<span class="t"><ha-icon icon="mdi:calendar-today"></ha-icon>${tr("Azi", "Today")}</span>
+<div class="g4">${t("pv", M.d_pv || M.i_y, tr("Produs de panouri", "Solar production"))}${t("ld", M.d_load, tr("Consum casă", "House consumption"))}${t("im", M.d_imp, tr("Cumpărat din rețea", "Bought from grid"))}${t("ex", M.d_exp, tr("Trimis în rețea", "Sent to grid"))}${t("ch", M.d_chg, tr("Încărcat în baterie", "Charged into battery"))}${t("ds", M.d_dis, tr("Descărcat din baterie", "Discharged from battery"))}</div>
 <div class="m" id="au"></div>`);
   }
   upd() {
@@ -201,8 +208,8 @@ class HspAzi extends Base {
     k("pv", M.d_pv || M.i_y); k("ld", M.d_load); k("im", M.d_imp); k("ex", M.d_exp); k("ch", M.d_chg); k("ds", M.d_dis);
     const pv = this.v(M.d_pv || M.i_y), ex = this.v(M.d_exp), ld = this.v(M.d_load), im = this.v(M.d_imp);
     const parts = [];
-    if (pv > 0 && !isNaN(ex)) parts.push("autoconsum " + nf(Math.max(0, Math.min(100, ((pv - ex) / pv) * 100)), 0) + "% din producție");
-    if (ld > 0 && !isNaN(im)) parts.push("casa acoperită " + nf(Math.max(0, Math.min(100, ((ld - im) / ld) * 100)), 0) + "% fără rețea");
+    if (pv > 0 && !isNaN(ex)) parts.push(tr("autoconsum ", "self-consumption ") + nf(Math.max(0, Math.min(100, ((pv - ex) / pv) * 100)), 0) + tr("% din producție", "% of production"));
+    if (ld > 0 && !isNaN(im)) parts.push(tr("casa acoperită ", "house covered ") + nf(Math.max(0, Math.min(100, ((ld - im) / ld) * 100)), 0) + tr("% fără rețea", "% without grid"));
     this.$("au").textContent = parts.join(" · ");
   }
 }
@@ -213,13 +220,13 @@ class HspPutere extends Base {
     const M = this.M, C = 2 * Math.PI * 46; this._C = C;
     const row = (id, e, icon, name, mid) => `<div class="row" data-e="${e || ""}"><div class="rh"><span class="n"><ha-icon icon="${icon}"></ha-icon><span>${name}</span><span class="m" id="${id}d"></span></span><b id="${id}v"></b></div><div class="trk${mid ? " mid" : ""}"><span id="${id}b"></span></div><div class="sc"><span id="${id}l"></span><span id="${id}r"></span></div></div>`;
     const soc = M.e_soc || M.b_soc;
-    this.html(`<span class="t"><ha-icon icon="mdi:lightning-bolt"></ha-icon>Putere acum</span>
-<div class="top">${soc ? `<div class="ring" data-e="${soc}"><svg width="112" height="112" viewBox="0 0 112 112"><circle cx="56" cy="56" r="46" stroke="var(--divider-color)"/><circle id="arc" cx="56" cy="56" r="46" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" style="transition:stroke-dashoffset .6s,stroke .6s"/></svg><div class="c"><b id="soc"></b><span>baterie</span></div></div>` : ""}
+    this.html(`<span class="t"><ha-icon icon="mdi:lightning-bolt"></ha-icon>${tr("Putere acum", "Power now")}</span>
+<div class="top">${soc ? `<div class="ring" data-e="${soc}"><svg width="112" height="112" viewBox="0 0 112 112"><circle cx="56" cy="56" r="46" stroke="var(--divider-color)"/><circle id="arc" cx="56" cy="56" r="46" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" style="transition:stroke-dashoffset .6s,stroke .6s"/></svg><div class="c"><b id="soc"></b><span>${tr("baterie", "battery")}</span></div></div>` : ""}
 <div class="sum"><div class="h" id="h"></div><div class="m" id="hs"></div></div></div>
-${row("pv", M.e_pv || M.i_p, "mdi:solar-panel", "Panouri", false)}
-${M.e_bat || M.b_p ? row("bat", M.e_bat || M.b_p, "mdi:home-battery", "Baterie", true) : ""}
-${row("gr", M.m_p || M.e_grid || M.e_load, "mdi:transmission-tower", "Rețea", true)}
-${M.e_load || (M.i_ac && M.m_p) ? row("ld", M.e_load || M.i_ac, "mdi:home-lightning-bolt", "Casa", false) : ""}`);
+${row("pv", M.e_pv || M.i_p, "mdi:solar-panel", tr("Panouri", "Panels"), false)}
+${M.e_bat || M.b_p ? row("bat", M.e_bat || M.b_p, "mdi:home-battery", tr("Baterie", "Battery"), true) : ""}
+${row("gr", M.m_p || M.e_grid || M.e_load, "mdi:transmission-tower", tr("Rețea", "Grid"), true)}
+${M.e_load || (M.i_ac && M.m_p) ? row("ld", M.e_load || M.i_ac, "mdi:home-lightning-bolt", tr("Casa", "House"), false) : ""}`);
   }
   bar(id, w, max, mid, col) {
     const b = this.$(id + "b"); if (!b) return; const f = Math.min(1, Math.abs(w || 0) / (max || 1));
@@ -245,23 +252,23 @@ ${M.e_load || (M.i_ac && M.m_p) ? row("ld", M.e_load || M.i_ac, "mdi:home-lightn
     this.$("pvv").textContent = pf(pv); this.$("pvl").textContent = "0"; this.$("pvr").textContent = kw(pvMax); this.bar("pv", pv, pvMax, false, "#EF9F27");
     if (this.$("batv")) {
       const act = Math.abs(bat) >= 20; this.$("batv").textContent = act ? pf(bat) : "–";
-      this.$("batd").textContent = !act ? "în repaus" : bat > 0 ? "se încarcă" : "se descarcă";
-      this.$("batl").textContent = "descarcă " + kw(bMax); this.$("batr").textContent = "încarcă " + kw(bMax);
+      this.$("batd").textContent = !act ? tr("în repaus", "idle") : bat > 0 ? tr("se încarcă", "charging") : tr("se descarcă", "discharging");
+      this.$("batl").textContent = tr("descarcă ", "discharge ") + kw(bMax); this.$("batr").textContent = tr("încarcă ", "charge ") + kw(bMax);
       this.bar("bat", bat, bMax, true, bat > 0 ? "#1D9E75" : "#E8710A");
     }
-    const gAct = Math.abs(gr) >= 30; this.$("grv").textContent = gAct ? pf(gr) : "–"; this.$("grd").textContent = isNaN(gr) ? "" : !gAct ? "echilibru" : gr > 0 ? "trimite" : "ia din rețea";
-    this.$("grl").textContent = "ia " + kw(pvMax); this.$("grr").textContent = "trimite " + kw(pvMax); this.bar("gr", gr, pvMax, true, gr > 0 ? "#378ADD" : "#DB4437");
+    const gAct = Math.abs(gr) >= 30; this.$("grv").textContent = gAct ? pf(gr) : "–"; this.$("grd").textContent = isNaN(gr) ? "" : !gAct ? tr("echilibru", "balanced") : gr > 0 ? tr("trimite", "exporting") : tr("ia din rețea", "importing");
+    this.$("grl").textContent = tr("ia ", "import ") + kw(pvMax); this.$("grr").textContent = tr("trimite ", "export ") + kw(pvMax); this.bar("gr", gr, pvMax, true, gr > 0 ? "#378ADD" : "#DB4437");
     if (this.$("ldv")) { this.$("ldv").textContent = pf(ldx); this.$("ldl").textContent = "0"; this.$("ldr").textContent = kw(pvMax); this.bar("ld", ldx, pvMax, false, "#9B59B6"); }
     const pvOn = pv >= 50; let h;
-    if (gr < -30 && !pvOn && !(bat < -20)) h = "Casa ia curent din rețea";
-    else if (gr < -30) h = "Casa ia și din rețea " + pf(gr);
-    else if (gr > 30) h = "Trimiți " + pf(gr) + " în rețea";
-    else if (bat < -20) h = "Casa merge pe baterie";
-    else if (pvOn) h = "Casa merge pe panouri";
-    else h = "Totul e în repaus";
+    if (gr < -30 && !pvOn && !(bat < -20)) h = tr("Casa ia curent din rețea", "The house runs on grid power");
+    else if (gr < -30) h = tr("Casa ia și din rețea ", "The house also takes from the grid ") + pf(gr);
+    else if (gr > 30) h = tr("Trimiți " + pf(gr) + " în rețea", "Sending " + pf(gr) + " to the grid");
+    else if (bat < -20) h = tr("Casa merge pe baterie", "The house runs on the battery");
+    else if (pvOn) h = tr("Casa merge pe panouri", "The house runs on the panels");
+    else h = tr("Totul e în repaus", "Everything is idle");
     this.$("h").textContent = h;
-    const parts = []; if (pvOn) parts.push("panourile dau " + pf(pv)); if (bat > 20) parts.push("bateria se încarcă cu " + pf(bat)); if (bat < -20) parts.push("bateria dă " + pf(bat));
-    this.$("hs").textContent = parts.length ? parts.join(", ").replace(/^./, (c) => c.toUpperCase()) : isNaN(soc) ? "" : "Bateria are " + Math.round(soc) + "%";
+    const parts = []; if (pvOn) parts.push(tr("panourile dau ", "panels give ") + pf(pv)); if (bat > 20) parts.push(tr("bateria se încarcă cu ", "battery charging at ") + pf(bat)); if (bat < -20) parts.push(tr("bateria dă ", "battery gives ") + pf(bat));
+    this.$("hs").textContent = parts.length ? parts.join(", ").replace(/^./, (c) => c.toUpperCase()) : isNaN(soc) ? "" : tr("Bateria are ", "Battery at ") + Math.round(soc) + "%";
   }
 }
 
@@ -269,12 +276,12 @@ ${M.e_load || (M.i_ac && M.m_p) ? row("ld", M.e_load || M.i_ac, "mdi:home-lightn
 class HspInvertor extends Base {
   build() {
     const M = this.M;
-    this.html(`<div class="hd"><span class="t"><ha-icon icon="mdi:solar-power-variant"></ha-icon>Invertor</span><span class="pill" id="st" data-e="${M.i_st || ""}"><i></i><span></span></span></div>
-<div><div class="hero"><div data-e="${M.i_p || ""}"><div class="big" id="p"></div><div class="m">putere de la panouri acum</div></div><div class="yd" data-e="${M.i_y || ""}"><b id="y"></b><div class="m">produs azi</div></div></div>
+    this.html(`<div class="hd"><span class="t"><ha-icon icon="mdi:solar-power-variant"></ha-icon>${tr("Invertor", "Inverter")}</span><span class="pill" id="st" data-e="${M.i_st || ""}"><i></i><span></span></span></div>
+<div><div class="hero"><div data-e="${M.i_p || ""}"><div class="big" id="p"></div><div class="m">${tr("putere de la panouri acum", "power from panels now")}</div></div><div class="yd" data-e="${M.i_y || ""}"><b id="y"></b><div class="m">${tr("produs azi", "produced today")}</div></div></div>
 <div class="bar" style="margin-top:10px"><span id="pb" style="background:linear-gradient(90deg,#EF9F27,#1D9E75)"></span></div></div>
-${M.pv.length ? `<div class="sec">Șiruri panouri</div><div class="g3">${M.pv.map((e, i) => `<div class="tile" data-e="${e}"><span class="m">Șir PV ${i + 1}</span><b id="pv${i}"></b><div class="bar"><span id="pvb${i}" style="background:#EF9F27"></span></div></div>`).join("")}</div>` : ""}
-<div class="g2">${M.i_ab ? `<div class="tile" data-e="${M.i_ab}"><span class="m">Tensiune rețea A-B</span><b id="ab"></b></div>` : ""}${M.i_t ? `<div class="tile" data-e="${M.i_t}"><span class="m">Temperatură internă</span><b id="t"></b><div class="bar"><span id="tb"></span></div></div>` : ""}</div>
-${M.b_chg ? `<div class="rng"><div class="r"><span data-e="${M.b_chg}">Putere maximă încărcare baterie</span><b id="chgv"></b></div><input type="range" id="chg" min="0" max="7500" step="100"></div>` : ""}`);
+${M.pv.length ? `<div class="sec">${tr("Șiruri panouri", "PV strings")}</div><div class="g3">${M.pv.map((e, i) => `<div class="tile" data-e="${e}"><span class="m">${tr("Șir PV", "PV string")} ${i + 1}</span><b id="pv${i}"></b><div class="bar"><span id="pvb${i}" style="background:#EF9F27"></span></div></div>`).join("")}</div>` : ""}
+<div class="g2">${M.i_ab ? `<div class="tile" data-e="${M.i_ab}"><span class="m">${tr("Tensiune rețea A-B", "Grid voltage A-B")}</span><b id="ab"></b></div>` : ""}${M.i_t ? `<div class="tile" data-e="${M.i_t}"><span class="m">${tr("Temperatură internă", "Internal temperature")}</span><b id="t"></b><div class="bar"><span id="tb"></span></div></div>` : ""}</div>
+${M.b_chg ? `<div class="rng"><div class="r"><span data-e="${M.b_chg}">${tr("Putere maximă încărcare baterie", "Maximum battery charging power")}</span><b id="chgv"></b></div><input type="range" id="chg" min="0" max="7500" step="100"></div>` : ""}`);
     const c = this.$("chg");
     if (c) {
       c.addEventListener("input", () => { this._drag = true; this.$("chgv").textContent = nf(+c.value, 0) + " W"; });
@@ -284,7 +291,7 @@ ${M.b_chg ? `<div class="rng"><div class="r"><span data-e="${M.b_chg}">Putere ma
   upd() {
     const M = this.M, st = this.s(M.i_st)?.state || "unavailable", pill = this.$("st");
     const ok = /on-grid|grid connected|normal/i.test(st), idle = /standby|stand-by|shutdown|off|no irradiation|initializ/i.test(st);
-    pill.className = "pill " + (ok ? "ok" : idle ? "idle" : "bad"); pill.querySelector("span").textContent = st === "unavailable" ? "indisponibil" : st;
+    pill.className = "pill " + (ok ? "ok" : idle ? "idle" : "bad"); pill.querySelector("span").textContent = st === "unavailable" ? tr("indisponibil", "unavailable") : st;
     const p = this.v(M.i_p), der = this.s(M.i_der), max = parseFloat(der?.attributes?.max) || 10000;
     this.$("p").innerHTML = isNaN(p) ? "–" : p >= 1000 ? nf(p / 1000, 2) + "<small>kW</small>" : nf(p, 0) + "<small>W</small>";
     this.$("pb").style.width = Math.min(100, Math.max(0, ((p || 0) / max) * 100)) + "%";
@@ -310,24 +317,29 @@ const WAIT_RO = { waiting_for_ev: "așteaptă mașina", household_power_excessiv
 const METH_RO = { immediate_charging: "imediat", scheduled_charging: "programat", next_trip_charging: "pentru următoarea plecare" };
 const MODE_RO = { fast_charging: "Rapid", green_power_priority: "Prioritate PV" };
 const LOCK_RO = { always_locked: "Mereu blocat", lock_during_charging: "Blocat la încărcare", lock_when_plugged: "Blocat când e conectat" };
+const ST_EN = { standby: "idle", standby_plugged: "car connected", scheduled_waiting: "waiting for schedule", charging: "charging", charging_ended: "charging finished", fault: "fault", orderly_waiting: "waiting in queue", upgrading: "updating", charging_starting: "starting charge", alarm: "alarm", green_power_waiting: "waiting for PV surplus", green_power_charging: "charging from PV", unavailable: "unavailable", unknown: "unknown" };
+const WAIT_EN = { waiting_for_ev: "waiting for the car", household_power_excessive: "house load too high", insufficient_green_power: "PV surplus too low", phase_switching: "switching phases" };
+const METH_EN = { immediate_charging: "immediate", scheduled_charging: "scheduled", next_trip_charging: "for next trip" };
+const MODE_EN = { fast_charging: "Fast", green_power_priority: "PV priority" };
+const LOCK_EN = { always_locked: "Always locked", lock_during_charging: "Locked while charging", lock_when_plugged: "Locked when plugged in" };
 
 class HspStatie extends Base {
   build() {
     const C = this.M.c;
-    this.html(`<div class="hd"><span class="t"><ha-icon icon="mdi:ev-station"></ha-icon>Stație de încărcare</span><span class="pill" id="st" data-e="${C.st}"><i></i><span></span></span></div>
-<div><div class="hero"><div><div class="big" id="p" data-e="${C.p || ""}"></div><div class="m">putere de încărcare acum</div></div><div class="yd" data-e="${C.ses || ""}"><b id="ses"></b><div class="m">sesiunea aceasta</div></div></div>
+    this.html(`<div class="hd"><span class="t"><ha-icon icon="mdi:ev-station"></ha-icon>${tr("Stație de încărcare", "EV charger")}</span><span class="pill" id="st" data-e="${C.st}"><i></i><span></span></span></div>
+<div><div class="hero"><div><div class="big" id="p" data-e="${C.p || ""}"></div><div class="m">${tr("putere de încărcare acum", "charging power now")}</div></div><div class="yd" data-e="${C.ses || ""}"><b id="ses"></b><div class="m">${tr("sesiunea aceasta", "this session")}</div></div></div>
 <div class="bar" style="margin-top:10px"><span id="pb" style="background:linear-gradient(90deg,#378ADD,#1D9E75)"></span></div></div>
 <div class="chips"><span class="chip" id="veh" data-e="${C.veh || ""}"><ha-icon icon="mdi:car-electric"></ha-icon><span></span></span>
 <span class="chip" id="lk" data-e="${C.lock || ""}"><ha-icon icon="mdi:lock"></ha-icon><span></span></span>
 <span class="chip" id="mt" data-e="${C.meth || ""}"><ha-icon icon="mdi:calendar-clock"></ha-icon><span></span></span>
 <span class="chip w" id="wt" data-e="${C.wait || ""}" hidden><ha-icon icon="mdi:timer-outline"></ha-icon><span></span></span></div>
-<div class="sec">Faze</div>
+<div class="sec">${tr("Faze", "Phases")}</div>
 <div class="g3">${["L1", "L2", "L3"].map((f, i) => `<div class="tile" data-e="${C.a[i] || ""}"><span class="m">${f} · <span id="v${i}"></span></span><b id="a${i}"></b></div>`).join("")}</div>
-<div class="g2"><div class="tile" data-e="${C.t || ""}"><span class="m">Temperatură stație</span><b id="t"></b></div><div class="tile" data-e="${C.tot || ""}"><span class="m">Încărcat în total</span><b id="tot"></b></div></div>
-${C.mode ? `<div><div class="lbl"><span class="m" data-e="${C.mode}">Mod de lucru</span></div><div class="seg" id="mode"></div></div>` : ""}
-<div class="set closed" id="set"><div class="seth" id="seth"><span style="display:flex;align-items:center;gap:8px"><ha-icon icon="mdi:cog-outline"></ha-icon>Setări stație</span><ha-icon class="chev" icon="mdi:chevron-down"></ha-icon></div><div class="setb">
-${C.lockm ? `<div><div class="lbl"><span class="m" data-e="${C.lockm}">Blocarea cablului</span></div><div class="seg" id="lockm"></div></div>` : ""}
-<div class="g2"><div class="tile" data-e="${C.tc || ""}"><span class="m">Temperatură conector</span><b id="tc"></b></div><div class="tile" data-e="${C.wifi || ""}"><span class="m">Semnal Wi-Fi</span><b id="wifi"></b></div></div>
+<div class="g2"><div class="tile" data-e="${C.t || ""}"><span class="m">${tr("Temperatură stație", "Charger temperature")}</span><b id="t"></b></div><div class="tile" data-e="${C.tot || ""}"><span class="m">${tr("Încărcat în total", "Total charged")}</span><b id="tot"></b></div></div>
+${C.mode ? `<div><div class="lbl"><span class="m" data-e="${C.mode}">${tr("Mod de lucru", "Work mode")}</span></div><div class="seg" id="mode"></div></div>` : ""}
+<div class="set closed" id="set"><div class="seth" id="seth"><span style="display:flex;align-items:center;gap:8px"><ha-icon icon="mdi:cog-outline"></ha-icon>${tr("Setări stație", "Charger settings")}</span><ha-icon class="chev" icon="mdi:chevron-down"></ha-icon></div><div class="setb">
+${C.lockm ? `<div><div class="lbl"><span class="m" data-e="${C.lockm}">${tr("Blocarea cablului", "Cable lock")}</span></div><div class="seg" id="lockm"></div></div>` : ""}
+<div class="g2"><div class="tile" data-e="${C.tc || ""}"><span class="m">${tr("Temperatură conector", "Connector temperature")}</span><b id="tc"></b></div><div class="tile" data-e="${C.wifi || ""}"><span class="m">${tr("Semnal Wi-Fi", "Wi-Fi signal")}</span><b id="wifi"></b></div></div>
 <div>${C.sw.map(([e, ic, n], i) => `<div class="ctl"><span class="l" id="swl${i}" data-e="${e}"><ha-icon icon="${ic}"></ha-icon><span>${n}</span></span><span class="sw" id="sw${i}"></span></div>`).join("")}</div>
 ${C.rg.map(([e, n], i) => `<div class="rng"><div class="r"><span data-e="${e}">${n}</span><b id="rgv${i}"></b></div><input type="range" id="rg${i}"></div>`).join("")}
 <div class="ft"><span data-e="${C.rated || ""}" id="frt"></span><span data-e="${C.brk || ""}" id="fbr"></span><span data-e="${C.met || ""}" id="fmt"></span></div>
@@ -353,20 +365,20 @@ ${C.rg.map(([e, n], i) => `<div class="rng"><div class="r"><span data-e="${e}">$
   upd() {
     const C = this.M.c, st = this.s(C.st)?.state || "unavailable", pill = this.$("st");
     const cls = /charging$|charging_starting/.test(st) ? "run" : /fault|alarm|unavailable|unknown/.test(st) ? "bad" : /waiting|plugged|ended/.test(st) ? "warn" : st === "standby" ? "idle" : "ok";
-    pill.className = "pill " + cls; pill.querySelector("span").textContent = ST_RO[st] || st;
+    pill.className = "pill " + cls; pill.querySelector("span").textContent = (EN ? ST_EN : ST_RO)[st] || st;
     const p = this.v(C.p), pr = this.v(C.rated) || 7.4;
     this.$("p").innerHTML = nf(p, 2) + "<small>kW</small>"; this.$("pb").style.width = Math.min(100, Math.max(0, ((p || 0) / pr) * 100)) + "%";
     const ses = this.v(C.ses); this.$("ses").textContent = isNaN(ses) ? "–" : nf(ses, 2) + " kWh";
-    const veh = this.s(C.veh)?.state === "on"; this.$("veh").classList.toggle("on", veh); this.$("veh").querySelector("span").textContent = veh ? "mașină conectată" : "nicio mașină";
-    const lk = this.s(C.lock)?.state === "locked"; this.$("lk").classList.toggle("on", lk); this.$("lk").querySelector("ha-icon").setAttribute("icon", lk ? "mdi:lock" : "mdi:lock-open-variant"); this.$("lk").querySelector("span").textContent = lk ? "cablu blocat" : "cablu deblocat";
-    const mt = this.s(C.meth)?.state; this.$("mt").querySelector("span").textContent = "pornire: " + (METH_RO[mt] || mt || "–");
-    const w = this.s(C.wait)?.state, wt = this.$("wt"); wt.hidden = !w || ["none", "unavailable", "unknown", "0"].includes(w); wt.querySelector("span").textContent = WAIT_RO[w] || w;
+    const veh = this.s(C.veh)?.state === "on"; this.$("veh").classList.toggle("on", veh); this.$("veh").querySelector("span").textContent = veh ? tr("mașină conectată", "car connected") : tr("nicio mașină", "no car");
+    const lk = this.s(C.lock)?.state === "locked"; this.$("lk").classList.toggle("on", lk); this.$("lk").querySelector("ha-icon").setAttribute("icon", lk ? "mdi:lock" : "mdi:lock-open-variant"); this.$("lk").querySelector("span").textContent = lk ? tr("cablu blocat", "cable locked") : tr("cablu deblocat", "cable unlocked");
+    const mt = this.s(C.meth)?.state; this.$("mt").querySelector("span").textContent = tr("pornire: ", "start: ") + ((EN ? METH_EN : METH_RO)[mt] || mt || "–");
+    const w = this.s(C.wait)?.state, wt = this.$("wt"); wt.hidden = !w || ["none", "unavailable", "unknown", "0"].includes(w); wt.querySelector("span").textContent = (EN ? WAIT_EN : WAIT_RO)[w] || w;
     C.a.forEach((e, i) => { this.$("a" + i).innerHTML = nf(this.v(e), 1) + "<small>A</small>"; this.$("v" + i).textContent = nf(this.v(C.v[i]), 0) + " V"; });
     const tcol = (x) => (x >= 60 ? "#DB4437" : x >= 45 ? "#EF9F27" : "inherit");
     [["t", C.t], ["tc", C.tc]].forEach(([id, e]) => { const x = this.v(e); this.$(id).innerHTML = `<span style="color:${tcol(x)}">${nf(x, 1)}</span><small>°C</small>`; });
     this.$("tot").innerHTML = nf(this.v(C.tot), 1) + "<small>kWh</small>";
-    const wf = this.v(C.wifi); this.$("wifi").innerHTML = !wf ? "<small>prin cablu / fără date</small>" : nf(wf, 0) + "<small>dBm</small>";
-    this.seg("mode", C.mode, MODE_RO); this.seg("lockm", C.lockm, LOCK_RO);
+    const wf = this.v(C.wifi); this.$("wifi").innerHTML = !wf ? `<small>${tr("prin cablu / fără date", "wired / no data")}</small>` : nf(wf, 0) + "<small>dBm</small>";
+    this.seg("mode", C.mode, EN ? MODE_EN : MODE_RO); this.seg("lockm", C.lockm, EN ? LOCK_EN : LOCK_RO);
     C.sw.forEach(([e], i) => { const on = this.s(e)?.state === "on"; this.$("sw" + i).classList.toggle("on", on); this.$("swl" + i).classList.toggle("on", on); });
     C.rg.forEach(([e, , u], i) => {
       if (this._drag === i) return; const s = this.s(e), el = this.$("rg" + i), v = parseFloat(s?.state);
@@ -374,9 +386,9 @@ ${C.rg.map(([e, n], i) => `<div class="rng"><div class="r"><span data-e="${e}">$
       if (!isNaN(v)) el.value = v; el.disabled = !s || s.state === "unavailable";
       this.$("rgv" + i).textContent = isNaN(v) ? "–" : nf(v, u === "A" ? 0 : 1) + " " + u;
     });
-    this.$("frt").textContent = "Putere nominală " + nf(pr, 1) + " kW (" + nf(this.v(C.pmin), 1) + "–" + nf(this.v(C.pmax), 1) + " kW)";
-    this.$("fbr").textContent = C.brk ? "Siguranță principală " + nf(this.v(C.brk), 0) + " A" : "";
-    this.$("fmt").textContent = C.met ? "Contor extern: " + (this.s(C.met)?.state === "connected" ? "conectat" : "neconectat") : "";
+    this.$("frt").textContent = tr("Putere nominală ", "Rated power ") + nf(pr, 1) + " kW (" + nf(this.v(C.pmin), 1) + "–" + nf(this.v(C.pmax), 1) + " kW)";
+    this.$("fbr").textContent = C.brk ? tr("Siguranță principală ", "Main breaker ") + nf(this.v(C.brk), 0) + " A" : "";
+    this.$("fmt").textContent = C.met ? tr("Contor extern: ", "External meter: ") + (this.s(C.met)?.state === "connected" ? tr("conectat", "connected") : tr("neconectat", "not connected")) : "";
   }
 }
 
@@ -386,16 +398,16 @@ class HspPrognoza extends Base {
   build() {
     const M = this.M, f = M.fc[0];
     if (!f) {
-      this.html(`<span class="t"><ha-icon icon="mdi:weather-sunny-alert"></ha-icon>Prognoză producție</span>
-<div class="m" style="font-size:14px;line-height:1.5">Prognoza inclusă e oprită și nu ai altă prognoză. Pornește-o din opțiunile integrării (Prognoză producție → Automat) sau instalează <b>Dynamic Battery</b>: gratuită, P10 / P50 / P90 din Open-Meteo, învață din producția ta.</div>
-<a href="${DB_INSTALL}" target="_blank" rel="noreferrer" style="align-self:flex-start;background:#378ADD;color:#fff;text-decoration:none;padding:8px 14px;border-radius:10px;font-size:14px">Instalează Dynamic Battery</a>`);
+      this.html(`<span class="t"><ha-icon icon="mdi:weather-sunny-alert"></ha-icon>${tr("Prognoză producție", "Production forecast")}</span>
+<div class="m" style="font-size:14px;line-height:1.5">${tr("Prognoza inclusă e oprită și nu ai altă prognoză. Pornește-o din opțiunile integrării (Prognoză producție → Automat) sau instalează <b>Dynamic Battery</b>: gratuită, P10 / P50 / P90 din Open-Meteo, învață din producția ta.", "The built-in forecast is off and you have no other forecast. Turn it on in the integration options (Production forecast → Automatic) or install <b>Dynamic Battery</b>: free, P10 / P50 / P90 from Open-Meteo, learns from your production.")}</div>
+<a href="${DB_INSTALL}" target="_blank" rel="noreferrer" style="align-self:flex-start;background:#378ADD;color:#fff;text-decoration:none;padding:8px 14px;border-radius:10px;font-size:14px">${tr("Instalează Dynamic Battery", "Install Dynamic Battery")}</a>`);
       return;
     }
     const one = (k) => f.ids[k]?.[0] || "";
-    this.html(`<div class="hd"><span class="t"><ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>Prognoză producție</span><span class="pill ok" data-e="${one("today")}"><i></i><span>${f.name}</span></span></div>
-<div><div class="hero"><div data-e="${M.d_pv || M.i_y || ""}"><div class="big" id="pr"></div><div class="m" id="prm">produs azi</div></div><div class="yd" data-e="${one("today")}"><b id="fc"></b><div class="m">prognoză azi</div></div></div>
+    this.html(`<div class="hd"><span class="t"><ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>${tr("Prognoză producție", "Production forecast")}</span><span class="pill ok" data-e="${one("today")}"><i></i><span>${fname(f)}</span></span></div>
+<div><div class="hero"><div data-e="${M.d_pv || M.i_y || ""}"><div class="big" id="pr"></div><div class="m" id="prm">${tr("produs azi", "produced today")}</div></div><div class="yd" data-e="${one("today")}"><b id="fc"></b><div class="m">${tr("prognoză azi", "forecast today")}</div></div></div>
 <div class="bar" style="margin-top:10px"><span id="fb" style="background:linear-gradient(90deg,#EF9F27,#1D9E75)"></span></div></div>
-<div class="g3"><div class="tile" data-e="${one("rem")}"><span class="m">Rămas azi</span><b id="rem"></b></div><div class="tile" data-e="${one("tom")}"><span class="m">Mâine</span><b id="tom"></b></div><div class="tile" data-e="${one("peak") || one("peakt")}"><span class="m">Vârf azi</span><b id="pk"></b></div></div>
+<div class="g3"><div class="tile" data-e="${one("rem")}"><span class="m">${tr("Rămas azi", "Remaining today")}</span><b id="rem"></b></div><div class="tile" data-e="${one("tom")}"><span class="m">${tr("Mâine", "Tomorrow")}</span><b id="tom"></b></div><div class="tile" data-e="${one("peak") || one("peakt")}"><span class="m">${tr("Vârf azi", "Peak today")}</span><b id="pk"></b></div></div>
 <div class="m" id="src"></div>`);
   }
   sumOf(f, k) { const l = f.ids[k] || []; if (!l.length) return NaN; const vals = l.map((id) => this.v(id)).filter((x) => !isNaN(x)); if (!vals.length) return NaN; return f.sum ? vals.reduce((a, b) => a + b, 0) : vals[0]; }
@@ -405,16 +417,16 @@ class HspPrognoza extends Base {
     this.$("pr").innerHTML = nf(pr, 1) + "<small>kWh</small>";
     this.$("fc").textContent = nf(fc, 1) + " kWh";
     this.$("fb").style.width = Math.min(100, Math.max(0, fc > 0 ? ((pr || 0) / fc) * 100 : 0)) + "%";
-    this.$("prm").textContent = fc > 0 && !isNaN(pr) ? "produs azi · " + nf(Math.min(999, (pr / fc) * 100), 0) + "% din prognoză" : "produs azi";
+    this.$("prm").textContent = fc > 0 && !isNaN(pr) ? tr("produs azi · ", "produced today · ") + nf(Math.min(999, (pr / fc) * 100), 0) + tr("% din prognoză", "% of forecast") : tr("produs azi", "produced today");
     this.$("rem").innerHTML = nf(this.sumOf(f, "rem"), 1) + "<small>kWh</small>";
     this.$("tom").innerHTML = nf(this.sumOf(f, "tom"), 1) + "<small>kWh</small>";
-    const pk = this.sumOf(f, "peak"), pt = this.s(f.ids.peakt?.[0])?.state, t = pt && !isNaN(Date.parse(pt)) ? new Date(pt).toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" }) : "";
-    this.$("pk").innerHTML = (isNaN(pk) ? "" : pf(pk) + " ") + (t ? `<small>la ${t}</small>` : isNaN(pk) ? "–" : "");
+    const pk = this.sumOf(f, "peak"), pt = this.s(f.ids.peakt?.[0])?.state, t = pt && !isNaN(Date.parse(pt)) ? new Date(pt).toLocaleTimeString(LOC(), { hour: "2-digit", minute: "2-digit" }) : "";
+    this.$("pk").innerHTML = (isNaN(pk) ? "" : pf(pk) + " ") + (t ? `<small>${tr("la", "at")} ${t}</small>` : isNaN(pk) ? "–" : "");
     const bits = [];
     const cal = this.v(f.ids.cal?.[0]);
-    if (!isNaN(cal)) bits.push("corecție învățată din producția ta ×" + nf(cal, 2));
-    const others = M.fc.slice(1).map((o) => o.name + " " + nf(this.sumOf(o, "today"), 1)).filter((x) => !/–$/.test(x));
-    if (others.length) bits.push("altele azi: " + others.join(" · ") + " kWh");
+    if (!isNaN(cal)) bits.push(tr("corecție învățată din producția ta ×", "correction learned from your production ×") + nf(cal, 2));
+    const others = M.fc.slice(1).map((o) => fname(o) + " " + nf(this.sumOf(o, "today"), 1)).filter((x) => !/–$/.test(x));
+    if (others.length) bits.push(tr("altele azi: ", "others today: ") + others.join(" · ") + " kWh");
     this.$("src").textContent = bits.join(" · ");
   }
 }
@@ -435,6 +447,7 @@ class HuaweiSolarPlusPanel extends HTMLElement {
   set panel(p) { this._panel = p; }
   set hass(h) {
     this._h = h;
+    EN = isEn(h);
     if (!this._root) {
       this._root = this.attachShadow({ mode: "open" });
       this._root.innerHTML = `<style>${PANEL_CSS}</style><div class="toolbar"><ha-menu-button></ha-menu-button><span id="title"></span></div><div class="wrap" id="wrap"></div>`;
@@ -442,9 +455,9 @@ class HuaweiSolarPlusPanel extends HTMLElement {
       this._menu.narrow = this._narrow;
     }
     this._menu.hass = h;
-    this._root.getElementById("title").textContent = this._panel?.title || "Fotovoltaic";
+    this._root.getElementById("title").textContent = this._panel?.title || tr("Fotovoltaic", "Solar");
     // Reface cardurile doar când se schimbă setul de entități (o entitate nouă / scoasă).
-    const sig = Object.keys(h.entities || {}).filter((k) => h.entities[k].platform === PLATFORM).length + "|" + Object.keys(h.states).length;
+    const sig = Object.keys(h.entities || {}).filter((k) => h.entities[k].platform === PLATFORM).length + "|" + Object.keys(h.states).length + "|" + EN;
     if (sig !== this._sig) { this._sig = sig; this._render(); }
     for (const c of this._cards || []) c.hass = h;
   }
@@ -458,7 +471,7 @@ class HuaweiSolarPlusPanel extends HTMLElement {
     add("hsp-prognoza");
     if (M.c.st) add("hsp-statie");
     add("huawei-solar-plus-roof-card", true);
-    if (!this._cards.length) wrap.innerHTML = `<div class="empty full">Nu am găsit încă entități Huawei Solar Plus. Așteaptă prima citire a dispozitivelor.</div>`;
+    if (!this._cards.length) wrap.innerHTML = `<div class="empty full">${tr("Nu am găsit încă entități Huawei Solar Plus. Așteaptă prima citire a dispozitivelor.", "No Huawei Solar Plus entities found yet. Wait for the first device read.")}</div>`;
   }
 }
 if (!customElements.get("huawei-solar-plus-panel")) customElements.define("huawei-solar-plus-panel", HuaweiSolarPlusPanel);

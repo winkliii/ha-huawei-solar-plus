@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.2
+
+- Pagina Fotovoltaic și cardul Acoperiș urmează limba din Home Assistant: română dacă HA e în română,
+  altfel engleză (și numerele în formatul limbii).
+
 ## 0.6.1
 
 - Cardul Acoperiș se poate pune pe orice tablou: `type: custom:huawei-solar-plus-roof-card` (se încarcă singur,
