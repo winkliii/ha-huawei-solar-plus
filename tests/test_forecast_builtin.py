@@ -241,3 +241,50 @@ async def test_announce_says_orientation_takes_sunny_days(hass: HomeAssistant) -
         await forecast.async_announce(hass, entry)
     assert "mai multor zile însorite" in note.call_args.args[1]
     await forecast.async_stop(hass, entry)
+
+
+async def test_precision() -> None:
+    from custom_components.huawei_solar_plus.prognoza.precision import precision
+
+    assert precision(None) is None and precision({"planes": []}) is None
+    sure = {
+        "clear_days": list(range(8)),
+        "planes": [{"azimuth_pm": 0}],
+        "err_best": 0.0,
+        "err_flat": 1.0,
+    }
+    assert precision(sure) == 100
+    assert precision({**sure, "clear_days": [1, 2]}) == 25  # few clear days
+    assert precision({**sure, "planes": [{"azimuth_pm": 45}]}) == 50  # wide spread
+    assert precision({**sure, "err_best": 0.5}) == 50  # the shape fits half
+
+
+async def test_roof_websocket(hass: HomeAssistant, hass_ws_client) -> None:
+    from custom_components.huawei_solar_plus import roof
+
+    entry = _huawei_entry(hass)
+    coord = ForecastCoordinator(hass, entry)
+    coord.system = {"kwp": 9.0, "kwp_source": "optimizers", "optimizers": 20}
+    coord._cache = {
+        "orient": [
+            {"azimuth": 100.0, "tilt": 20.0, "share": 0.5},
+            {"azimuth": 280.0, "tilt": 20.0, "share": 0.5},
+        ],
+        "orient_result": {
+            "clear_days": list(range(8)),
+            "planes": [{"azimuth_pm": 10}, {"azimuth_pm": 20}],
+            "err_best": 0.1,
+            "err_flat": 1.0,
+        },
+    }
+    hass.data.setdefault(forecast.DATA_KEY, {})[entry.entry_id] = coord
+    roof.async_register(hass)
+    ws = await hass_ws_client(hass)
+    await ws.send_json({"id": 1, "type": "huawei_solar_plus/roof"})
+    res = (await ws.receive_json())["result"]
+    assert res["learned"] and res["precision"] == round(100 * (1 - 20 / 90) * 0.9)
+    assert [(p["azimuth"], p["kwp"]) for p in res["planes"]] == [
+        (100.0, 4.5),
+        (280.0, 4.5),
+    ]
+    hass.data[forecast.DATA_KEY].clear()

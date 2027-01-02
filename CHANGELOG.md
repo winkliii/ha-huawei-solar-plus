@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0
+
+- Pagina Fotovoltaic, jos: cardul **Acoperiș** — acoperișul desenat de sus (nordul sus), cu panourile pe fiecare
+  față spre orientarea ei, azimutul și înclinarea fiecărei fețe, kWp și **precizia detecției** în procente (zile
+  senine, cât de îngust e azimutul găsit, cât de bine se potrivește forma producției). Cu cât precizia e mai mare,
+  cu atât panourile din desen se văd mai clar. Din prognoza inclusă sau din Dynamic Battery.
+- Prognoza inclusă încearcă și un acoperiș est-vest (două fețe) și îl păstrează când se potrivește clar mai bine.
+
 ## 0.4.2
 
 - Anunțul de la pornirea prognozei incluse spune că detecția automată a orientării se face în decursul mai multor

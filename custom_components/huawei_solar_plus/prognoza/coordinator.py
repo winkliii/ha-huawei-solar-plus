@@ -205,6 +205,38 @@ class ForecastCoordinator(DataUpdateCoordinator[Forecast]):
             "calibration_days": self.calibration_days,
         }
 
+    def roof(self) -> dict[str, Any]:
+        """What the Fotovoltaic page draws: the planes in use and how sure the guess is."""
+        from .orient import MIN_CLEAR_DAYS
+        from .precision import precision
+
+        res = self._cache.get("orient_result") or {}
+        spread = [p.get("azimuth_pm") for p in res.get("planes") or []]
+        planes = [
+            {
+                "azimuth": o["azimuth"],
+                "tilt": o["tilt"],
+                "kwp": round(self.kwp * o["share"], 2),
+                "azimuth_pm": spread[i] if i < len(spread) else None,
+            }
+            for i, o in enumerate(self.orientation)
+        ]
+        return {
+            "source": "builtin",
+            "learned": bool(self._cache.get("orient")),
+            "planes": planes,
+            "kwp": self.kwp,
+            "kwp_source": self.system.get("kwp_source"),
+            "optimizers": self.system.get("optimizers"),
+            "precision": precision(res) if res.get("planes") else None,
+            "clear_days": len(res.get("clear_days") or []),
+            "partly_clear_days": len(res.get("partly_clear_days") or []),
+            "needed_days": MIN_CLEAR_DAYS,
+            "shaded_hours": res.get("shaded_hours") or [],
+            "checked": res.get("at"),
+            "reason": res.get("reason"),
+        }
+
     def _ts(self, key: str) -> datetime | None:
         v = self._cache.get(key)
         return dt_util.parse_datetime(v) if v else None
@@ -432,18 +464,49 @@ class ForecastCoordinator(DataUpdateCoordinator[Forecast]):
             }
             for i, o in enumerate(self.orientation)
         ]
-        result = await self.hass.async_add_executor_job(
-            orient.fit,
-            now_planes,
-            self.params,
-            self.latitude,
-            self.longitude,
-            weather,
-            actual,
-            self.limit,
+
+        def fit(planes: list[dict[str, Any]]) -> dict[str, Any]:
+            return orient.fit(
+                planes,
+                self.params,
+                self.latitude,
+                self.longitude,
+                weather,
+                actual,
+                self.limit,
+            )
+
+        result = await self.hass.async_add_executor_job(fit, now_planes)
+        if len(now_planes) == 1 and result.get("planes"):
+            # an east-west roof: two halves, one each way, may fit much better than one plane
+            half = self.kwp / 2
+            ew = await self.hass.async_add_executor_job(
+                fit,
+                [
+                    {"azimuth": 90.0, "tilt": 20.0, "kwp": half, "name": "0"},
+                    {"azimuth": 270.0, "tilt": 20.0, "kwp": half, "name": "1"},
+                ],
+            )
+            a = [p["azimuth"] for p in ew.get("planes") or []]
+            apart = len(a) == 2 and abs((a[0] - a[1] + 180) % 360 - 180) >= 60
+            if apart and ew.get("err_best", 1e9) < 0.8 * result.get("err_best", 0):
+                ew["worth"] = True
+                result = ew
+        keep = (
+            "days",
+            "clear_days",
+            "partly_clear_days",
+            "shaded_hours",
+            "planes",
+            "improvement",
+            "err_best",
+            "err_flat",
+            "worth",
+            "reason",
         )
         self._cache["orient_result"] = {
-            k: result.get(k) for k in ("days", "improvement", "worth", "reason")
+            **{k: result.get(k) for k in keep},
+            "at": dt_util.utcnow().isoformat(),
         }
         if result.get("worth") and result.get("planes"):
             total = sum(p["kwp"] for p in result["planes"]) or 1.0

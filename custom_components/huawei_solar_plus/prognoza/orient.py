@@ -309,9 +309,13 @@ def fit(
         or abs(q["tilt"] - q["tilt_now"]) >= MIN_TILT_CHANGE
         for q in out_planes
     )
+    flat = dict.fromkeys(hours, 1.0)  # a shape that says nothing: the same every hour
+    err_flat = _shape_error(days, actual, flat, weights)
     result.update(
         planes=out_planes,
         improvement=round(improvement, 3),
+        err_best=round(err_best, 6),
+        err_flat=round(err_flat, 6),
         worth=improvement >= MIN_IMPROVEMENT and changed_enough,
     )
     if not result["worth"]:
