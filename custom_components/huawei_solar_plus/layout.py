@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 import uuid
+from collections import Counter
 from typing import Any
 
 import voluptuous as vol
@@ -176,13 +177,42 @@ def detected_planes(learned: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def marked_planes(
-    marked: list[dict[str, Any]], learned: dict[str, Any], wp: int
+    marked: list[dict[str, Any]],
+    learned: dict[str, Any],
+    wp: int,
+    by_string: dict[str, str] | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, str]]:
-    """The faces marked on the satellite image, with the panels the history puts on each."""
+    """The faces marked on the satellite image, with the panels the history puts on each.
+
+    A string put on a face by hand (``by_string``: string key → face id) sends all its panels
+    there; they take that face's places and the history shares out only the other panels.
+    """
     from .string_orient import assign_marked  # imports this module
 
     per = learned.get("optimizers") or {}
-    panels, tilts = assign_marked(per, marked)
+    ids = {f["id"] for f in marked}
+    pinned = {
+        sn: by_string[v.get("key")]
+        for sn, v in per.items()
+        if by_string and by_string.get(v.get("key")) in ids
+    }
+    left = dict(Counter(pinned.values()))
+    rest_faces = [
+        {**f, "count": max(0, int(f.get("count") or 0) - left.get(f["id"], 0))}
+        for f in marked
+    ]
+    auto, tilts = assign_marked(
+        {sn: v for sn, v in per.items() if sn not in pinned}, rest_faces
+    )
+    panels = {**auto, **pinned}
+    for fid in set(pinned.values()):
+        ts = [
+            float(per[sn]["tilt"])
+            for sn, f in pinned.items()
+            if f == fid and per[sn].get("tilt") is not None
+        ]
+        if ts:
+            tilts[fid] = round(sorted(ts)[len(ts) // 2])
     rated = {sn: float(v.get("kwp") or 0) for sn, v in per.items()}
     planes = []
     for f in marked:
@@ -366,10 +396,10 @@ async def layout_data(hass: HomeAssistant) -> dict[str, Any]:
     stored = await _store(hass).async_load()
     marked = (stored or {}).get("marked") or []
     if marked:
-        mp, auto = marked_planes(marked, learned, wp)
-        planes = mp  # the marked faces replace the forecast's and the detected ones
-        # the string dropdown in the editor still moves a whole string by hand
+        # the string dropdown in the editor puts a whole string on a face by hand
         by_string = (stored or {}).get("strings") or {}
+        mp, auto = marked_planes(marked, learned, wp, by_string)
+        planes = mp  # the marked faces replace the forecast's and the detected ones
         keys = {sn: v.get("key") for sn, v in (learned.get("optimizers") or {}).items()}
         stored = {
             **stored,

@@ -320,3 +320,50 @@ def test_hours_cut_by_an_oversized_inverter_are_left_out():
     hours = {datetime.fromisoformat(h).hour for h in out["inv1"]}
     assert hours and all(6 <= h <= 14 for h in hours)
     assert (t0 + timedelta(hours=4)).isoformat() not in out["inv1"]
+
+
+def test_a_string_put_on_a_face_by_hand_takes_its_places():
+    """Strings pinned to faces (another building's inverter) do not push panels elsewhere."""
+    from custom_components.huawei_solar_plus.layout import marked_planes
+
+    per = {}
+    for i in range(
+        6
+    ):  # the other building's inverter, history unsure (points to the west)
+        per[f"b{i}"] = {
+            "key": "INV2:1",
+            "azimuth": 250,
+            "tilt": 20,
+            "kwp": 0.45,
+            "precision": 20,
+        }
+    for i in range(8):
+        per[f"h{i}"] = {
+            "key": "INV1:1",
+            "azimuth": 230,
+            "tilt": 30,
+            "kwp": 0.45,
+            "precision": 70,
+        }
+    for i in range(2):
+        per[f"n{i}"] = {
+            "key": "INV1:2",
+            "azimuth": 50,
+            "tilt": 30,
+            "kwp": 0.45,
+            "precision": 70,
+        }
+    marked = [
+        {"id": "sw", "azimuth": 225, "tilt": None, "count": 8},
+        {"id": "ne", "azimuth": 45, "tilt": None, "count": 2},
+        {"id": "se", "azimuth": 135, "tilt": None, "count": 6},
+    ]
+    planes, panels = marked_planes(marked, {"optimizers": per}, 450, {"INV2:1": "se"})
+    assert all(panels[f"b{i}"] == "se" for i in range(6))
+    assert all(panels[f"h{i}"] == "sw" for i in range(8))
+    assert panels["n0"] == panels["n1"] == "ne"
+    assert {p["id"]: round(p["kwp"], 2) for p in planes} == {
+        "sw": 3.6,
+        "ne": 0.9,
+        "se": 2.7,
+    }

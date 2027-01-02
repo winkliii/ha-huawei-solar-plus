@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.12
+
+- Un șir pus de mână pe o față (lista „Șirurile de optimizatoare” din editor — de exemplu invertorul de pe a doua
+  clădire) își ia locurile pe fața aceea înainte de împărțirea automată; istoricul împarte doar celelalte panouri, pe
+  locurile rămase. Înainte panourile șirului se numărau și pe alte fețe și împingeau panouri pe clădirea greșită.
+
 ## 0.10.11
 
 - Detecția orientării recunoaște invertorul supradimensionat (mai mulți kWp de panouri decât kW de invertor, de
