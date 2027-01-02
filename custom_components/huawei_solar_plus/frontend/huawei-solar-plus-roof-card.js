@@ -60,7 +60,6 @@ const SOURCES = {
   } },
   esri: { name: "Esri", max: 19, credit: "Esri, Maxar, Earthstar Geographics", url: (z, x, y) => TILE + z + "/" + y + "/" + x },
 };
-const inRomania = (lat, lon) => lat > 43.6 && lat < 48.3 && lon > 20.2 && lon < 29.8;
 const TILES = new Map();
 function tileImg(src, z, x, y, redraw) {
   const k = src + "/" + z + "/" + y + "/" + x;
@@ -666,23 +665,23 @@ ${strs ? `<h4>${tr("Șirurile de optimizatoare", "Optimizer strings")}</h4>${str
     const home = d.home || {};
     if (!this._sat) {
       const lat = +home.latitude || 46, lon = +home.longitude || 24;
-      this._sat = { lat, lon, z: 20, src: localStorage.getItem("hsp_sat_src") || (inRomania(lat, lon) ? "ancpi" : "esri") };
+      this._sat = { lat, lon, z: 19, src: localStorage.getItem("hsp_sat_src2") || "esri" };
     }
     const sel = box.parentElement.querySelector("#satsrc");
-    if (sel) { sel.value = this._sat.src; sel.addEventListener("change", () => { this._sat.src = sel.value; localStorage.setItem("hsp_sat_src", sel.value); this.satDraw(); }); }
+    if (sel) { sel.value = this._sat.src; sel.addEventListener("change", () => { this._sat.src = sel.value; localStorage.setItem("hsp_sat_src2", sel.value); this.satDraw(); }); }
     this._satBox = box; this._satCv = cv;
     let drag = null;
     const xy = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * (cv.width / r.width), (e.clientY - r.top) * (cv.height / r.height)]; };
-    const ll = (p) => { const S = this._sat, c = worldPx(S.lat, S.lon, S.z); return worldLL(c[0] + p[0] - cv.width / 2, c[1] + p[1] - cv.height / 2, S.z); };
+    const ll = (p) => { const S = this._sat, Z = this.satZ(), c = worldPx(S.lat, S.lon, Z); return worldLL(c[0] + p[0] - cv.width / 2, c[1] + p[1] - cv.height / 2, Z); };
     cv.addEventListener("pointerdown", (e) => {
       if (this._mk) return;
-      drag = { p: xy(e), c: worldPx(this._sat.lat, this._sat.lon, this._sat.z), moved: false }; cv.setPointerCapture(e.pointerId);
+      drag = { p: xy(e), c: worldPx(this._sat.lat, this._sat.lon, this.satZ()), moved: false }; cv.setPointerCapture(e.pointerId);
     });
     cv.addEventListener("pointermove", (e) => {
       if (this._mk) { this._hover = xy(e); this.satDraw(); return; }
       if (!drag) return;
       const p = xy(e), S = this._sat; drag.moved = true;
-      [S.lat, S.lon] = worldLL(drag.c[0] - (p[0] - drag.p[0]), drag.c[1] - (p[1] - drag.p[1]), S.z); this.satDraw();
+      [S.lat, S.lon] = worldLL(drag.c[0] - (p[0] - drag.p[0]), drag.c[1] - (p[1] - drag.p[1]), this.satZ()); this.satDraw();
     });
     cv.addEventListener("pointerup", (e) => {
       const moved = drag?.moved;
@@ -704,13 +703,13 @@ ${strs ? `<h4>${tr("Șirurile de optimizatoare", "Optimizer strings")}</h4>${str
       }
       this.satDraw();
     });
-    cv.addEventListener("wheel", (e) => { e.preventDefault(); const S = this._sat; S.z = Math.max(16, Math.min(21, S.z + (e.deltaY < 0 ? 1 : -1))); this.satDraw(); }, { passive: false });
+    cv.addEventListener("wheel", (e) => { e.preventDefault(); const S = this._sat; S.z = Math.max(15, Math.min(21, S.z + (e.deltaY < 0 ? 1 : -1))); this.satDraw(); }, { passive: false });
     this.satDraw();
   }
 
   // ANCPI: o singură poză pentru ce se vede (serverul lor e lent și răspunde uneori 502/503)
   ancpiDraw(g, S, x0, y0, w, h) {
-    const R = 20037508.342789244, n = 256 * 2 ** S.z, m = (2 * R) / n; // metri pe pixel
+    const R = 20037508.342789244, n = 256 * 2 ** this.satZ(), m = (2 * R) / n; // metri pe pixel
     const box = [-R + x0 * m, R - (y0 + h) * m, -R + (x0 + w) * m, R - y0 * m];
     const A = this._anc;
     if (A?.im?.naturalWidth) {
@@ -739,6 +738,9 @@ ${strs ? `<h4>${tr("Șirurile de optimizatoare", "Optimizer strings")}</h4>${str
     }, 350);
   }
 
+  // zoomul în pixeli de ecran (pe ecranele dense canvas-ul are mai mulți pixeli decât CSS)
+  satZ() { return this._sat.z + Math.log2(window.devicePixelRatio || 1); }
+
   satDraw() {
     const cv = this._satCv, S = this._sat;
     if (!cv || !S || !cv.isConnected) return;
@@ -746,9 +748,9 @@ ${strs ? `<h4>${tr("Șirurile de optimizatoare", "Optimizer strings")}</h4>${str
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     if (S.maxz == null) { S.maxz = 18; maxZoom(S.lat, S.lon, () => this.satDraw()).then((z) => { S.maxz = z; this.satDraw(); }); }
     const cap = S.maxz ?? 18;
-    const g = cv.getContext("2d"), tz = Math.min(S.z, cap), k = 2 ** (S.z - tz);
+    const Z = this.satZ(), g = cv.getContext("2d"), tz = Math.min(Math.ceil(Z - 0.01), cap), k = 2 ** (Z - tz);
     g.imageSmoothingQuality = "high";
-    const c = worldPx(S.lat, S.lon, S.z), x0 = c[0] - w / 2, y0 = c[1] - h / 2;
+    const c = worldPx(S.lat, S.lon, Z), x0 = c[0] - w / 2, y0 = c[1] - h / 2;
     g.fillStyle = "#1b2230"; g.fillRect(0, 0, w, h);
     const ts = 256 * k, redraw = () => this.satDraw();
     // Esri se vede mereu (imediat); ANCPI vine peste ea când răspunde serverul lor
@@ -758,7 +760,7 @@ ${strs ? `<h4>${tr("Șirurile de optimizatoare", "Optimizer strings")}</h4>${str
         if (im.complete && im.naturalWidth) g.drawImage(im, tx * ts - x0, ty * ts - y0, ts, ts);
       }
     if (S.src === "ancpi") this.ancpiDraw(g, S, x0, y0, w, h);
-    const px = (p) => { const q = worldPx(p[0], p[1], S.z); return [q[0] - x0, q[1] - y0]; };
+    const px = (p) => { const q = worldPx(p[0], p[1], Z); return [q[0] - x0, q[1] - y0]; };
     const dpr = window.devicePixelRatio || 1;
     g.lineWidth = 2 * dpr; g.font = `${13 * dpr}px sans-serif`;
     (this._ed?.marked || []).forEach((f) => {
@@ -841,7 +843,7 @@ ${strs ? `<h4>${tr("Șirurile de optimizatoare", "Optimizer strings")}</h4>${str
       this.draw();
     } else if (btn.dataset.z != null) {
       const S = this._sat; if (!S) return;
-      S.z = Math.max(16, Math.min(21, S.z + +btn.dataset.z)); this.satDraw();
+      S.z = Math.max(15, Math.min(21, S.z + +btn.dataset.z)); this.satDraw();
     } else if (id === "bdetect") {
       btn.disabled = true; this.$("bdetm").textContent = tr("se calculează din istoric, panou cu panou… (1–3 minute)", "working through the history, panel by panel… (1–3 minutes)");
       try {

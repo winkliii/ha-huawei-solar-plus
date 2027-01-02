@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.8
+
+- Harta din satelit se mărește cum trebuie și pe ecranele dense (telefon, Mac): zoomul se socotește în pixeli de
+  ecran, deci casa apare la fel de mare ca în SunCalc / alte hărți (înainte un nivel 19 arăta cât un 18).
+- Poza implicită e Esri (World Imagery, aceeași ca „Esri satellite” din SunCalc); ortofoto ANCPI rămâne de ales din
+  listă (e mai veche și serverul lor răspunde des greu).
+
 ## 0.10.7
 
 - Clădirile stau în casa 3D la locul lor real: în editor, la fiecare clădire, „📍 pune pe hartă” și un clic pe ea pe
