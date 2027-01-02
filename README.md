@@ -46,6 +46,8 @@ rețea, casă), **Invertor** (stare, șiruri PV, tensiune, temperatură, putere 
 după tipul lor, deci merge oricum s-ar numi entitățile la tine, fără să configurezi nimic. Se ascunde din
 opțiunile integrării („Arată pagina Fotovoltaic în bara laterală”).
 
+**Cardul Acoperiș pe tabloul tău:** adaugă un card manual cu `type: custom:huawei-solar-plus-roof-card`.
+
 ## Stația de încărcare și SDongle
 
 Stația de încărcare Huawei (SCharger) se vede prin Modbus **doar printr-un EMMA**: cu EMMA integrarea găsește

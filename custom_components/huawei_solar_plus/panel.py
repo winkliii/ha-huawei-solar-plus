@@ -22,6 +22,7 @@ _LOGGER = logging.getLogger(__name__)
 
 PANEL_URL_PATH = "huawei-solar-plus"
 PANEL_COMPONENT = "huawei-solar-plus-panel"
+ROOF_CARD = "huawei-solar-plus-roof-card"
 PANEL_TITLE = "Fotovoltaic"
 PANEL_ICON = "mdi:solar-power"
 STATIC_URL = "/huawei_solar_plus_static"
@@ -54,6 +55,16 @@ async def async_update_panel(hass: HomeAssistant) -> None:
     if "frontend" not in hass.config.components or hass.http is None:
         return
 
+    if not data.get(_DATA_STATIC):
+        await hass.http.async_register_static_paths(
+            [StaticPathConfig(STATIC_URL, str(_FRONTEND_DIR), cache_headers=False)]
+        )
+        # the roof card also works on any dashboard: type: custom:huawei-solar-plus-roof-card
+        frontend.add_extra_js_url(
+            hass, f"{STATIC_URL}/{ROOF_CARD}.js?v={await _version(hass)}"
+        )
+        data[_DATA_STATIC] = True
+
     if not wants_panel(hass):
         if data.pop(_DATA_SHOWN, False):
             frontend.async_remove_panel(hass, PANEL_URL_PATH)
@@ -61,12 +72,6 @@ async def async_update_panel(hass: HomeAssistant) -> None:
 
     if data.get(_DATA_SHOWN):
         return
-
-    if not data.get(_DATA_STATIC):
-        await hass.http.async_register_static_paths(
-            [StaticPathConfig(STATIC_URL, str(_FRONTEND_DIR), cache_headers=False)]
-        )
-        data[_DATA_STATIC] = True
 
     try:
         await panel_custom.async_register_panel(

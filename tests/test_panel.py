@@ -27,6 +27,7 @@ async def test_panel_shown_by_default_and_removed_when_off(hass: HomeAssistant) 
     with (
         patch.object(panel.panel_custom, "async_register_panel", AsyncMock()) as reg,
         patch.object(panel.frontend, "async_remove_panel") as rem,
+        patch.object(panel.frontend, "add_extra_js_url") as extra,
     ):
         await panel.async_update_panel(hass)
         await panel.async_update_panel(hass)  # idempotent
@@ -36,6 +37,8 @@ async def test_panel_shown_by_default_and_removed_when_off(hass: HomeAssistant) 
         assert kwargs["webcomponent_name"] == panel.PANEL_COMPONENT
         assert kwargs["module_url"].startswith(panel.STATIC_URL + "/")
         hass.http.async_register_static_paths.assert_awaited_once()
+        extra.assert_called_once()
+        assert panel.ROOF_CARD in extra.call_args.args[1]
 
         hass.config_entries.async_update_entry(entry, options={CONF_SHOW_PANEL: False})
         await panel.async_update_panel(hass)
@@ -48,6 +51,13 @@ async def test_no_panel_without_frontend(hass: HomeAssistant) -> None:
     with patch.object(panel.panel_custom, "async_register_panel", AsyncMock()) as reg:
         await panel.async_update_panel(hass)
     reg.assert_not_awaited()
+
+
+def test_roof_card_script_is_shipped() -> None:
+    from pathlib import Path
+
+    f = Path(panel.__file__).parent / "frontend" / f"{panel.ROOF_CARD}.js"
+    assert "customElements.define" in f.read_text(encoding="utf-8")
 
 
 def test_panel_script_is_shipped() -> None:

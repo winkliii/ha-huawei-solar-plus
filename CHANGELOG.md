@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1
+
+- Cardul Acoperiș se poate pune pe orice tablou: `type: custom:huawei-solar-plus-roof-card` (se încarcă singur,
+  apare și în lista de carduri). Pagina Fotovoltaic îl folosește pe același.
+
 ## 0.6.0
 
 - Curba Q-U a invertorului (doar citire): numărul de puncte și fiecare punct U/Un / Q/S
