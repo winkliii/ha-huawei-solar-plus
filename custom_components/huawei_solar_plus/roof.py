@@ -6,6 +6,7 @@ own orientation guess), read over the websocket command ``huawei_solar_plus/roof
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 import voluptuous as vol
@@ -35,14 +36,17 @@ def roof_data(hass: HomeAssistant) -> dict[str, Any] | None:
 def _dynamic_battery(entry: Any, coord: Any) -> dict[str, Any]:
     res = coord.orientation() or {}
     found = res.get("planes") or []
+    by_sub = {p.get("subentry_id"): p for p in found if p.get("subentry_id")}
     planes = []
     for i, sub in enumerate(
         s for s in entry.subentries.values() if s.subentry_type == "plane"
     ):
-        guess = found[i] if i < len(found) else {}
+        guess = by_sub.get(sub.subentry_id) or (
+            found[i] if i < len(found) and not by_sub else {}
+        )
         planes.append(
             {
-                "name": sub.title,
+                "name": re.sub(r"\s*\(.*\)\s*$", "", sub.title) or sub.title,
                 "azimuth": float(sub.data.get("azimuth", 180)),
                 "tilt": float(sub.data.get("tilt", 30)),
                 "kwp": float(sub.data.get("kwp", 0)),

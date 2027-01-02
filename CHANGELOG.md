@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1
+
+- Cardul Acoperiș cu Dynamic Battery: fețele poartă numele lor fără paranteză, iar orientarea detectată se
+  potrivește cu fața ei după identificator (nu după ordine).
+
 ## 0.5.0
 
 - Pagina Fotovoltaic, jos: cardul **Acoperiș** — acoperișul desenat de sus (nordul sus), cu panourile pe fiecare

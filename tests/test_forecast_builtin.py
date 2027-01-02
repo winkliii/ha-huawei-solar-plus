@@ -288,3 +288,45 @@ async def test_roof_websocket(hass: HomeAssistant, hass_ws_client) -> None:
         (280.0, 4.5),
     ]
     hass.data[forecast.DATA_KEY].clear()
+
+
+async def test_roof_from_dynamic_battery(hass: HomeAssistant) -> None:
+    from types import SimpleNamespace
+
+    from custom_components.huawei_solar_plus import roof
+
+    subs = {
+        "a": SimpleNamespace(
+            subentry_id="a",
+            subentry_type="plane",
+            title="Casa (9.28 kWp, 198° / 25°)",
+            data={"azimuth": 198, "tilt": 25, "kwp": 9.28},
+        ),
+        "b": SimpleNamespace(
+            subentry_id="b",
+            subentry_type="plane",
+            title="CasaVest (5 kWp, 270° / 25°)",
+            data={"azimuth": 270, "tilt": 25, "kwp": 5},
+        ),
+    }
+    learning = SimpleNamespace(
+        orientation=lambda: {
+            "clear_days": ["d1", "d2"],
+            "planes": [],
+            "reason": "few_clear_days",
+        }
+    )
+    res = roof._dynamic_battery(SimpleNamespace(subentries=subs), learning)
+    assert [p["name"] for p in res["planes"]] == ["Casa", "CasaVest"]
+    assert res["precision"] is None and res["clear_days"] == 2 and not res["learned"]
+    found = {
+        "clear_days": list(range(8)),
+        "planes": [{"subentry_id": "b", "azimuth": 260, "tilt": 30, "azimuth_pm": 10}],
+    }
+    res = roof._dynamic_battery(
+        SimpleNamespace(subentries=subs), SimpleNamespace(orientation=lambda: found)
+    )
+    assert (
+        res["planes"][0].get("azimuth_found") is None
+        and res["planes"][1]["azimuth_found"] == 260
+    )
