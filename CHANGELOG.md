@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.1
+
+- Instalarea lângă integrarea originală Huawei Solar încă pornită nu mai dă „Config flow could not be loaded:
+  Invalid handler specified”. Cauza: integrarea originală încarcă biblioteca ei mai veche (huawei-solar 3.2.4), iar
+  Home Assistant nu poate ține două versiuni deodată. Acum formularul se deschide și atunci, preia setările și
+  oprește integrarea originală, apoi anunță că e nevoie de **o repornire**; după repornire Huawei Solar Plus
+  pornește cu aceleași nume de entități. Testat în CI cu biblioteca veche încărcată.
+
 ## 0.9.0
 
 - Orientarea se află pe fiecare panou (fiecare optimizator are istoricul lui), iar panourile cu aceeași orientare

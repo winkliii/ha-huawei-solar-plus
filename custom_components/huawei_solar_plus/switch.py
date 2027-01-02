@@ -20,13 +20,13 @@ from huawei_solar import (
     SChargerDevice,
     SmartAcGunDevice,
     SmartGuardDevice,
-    SmartLoadDevice,
     SUN2000Device,
     register_names as rn,
     register_values as rv,
 )
 
 from .const import CONF_ENABLE_PARAMETER_CONFIGURATION, DOMAIN
+from .lib import SmartLoadDevice
 from .types import (
     HELD_ATTRIBUTES,
     HuaweiSolarConfigEntry,

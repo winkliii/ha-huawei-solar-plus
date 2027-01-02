@@ -34,9 +34,14 @@ OPTIMIZER_UPDATE_INTERVAL = timedelta(minutes=5)
 SUB_DEVICE_RETRY_INTERVAL = timedelta(minutes=10)
 
 TOU_CHARGE_FLAG_TOKENS = {
-    ChargeFlag.CHARGE: "+",
-    ChargeFlag.DISCHARGE: "-",
-    ChargeFlag.DISCHARGE_TO_GRID_AND_LOAD: "&",
+    getattr(ChargeFlag, name): token
+    for name, token in (
+        ("CHARGE", "+"),
+        ("DISCHARGE", "-"),
+        # not in the original integration's older library (see lib.py)
+        ("DISCHARGE_TO_GRID_AND_LOAD", "&"),
+    )
+    if hasattr(ChargeFlag, name)
 }
 
 SERVICE_FORCIBLE_CHARGE = "forcible_charge"

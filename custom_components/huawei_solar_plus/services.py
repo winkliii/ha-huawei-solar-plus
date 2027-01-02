@@ -32,7 +32,6 @@ from homeassistant.util.json import JsonObjectType
 from huawei_solar import (
     ActiveAlarm,
     EMMADevice,
-    FileNotReadyError,
     HistoryAlarm,
     HuaweiSolarDevice,
     PerformanceRequestType,
@@ -42,7 +41,6 @@ from huawei_solar import (
     register_names as rn,
     register_values as rv,
 )
-from huawei_solar.modbus_client import FILE_BUSY_EXCEPTION_CODES, MAX_U32
 from huawei_solar.register_definitions.periods import (
     ChargeDischargePeriod,
     ChargeFlag,
@@ -73,6 +71,7 @@ from .const import (
     SERVICES,
     TOU_CHARGE_FLAG_TOKENS,
 )
+from .lib import FILE_BUSY_EXCEPTION_CODES, MAX_U32, FileNotReadyError
 from .types import (
     HuaweiSolarConfigEntry,
     HuaweiSolarDeviceData,

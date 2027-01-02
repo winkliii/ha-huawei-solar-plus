@@ -34,7 +34,6 @@ from huawei_solar import (
     SDongleDevice,
     SmartAcGunDevice,
     SmartGuardDevice,
-    SmartLoadDevice,
     SmartLoggerDevice,
     SUN2000Device,
     create_device_instance,
@@ -51,7 +50,7 @@ from tmodbus.exceptions import (
     IllegalFunctionError,
 )
 
-from . import forecast, hints, migration, panel, roof, string_orient
+from . import forecast, hints, lib, migration, panel, roof, string_orient
 from .const import (
     CONF_BAUDRATE,
     CONF_ENABLE_PARAMETER_CONFIGURATION,
@@ -66,17 +65,23 @@ from .const import (
     POWER_METER_UPDATE_INTERVAL,
     SUB_DEVICE_RETRY_INTERVAL,
 )
-from .number import get_number_registers
-from .select import get_select_registers
-from .sensor import (
-    get_configuration_sensor_registers,
-    get_device_sensor_registers,
-    get_energy_storage_sensor_registers,
-    get_inverter_sensor_registers,
-    get_power_meter_sensor_registers,
-)
-from .services import async_setup_services
-from .switch import get_switch_registers
+from .lib import SmartLoadDevice
+
+if lib.LIB_OK:
+    # The entity descriptions use registers the original integration's older library
+    # lacks. Without them the config flow still loads (it takes the original over); the
+    # integration waits for the restart (see async_setup_entry).
+    from .number import get_number_registers
+    from .select import get_select_registers
+    from .sensor import (
+        get_configuration_sensor_registers,
+        get_device_sensor_registers,
+        get_energy_storage_sensor_registers,
+        get_inverter_sensor_registers,
+        get_power_meter_sensor_registers,
+    )
+    from .services import async_setup_services
+    from .switch import get_switch_registers
 from .types import (
     HuaweiSolarConfigEntry,
     HuaweiSolarDeviceData,
@@ -194,12 +199,43 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Set up the Huawei Solar component."""
-    async_setup_services(hass)
+    if lib.LIB_OK:
+        async_setup_services(hass)
     return True
+
+
+def _restart_needed(hass: HomeAssistant) -> None:
+    from homeassistant.components import persistent_notification
+
+    ro = (hass.config.language or "").lower().startswith("ro")
+    persistent_notification.async_create(
+        hass,
+        (
+            "Vechea integrare Huawei Solar a fost oprită și setările ei au fost preluate. "
+            "**Repornește Home Assistant** (Setări → Sistem → Repornire): biblioteca ei veche "
+            "e încă încărcată și abia după repornire Huawei Solar Plus pornește, cu aceleași "
+            "nume de entități."
+            if ro
+            else "The original Huawei Solar integration was disabled and its settings taken over. "
+            "**Restart Home Assistant** (Settings → System → Restart): its older library is still "
+            "loaded, and Huawei Solar Plus starts after the restart, with the same entity IDs."
+        ),
+        title="Huawei Solar Plus",
+        notification_id=f"{DOMAIN}_restart_needed",
+    )
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: HuaweiSolarConfigEntry) -> bool:
     """Set up Huawei Solar from a config entry."""
+
+    # The original integration's older huawei-solar is still the one in memory (it ran in
+    # this process before being taken over): only a restart loads ours.
+    if not lib.LIB_OK:
+        _restart_needed(hass)
+        raise ConfigEntryNotReady(
+            "Restart Home Assistant to load the huawei-solar library this integration needs "
+            f"(loaded now: {lib.LOADED_VERSION or 'an older version'})"
+        )
 
     # The gateway (inverter / SDongle / EMMA / SmartLogger) accepts only a few
     # Modbus connections: never poll at the same time as the original

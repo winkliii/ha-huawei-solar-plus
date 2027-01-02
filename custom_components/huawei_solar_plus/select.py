@@ -15,7 +15,6 @@ from huawei_solar import (
     HuaweiSolarDevice,
     RegisterName,
     SmartAcGunDevice,
-    SmartLoadDevice,
     SUN2000Device,
     register_names as rn,
     register_values as rv,
@@ -24,6 +23,7 @@ from huawei_solar.register_definitions.number import NumberRegister
 from huawei_solar.registers import REGISTERS
 
 from .const import CONF_ENABLE_PARAMETER_CONFIGURATION
+from .lib import SmartLoadDevice
 from .types import (
     HuaweiSolarConfigEntry,
     HuaweiSolarCoordinatorEntity,

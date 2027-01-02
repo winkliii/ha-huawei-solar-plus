@@ -25,3 +25,8 @@ jobs:
         run: uv sync --frozen --dev
       - name: Run pytest
         run: uv run pytest
+      - name: Take-over flow with the original integration's older library loaded
+        run: |
+          uv pip install --no-deps --target /tmp/lib324 huawei-solar==3.2.4
+          PYTHONPATH=/tmp/lib324:. uv run pytest -p no:cacheprovider --noconftest \
+            -c tests/old_library/pytest.ini --rootdir=tests/old_library tests/old_library

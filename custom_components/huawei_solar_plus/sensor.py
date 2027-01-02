@@ -17,7 +17,6 @@ from huawei_solar import (
     SDongleDevice,
     SmartAcGunDevice,
     SmartGuardDevice,
-    SmartLoadDevice,
     SmartLoggerDevice,
     SUN2000Device,
     register_names as rn,
@@ -34,6 +33,7 @@ from . import forecast, qu_curve
 from .charger_session import SESSION_ENERGY, ChargerSessionEnergySensor
 from .const import TOU_CHARGE_FLAG_TOKENS
 from .emma_held import HeldByEmmaSensor
+from .lib import SmartLoadDevice
 from .reactive_power import REACTIVE_SENSOR_DESCRIPTIONS
 from .sensor_descriptions import (
     BATTERIES_ENERGY_SENSOR_DESCRIPTIONS,
