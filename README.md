@@ -7,7 +7,7 @@ Integrare Home Assistant pentru instalațiile Huawei (invertor SUN2000, baterii 
 EMMA, SDongle, SmartLogger, contor, optimizatoare, **stație de încărcare SCharger**) prin Modbus,
 local, fără cloud.
 
-Este o **bifurcație (fork) a integrării [Huawei Solar](https://github.com/wlcrs/huawei_solar)**
+Pornește de la integrarea **[Huawei Solar](https://github.com/wlcrs/huawei_solar)**
 scrisă de **wlcrs (Thijs W.)** — tot meritul pentru partea de bază îi aparține. Huawei Solar Plus
 are tot ce are originalul (versiunea 2.4.0b1) și în plus:
 
