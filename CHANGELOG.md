@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.6
+
+- Cardul Acoperiș întreabă singur „Sunt două clădiri?” când detecția găsește două fețe pe aceeași direcție cu
+  înclinări clar diferite (de exemplu vestul casei la 30° și vestul garajului la 17°). „Da” deschide editorul cu a
+  doua clădire făcută și fețele împărțite (cea mai plată din pereche pe a doua clădire); verifici numerele și salvezi.
+  „Nu” nu mai întreabă.
+
 ## 0.10.5
 
 - Reparat 0.10.4: istoricul înregistrat cât ceasul / fusul orar al Home Assistant era greșit (producția mutată cu

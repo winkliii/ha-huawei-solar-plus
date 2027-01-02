@@ -16,6 +16,21 @@ const dirName = (az) => (EN ? CARD_EN : CARD_RO)[dir(az)];
 const RAD = Math.PI / 180;
 // numele invertorului din Home Assistant (preluat din integrarea veche / dat de om), altfel seria
 const invName = (o) => (o.inverter_name ? esc(o.inverter_name) : tr("Invertor", "Inverter") + " …" + esc(String(o.inverter).slice(-4)));
+// Două fețe pe aceeași direcție cu înclinări clar diferite = de obicei două clădiri (casă + garaj).
+// Întoarce propunerea: perechile, fața mai abruptă pe clădirea 1, cea mai plată pe clădirea 2, restul pe clădirea 1.
+function splitProposal(F) {
+  const big = (F || []).filter((f) => (f.panels || []).length >= 2 && f.tilt != null);
+  const pairs = [];
+  for (let i = 0; i < big.length; i++) for (let j = i + 1; j < big.length; j++) {
+    const a = big[i], b = big[j];
+    if (Math.abs(wrap180(a.azimuth - b.azimuth)) <= 30 && Math.abs(a.tilt - b.tilt) >= 8) pairs.push(a.tilt >= b.tilt ? [a, b] : [b, a]);
+  }
+  if (!pairs.length) return null;
+  const B = new Set(pairs.map((p) => p[1].id));
+  for (const p of pairs) B.delete(p[0].id);
+  if (!B.size) return null;
+  return { pairs, B };
+}
 const dupDir = (ms) => ms.some((f, i) => f.tilt == null && ms.some((g, j) => j !== i && g.tilt == null && Math.abs(wrap180(f.azimuth - g.azimuth)) <= 15));
 const wrap180 = (x) => ((((x + 180) % 360) + 360) % 360) - 180;
 // Orientarea învățată din istoricul optimizatoarelor pentru șirurile unei fețe (medie ponderată cu kWp).
@@ -129,6 +144,7 @@ const CSS = `:host{display:block}ha-card{position:relative;padding:16px;display:
 .ed input,.ed select{font:inherit;font-size:14px;padding:6px 8px;border-radius:8px;border:1px solid var(--divider-color);background:var(--card-background-color,var(--primary-background-color));color:var(--primary-text-color)}
 .ed input[type=number]{width:72px}
 .err{color:#DB4437;font-size:13px}
+.ask{margin:10px 0;padding:10px 12px;border-radius:12px;background:rgba(239,159,39,.12);border:1px solid rgba(239,159,39,.45);font-size:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ask[hidden]{display:none}.ask span{flex:1 1 260px}
 .sat{position:relative;border-radius:12px;overflow:hidden;background:#1b2230;touch-action:none}.sat canvas{display:block;width:100%;height:380px;cursor:grab}.sat.mk canvas{cursor:crosshair}
 .sat .zb{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px}.sat .zb button{width:32px;height:32px;border:0;border-radius:8px;background:rgba(0,0,0,.6);color:#fff;font-size:18px;cursor:pointer}
 .sat .cr{position:absolute;left:6px;bottom:4px;font-size:10px;color:#fff;text-shadow:0 0 3px #000}
@@ -245,6 +261,7 @@ class HspRoofCard extends HTMLElement {
 <span class="hr"><span class="pill" id="src"><i></i><span id="srct">…</span></span><button class="btn" id="edit" hidden>✎ ${tr("Clădiri", "Buildings")}</button></span></div>
 <div class="scene" id="scene"></div><div class="tip" id="tip" hidden></div>
 <div class="det" id="det"></div>
+<div class="ask" id="split" hidden></div>
 <div class="leg" id="leg"></div>
 <div class="info"><div><div class="m">${tr("Precizia detecției orientării", "Orientation detection precision")}</div><div class="big" id="pr">–</div><div class="bar" style="margin-top:8px"><span id="prb"></span></div><div class="m" id="prm" style="margin-top:6px"></div></div>
 <div style="display:flex;flex-direction:column;gap:8px"><div id="pl" class="g2"></div><div class="m" id="note"></div></div></div>
@@ -349,12 +366,55 @@ class HspRoofCard extends HTMLElement {
     const lay = this._ed || d.layout;
     const M = (this._m = this.model(d, lay));
     this.$("edit").hidden = !d.admin;
+    this.askSplit(d, lay);
     this.$("srct").textContent = d.roof.source === "builtin" ? tr("prognoza inclusă", "built-in forecast") : "Dynamic Battery";
     this.$("scene").innerHTML = this.scene(M);
     this.legend(M, d);
     this.precision(d.roof, M);
     this.tiles(M, d);
     if (this._ed) this.editor(d);
+  }
+
+  openEditor() {
+    const l = this._d.layout;
+    this._ed = { buildings: l.buildings.map((b) => ({ ...b, planes: [...b.planes] })), strings: { ...l.strings }, panels: { ...(l.panels || {}) }, hidden: [...(l.hidden || [])], extra: { ...l.extra }, marked: (this._d.marked || []).map((f) => ({ ...f, pts: (f.pts || []).map((p) => [...p]) })) };
+    // fețele găsite din istoric: se pot corecta pe loc (clădirea, numărul de panouri, direcția)
+    if (!this._ed.marked.length) {
+      const F = this._d.string_orient?.faces || [];
+      this._ed.marked = (this._d.roof?.planes || []).filter((p) => p.detected).map((p, i) => ({ id: p.id, name: tr("Fața", "Face") + " " + (i + 1), azimuth: p.azimuth, tilt: null, count: (F.find((f) => f.id === p.id)?.panels || []).length, pts: [], fromDetect: true }));
+    }
+  }
+
+  askSplit(d, lay) {
+    const el = this.$("split");
+    const P = d.admin && !this._ed && !(d.marked || []).length && (lay.buildings || []).length === 1 && !localStorage.getItem("hsp_split_no") ? splitProposal(d.string_orient?.faces) : null;
+    if (!P) { el.hidden = true; return; }
+    const pr = P.pairs[0], dn = dirName(pr[0].azimuth);
+    el.innerHTML = `<span>🏠🏠 ${tr(`Am găsit două fețe spre ${dn} cu înclinări diferite (${Math.round(pr[0].tilt)}° și ${Math.round(pr[1].tilt)}°). Panourile sunt pe două clădiri (de exemplu casă și garaj)?`, `I found two ${dn}-facing faces with different tilts (${Math.round(pr[0].tilt)}° and ${Math.round(pr[1].tilt)}°). Are the panels on two buildings (e.g. house and garage)?`)}</span><button class="btn" id="bsplit">${tr("Da, fă a doua clădire", "Yes, add the second building")}</button><button class="btn" id="bsplitno">${tr("Nu, e una singură", "No, just one")}</button>`;
+    el.hidden = false;
+  }
+
+  openSplit() {
+    const P = splitProposal(this._d.string_orient?.faces);
+    this.openEditor();
+    const ed = this._ed;
+    if (P) {
+      // fețele cu un singur panou se adaugă la cea mai apropiată față (după direcție)
+      const big = ed.marked.filter((f) => f.count >= 2), small = ed.marked.filter((f) => f.count < 2);
+      for (const f of small) {
+        const near = big.reduce((a, g) => (!a || Math.abs(wrap180(g.azimuth - f.azimuth)) < Math.abs(wrap180(a.azimuth - f.azimuth)) ? g : a), null);
+        if (near) near.count += f.count;
+      }
+      if (big.length) ed.marked = big;
+      const keep = new Set(ed.marked.map((f) => f.id));
+      const all = [...new Set(ed.buildings.flatMap((b) => b.planes))];
+      const b2 = { id: "n" + Date.now().toString(36), name: tr("Clădire 2", "Building 2"), planes: all.filter((id) => keep.has(id) && P.B.has(id)) };
+      ed.buildings[0].planes = all.filter((id) => !keep.has(id) ? !id.startsWith("det") : !P.B.has(id));
+      ed.buildings.push(b2);
+    }
+    this.$("split").hidden = true;
+    this.draw();
+    this.$("ed")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   scene(M) {
@@ -718,14 +778,12 @@ ${strs ? `<h4>${tr("Șirurile de optimizatoare", "Optimizer strings")}</h4>${str
     const id = btn.id;
     if (id === "edit") {
       if (this._ed) { this._ed = null; this.$("ed").hidden = true; this.draw(); return; }
-      const l = this._d.layout;
-      this._ed = { buildings: l.buildings.map((b) => ({ ...b, planes: [...b.planes] })), strings: { ...l.strings }, panels: { ...(l.panels || {}) }, hidden: [...(l.hidden || [])], extra: { ...l.extra }, marked: (this._d.marked || []).map((f) => ({ ...f, pts: (f.pts || []).map((p) => [...p]) })) };
-      // fețele găsite din istoric: se pot corecta pe loc (clădirea, numărul de panouri, direcția)
-      if (!this._ed.marked.length) {
-        const F = this._d.string_orient?.faces || [];
-        this._ed.marked = (this._d.roof?.planes || []).filter((p) => p.detected).map((p, i) => ({ id: p.id, name: tr("Fața", "Face") + " " + (i + 1), azimuth: p.azimuth, tilt: null, count: (F.find((f) => f.id === p.id)?.panels || []).length, pts: [], fromDetect: true }));
-      }
+      this.openEditor();
       this.draw();
+    } else if (id === "bsplitno") {
+      localStorage.setItem("hsp_split_no", "1"); this.$("split").hidden = true;
+    } else if (id === "bsplit") {
+      this.openSplit();
     } else if (id === "badd") {
       this._ed.buildings.push({ id: "n" + Date.now().toString(36), name: tr("Clădire", "Building") + " " + (this._ed.buildings.length + 1), planes: [] });
       this.draw();
