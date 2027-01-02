@@ -150,7 +150,9 @@ class StringOrientation:
             hours = per_entity.get(o.get("entity") or "", {})
             for h, w in hours.items():
                 day = dt_util.as_local(dt_util.parse_datetime(h)).date().isoformat()
-                panels.setdefault(o.get("sn") or o["key"], {}).setdefault(day, {})[h] = w / 1000.0
+                panels.setdefault(o.get("sn") or o["key"], {}).setdefault(day, {})[
+                    h
+                ] = w / 1000.0
         return out, panels
 
     async def async_run(self) -> dict[str, Any]:
