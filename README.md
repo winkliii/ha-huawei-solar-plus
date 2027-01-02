@@ -55,6 +55,10 @@ Cu butonul **✎ Clădiri** (doar administratorii) adaugi o clădire nouă, aleg
 față e fiecare șir de optimizatoare și câte panouri fără optimizator are fiecare față. La instalare integrarea
 întreabă dacă toate panourile au optimizator (se poate schimba din opțiuni).
 
+**Orientarea din istoric:** integrarea citește istoricul optimizatoarelor din Home Assistant (ultimele 90 de zile)
+și află orientarea și înclinarea fiecărui șir, cu precizia ei, fără să aștepte zile senine noi. Vremea acelor zile
+vine de la Open-Meteo (gratuit, fără cont).
+
 ## Stația de încărcare și SDongle
 
 Stația de încărcare Huawei (SCharger) se vede prin Modbus **doar printr-un EMMA**: cu EMMA integrarea găsește

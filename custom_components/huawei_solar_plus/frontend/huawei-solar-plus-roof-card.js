@@ -15,6 +15,19 @@ const dir = (az) => CARD[Math.round((((az % 360) + 360) % 360) / 45) % 8];
 const dirName = (az) => (EN ? CARD_EN : CARD_RO)[dir(az)];
 const RAD = Math.PI / 180;
 const wrap180 = (x) => ((((x + 180) % 360) + 360) % 360) - 180;
+// Orientarea învățată din istoricul optimizatoarelor pentru șirurile unei fețe (medie ponderată cu kWp).
+function faceLearned(keys, learned) {
+  let sx = 0, sy = 0, t = 0, w = 0, pr = 0, days = 0;
+  for (const k of keys) {
+    const s = learned[k];
+    if (!s || s.azimuth == null) continue;
+    const kw = s.kwp || 1;
+    sx += Math.sin(s.azimuth * RAD) * kw; sy += Math.cos(s.azimuth * RAD) * kw; t += (s.tilt ?? 0) * kw; pr += (s.precision ?? 0) * kw; w += kw;
+    days = Math.max(days, s.clear_days || 0);
+  }
+  if (!w) return null;
+  return { azimuth: ((Math.atan2(sx, sy) / RAD) + 360) % 360, tilt: t / w, precision: Math.round(pr / w), clear_days: days };
+}
 
 const CSS = `:host{display:block}ha-card{padding:16px;display:flex;flex-direction:column;gap:14px;height:100%;box-sizing:border-box}
 .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
@@ -204,8 +217,10 @@ class HspRoofCard extends HTMLElement {
       }
       return list;
     };
+    const learned = d.string_orient?.strings || {};
+    const keysOf = (p) => Object.entries(lay.strings || {}).filter(([, pid]) => pid === p.id).map(([k]) => k);
     const buildings = (lay.buildings || []).map((b) => {
-      const ps = (b.planes || []).map((id) => byId[id]).filter(Boolean).map((p) => ({ ...p, panels: panelsOf(p) }));
+      const ps = (b.planes || []).map((id) => byId[id]).filter(Boolean).map((p) => ({ ...p, panels: panelsOf(p), learned: faceLearned(keysOf(p), learned) }));
       return { ...b, planes: ps, panelCount: ps.reduce((s, p) => s + p.panels.length, 0) };
     });
     // medianele pe șir, pentru panourile care produc mult sub vecini
@@ -215,7 +230,7 @@ class HspRoofCard extends HTMLElement {
       med[k] = v.length ? v[Math.floor(v.length / 2)] : null;
     }
     const unassigned = Object.keys(strings).filter((k) => !(lay.strings || {})[k] || !byId[lay.strings[k]]);
-    return { planes, buildings, strings, med, unassigned };
+    return { planes, buildings, strings, med, unassigned, learned };
   }
 
   draw() {
@@ -231,7 +246,7 @@ class HspRoofCard extends HTMLElement {
     this.$("srct").textContent = d.roof.source === "builtin" ? tr("prognoza inclusă", "built-in forecast") : "Dynamic Battery";
     this.$("scene").innerHTML = this.scene(M);
     this.legend(M, d);
-    this.precision(d.roof);
+    this.precision(d.roof, M);
     this.tiles(M, d);
     if (this._ed) this.editor(d);
   }
@@ -356,7 +371,16 @@ class HspRoofCard extends HTMLElement {
     this.$("leg").innerHTML = x;
   }
 
-  precision(d) {
+  precision(d, M) {
+    const L = Object.values(M?.learned || {}).filter((s) => s.precision != null);
+    if (L.length) {
+      const w = L.reduce((a, s) => a + (s.kwp || 1), 0), p = Math.round(L.reduce((a, s) => a + s.precision * (s.kwp || 1), 0) / w);
+      const col = p >= 70 ? "#1D9E75" : p >= 40 ? "#EF9F27" : "#DB4437", days = Math.max(...L.map((s) => s.clear_days || 0));
+      this.$("pr").innerHTML = p + "<small>%</small>"; this.$("pr").style.color = col;
+      const b = this.$("prb"); b.style.width = p + "%"; b.style.background = col;
+      this.$("prm").textContent = tr(`Din istoricul optimizatoarelor, pe fiecare șir: ${L.length} șiruri, până la ${days} zile senine în ultimele ${this._d?.string_orient?.history_days || 90}.`, `From the optimizer history, per string: ${L.length} strings, up to ${days} clear days in the last ${this._d?.string_orient?.history_days || 90}.`);
+      return;
+    }
     const p = d.precision, pc = p == null ? 0 : p, col = pc >= 70 ? "#1D9E75" : pc >= 40 ? "#EF9F27" : "#DB4437";
     this.$("pr").innerHTML = p == null ? "–" : p + "<small>%</small>";
     this.$("pr").style.color = p == null ? "" : col;
@@ -374,8 +398,10 @@ class HspRoofCard extends HTMLElement {
         ? `<span class="m" style="color:#C77C0E">${tr("detectat", "detected")}: ${Math.round(q.azimuth_found)}° ${dirName(q.azimuth_found)}, ${Math.round(q.tilt_found ?? q.tilt)}°</span>` : "";
       const opt = q.panels.filter((o) => o.kind === "opt"), now = opt.reduce((s, o) => s + (o.power || 0), 0);
       const cnt = q.panels.filter((o) => o.kind !== "plain").length;
+      const lq = q.learned, off = lq && (Math.abs(wrap180(lq.azimuth - q.azimuth)) >= 15 || Math.abs(lq.tilt - q.tilt) >= 10);
+      const lrn = lq ? `<span class="m" style="${off ? "color:#C77C0E" : "color:#1D9E75"}">${tr("din optimizatoare", "from optimizers")}: ${Math.round(lq.azimuth)}° ${dirName(lq.azimuth)}, ${Math.round(lq.tilt)}° · ${lq.precision} %</span>` : "";
       return `<div class="tile"><span class="m">${M.buildings.length > 1 && b.name !== q.name ? esc(b.name) + " · " : ""}${esc(q.name || tr("Panouri", "Panels"))} · ${nf(q.kwp, 1)} kWp</span>
-<b>${Math.round(q.azimuth)}° <small>${dirName(q.azimuth)}</small></b><span class="m">${tr("înclinare", "tilt")} ${Math.round(q.tilt)}°${q.azimuth_pm != null ? ` · ±${Math.round(q.azimuth_pm)}°` : ""}${cnt ? ` · ${cnt} ${tr("panouri", "panels")}` : ""}${opt.length ? ` · ${tr("acum", "now")} ${nf(now / 1000, 2)} kW` : ""}</span>${found}</div>`;
+<b>${Math.round(q.azimuth)}° <small>${dirName(q.azimuth)}</small></b><span class="m">${tr("înclinare", "tilt")} ${Math.round(q.tilt)}°${q.azimuth_pm != null ? ` · ±${Math.round(q.azimuth_pm)}°` : ""}${cnt ? ` · ${cnt} ${tr("panouri", "panels")}` : ""}${opt.length ? ` · ${tr("acum", "now")} ${nf(now / 1000, 2)} kW` : ""}</span>${lrn}${lq ? "" : found}</div>`;
     })).join("");
     const src = r.kwp_source === "optimizers" ? `${r.optimizers} ${tr("optimizatoare", "optimizers")}` : r.kwp_source === "inverter" ? tr("estimat din invertor", "estimated from inverter") : "";
     this.$("note").textContent = (r.source === "builtin" ? (r.learned ? tr("Orientarea e învățată din producția reală.", "The orientation is learned from real production.") : tr("Până la detecție: panouri spre sud, la 30°.", "Until detected: panels facing south, at 30°.")) : tr("Fețele și orientările setate în Dynamic Battery; detecția lui compară producția reală cu ele.", "Faces and orientations set in Dynamic Battery; its detection compares real production with them.")) + (src ? tr(` Puterea panourilor: ${nf(r.kwp, 1)} kWp (${src}).`, ` Panel power: ${nf(r.kwp, 1)} kWp (${src}).`) : "");
@@ -390,7 +416,8 @@ class HspRoofCard extends HTMLElement {
     const bOf = (pid) => ed.buildings.find((b) => b.planes.includes(pid))?.id;
     const strs = Object.entries(M.strings).map(([k, list]) => {
       const now = list.reduce((s, o) => s + (o.power || 0), 0);
-      return `<div class="row"><span class="l">${tr("Invertor", "Inverter")} …${esc(String(list[0].inverter).slice(-4))} · ${tr("șir", "string")} ${list[0].string} · ${list.length} ${tr("panouri", "panels")} · ${nf(now, 0)} W</span><select data-str="${esc(k)}">${pOpts(ed.strings[k])}</select></div>`;
+      const s = M.learned[k], det = s && s.azimuth != null ? ` · <span style="color:#1D9E75">${tr("detectat", "detected")} ${Math.round(s.azimuth)}° ${dirName(s.azimuth)}, ${Math.round(s.tilt)}° (${s.precision ?? "–"} %)</span>` : "";
+      return `<div class="row"><span class="l">${tr("Invertor", "Inverter")} …${esc(String(list[0].inverter).slice(-4))} · ${tr("șir", "string")} ${list[0].string} · ${list.length} ${tr("panouri", "panels")} · ${nf(now, 0)} W${det}</span><select data-str="${esc(k)}">${pOpts(ed.strings[k])}</select></div>`;
     }).join("");
     el.innerHTML = `<h4>${tr("Clădiri", "Buildings")}</h4>
 ${ed.buildings.map((b, i) => `<div class="row"><input data-bname="${i}" value="${esc(b.name)}" maxlength="40"><button class="btn" data-bdel="${i}"${ed.buildings.length < 2 ? " disabled" : ""} title="${tr("Șterge clădirea (fețele ei trec pe prima)", "Delete the building (its faces move to the first one)")}">✕</button></div>`).join("")}
@@ -399,7 +426,7 @@ ${ed.buildings.map((b, i) => `<div class="row"><input data-bname="${i}" value="$
 ${M.planes.length ? M.planes.map((p) => `<div class="row"><span class="l">${esc(p.name || p.id)} · ${Math.round(p.azimuth)}° ${dirName(p.azimuth)}, ${Math.round(p.tilt)}° · ${nf(p.kwp, 1)} kWp</span><select data-plane="${esc(p.id)}">${bOpts(bOf(p.id))}</select>
 <span class="m">${tr("fără optimizator", "no optimizer")}</span><input type="number" min="0" max="500" data-extra="${esc(p.id)}" value="${+(ed.extra[p.id] || 0)}"></div>`).join("") : `<div class="m">${tr("Fețele vin din prognoză (prognoza inclusă sau Dynamic Battery). Adaugă-le acolo.", "Faces come from the forecast (built-in or Dynamic Battery). Add them there.")}</div>`}
 ${d.without_optimizer ? `<div class="m">${tr("La instalare ai spus", "At setup you said")}: ${d.without_optimizer} ${tr("panouri fără optimizator", "panels without optimizer")}.</div>` : ""}
-${strs ? `<h4>${tr("Șirurile de optimizatoare", "Optimizer strings")}</h4>${strs}` : ""}
+${strs ? `<h4>${tr("Șirurile de optimizatoare", "Optimizer strings")}</h4>${strs}<div class="row"><button class="btn" id="bdetect">⟳ ${tr("Detectează orientarea din istoric", "Detect orientation from history")}</button><span class="m" id="bdetm">${d.string_orient?.at ? tr("ultima dată: ", "last: ") + new Date(d.string_orient.at).toLocaleString(EN ? "en-GB" : "ro-RO") : ""}</span></div>` : ""}
 <div class="row"><button class="btn p" id="bsave">${tr("Salvează", "Save")}</button><button class="btn" id="bcancel">${tr("Renunță", "Cancel")}</button><span class="err" id="berr"></span></div>`;
     el.querySelectorAll("[data-bname]").forEach((x) => x.addEventListener("change", () => { ed.buildings[+x.dataset.bname].name = x.value.trim() || tr("Clădire", "Building"); this.draw(); }));
     el.querySelectorAll("[data-plane]").forEach((x) => x.addEventListener("change", () => {
@@ -438,6 +465,13 @@ ${strs ? `<h4>${tr("Șirurile de optimizatoare", "Optimizer strings")}</h4>${str
       const [gone] = ed.buildings.splice(i, 1);
       ed.buildings[0].planes.push(...gone.planes);
       this.draw();
+    } else if (id === "bdetect") {
+      btn.disabled = true; this.$("bdetm").textContent = tr("se calculează din istoric… (până la un minut)", "working through the history… (up to a minute)");
+      try {
+        const res = await this._h.callWS({ type: "huawei_solar_plus/string_orient/run" });
+        this._d = { ...this._d, string_orient: res.string_orient, optimizers: res.optimizers };
+        this.draw();
+      } catch (err) { btn.disabled = false; this.$("bdetm").textContent = tr("Nu s-a putut: ", "Failed: ") + (err?.message || err); }
     } else if (id === "bcancel") {
       this._ed = null; this.$("ed").hidden = true; this.draw();
     } else if (id === "bsave") {

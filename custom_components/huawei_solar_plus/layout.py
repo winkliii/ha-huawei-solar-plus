@@ -94,10 +94,28 @@ def optimizers(hass: HomeAssistant) -> list[dict[str, Any]]:
     return out
 
 
+def _nearest_face(planes: list[dict[str, Any]], found: dict[str, Any]) -> str | None:
+    """The face whose orientation is closest to the one learned for a string."""
+    az, tilt = found.get("azimuth"), found.get("tilt")
+    if az is None or not planes:
+        return None
+
+    def dist(p: dict[str, Any]) -> float:
+        d = abs(float(p.get("azimuth", 180)) - float(az)) % 360
+        return min(d, 360 - d) + 0.5 * abs(float(p.get("tilt", 30)) - float(tilt or 30))
+
+    best = min(planes, key=dist)
+    return best["id"] if dist(best) <= 60 else None
+
+
 def default_layout(
-    planes: list[dict[str, Any]], opts: list[dict[str, Any]], extra: int
+    planes: list[dict[str, Any]],
+    opts: list[dict[str, Any]],
+    extra: int,
+    learned: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """One building with every face; each string on the face with the most kWp still free."""
+    """One building with every face; each string on the face its learned orientation points
+    to, otherwise on the face with the most kWp still free."""
     free = {p["id"]: float(p.get("kwp") or 0) * 1000 for p in planes}
     strings: dict[str, float] = {}
     for o in opts:
@@ -106,7 +124,9 @@ def default_layout(
     for key, w in sorted(strings.items(), key=lambda kv: -kv[1]):
         if not free:
             break
-        pid = max(free, key=lambda k: free[k])
+        pid = _nearest_face(planes, (learned or {}).get(key) or {}) or max(
+            free, key=lambda k: free[k]
+        )
         assign[key] = pid
         free[pid] -= w
     extra_on: dict[str, int] = {}
@@ -144,20 +164,26 @@ def _clean(layout: dict[str, Any], planes: list[dict[str, Any]]) -> dict[str, An
 
 
 async def layout_data(hass: HomeAssistant) -> dict[str, Any]:
+    from . import string_orient  # imports this module
     from .roof import roof_data  # roof imports this module
 
     roof = roof_data(hass) or {"planes": []}
     planes = roof.get("planes") or []
     opts = optimizers(hass)
     extra, wp = without_optimizer(hass)
+    so = string_orient.get(hass)
+    learned = (so.result if so else {}) or {}
     stored = await _store(hass).async_load()
-    layout = _clean(stored or default_layout(planes, opts, extra), planes)
+    layout = _clean(
+        stored or default_layout(planes, opts, extra, learned.get("strings")), planes
+    )
     return {
         "roof": roof,
         "layout": layout,
         "optimizers": opts,
         "without_optimizer": extra,
         "panel_wp": wp,
+        "string_orient": learned,
     }
 
 

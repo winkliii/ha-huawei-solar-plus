@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.8.0
+
+- Orientarea fiecărui șir de optimizatoare se învață din istoricul pe care Home Assistant îl are deja (mediile pe
+  oră ale optimizatoarelor, ultimele 90 de zile) și vremea acelor zile de la Open-Meteo: zile senine și parțial
+  senine, umbră recunoscută. Rezultatul e gata la câteva minute după pornire (apoi în fiecare seară), nu după
+  săptămâni de zile senine noi. `huawei_solar_plus/string_orient/run` (doar administratori) o pornește pe loc.
+- Cardul Acoperiș: pe fiecare față „din optimizatoare: azimut, înclinare, precizie” (portocaliu dacă diferă de ce
+  e setat), precizia din detecția pe șiruri, în editor orientarea detectată a fiecărui șir și butonul
+  „⟳ Detectează orientarea din istoric”.
+- Prima alocare a șirurilor pe fețe ține cont de orientarea detectată (fața cea mai apropiată ca direcție).
+
 ## 0.7.0
 
 - Cardul Acoperiș în 3D: casa cu acoperișul în două / patru ape (sau plat), fețele puse pe laturi după orientarea

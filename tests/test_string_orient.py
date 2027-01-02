@@ -1,0 +1,145 @@
+"""The orientation of each optimizer string, learned from the recorder history."""
+
+from __future__ import annotations
+
+import math
+from datetime import timedelta
+from typing import Any
+from unittest.mock import AsyncMock, patch
+
+from homeassistant.core import HomeAssistant
+from homeassistant.util import dt as dt_util
+
+from custom_components.huawei_solar_plus import string_orient
+from custom_components.huawei_solar_plus.prognoza import orient
+from custom_components.huawei_solar_plus.prognoza.solar import (
+    Plane,
+    SystemParams,
+    solar_position,
+    system_power,
+)
+
+LAT, LON = 46.2, 24.8
+DAYS = 30
+
+
+def _weather() -> dict[str, Any]:
+    keys = (
+        "time",
+        "shortwave_radiation",
+        "diffuse_radiation",
+        "direct_normal_irradiance",
+        "temperature_2m",
+        "wind_speed_10m",
+    )
+    block: dict[str, list] = {k: [] for k in keys}
+    t0 = (dt_util.utcnow() - timedelta(days=DAYS)).replace(
+        hour=0, minute=0, second=0, microsecond=0
+    )
+    for i in range(DAYS * 24):
+        end = t0 + timedelta(hours=i + 1)
+        zen, _ = solar_position(end - timedelta(minutes=30), LAT, LON)
+        cz = math.cos(math.radians(zen))
+        if cz <= 0:
+            ghi = dhi = dni = 0.0
+        else:
+            dni = 900 * math.exp(-0.15 / max(cz, 0.05))
+            dhi = 90 * cz**0.5
+            ghi = dni * cz + dhi
+        block["time"].append(end.strftime("%Y-%m-%dT%H:%M"))
+        block["shortwave_radiation"].append(round(ghi, 1))
+        block["diffuse_radiation"].append(round(dhi, 1))
+        block["direct_normal_irradiance"].append(round(dni, 1))
+        block["temperature_2m"].append(10.0)
+        block["wind_speed_10m"].append(2.0)
+    return {"hourly": block}
+
+
+def _string(weather: dict[str, Any], az: float, tilt: float, kwp: float):
+    hours = orient.weather_hours(weather, LAT, LON)
+    one = [Plane(azimuth=az, tilt=tilt, kwp=kwp)]
+    out: dict[str, dict[str, float]] = {}
+    for h, (w, mid, _cs) in hours.items():
+        p = system_power(one, SystemParams(), w, mid, LAT, LON)
+        if p <= 0:
+            continue
+        day = dt_util.as_local(dt_util.parse_datetime(h)).date().isoformat()
+        out.setdefault(day, {})[h] = p
+    return out
+
+
+async def test_each_string_gets_its_own_orientation(hass: HomeAssistant) -> None:
+    hass.config.latitude, hass.config.longitude = LAT, LON
+    weather = _weather()
+    prod = {
+        "INV:1": _string(weather, 180, 30, 9.0),
+        "INV:2": _string(weather, 270, 25, 5.0),
+    }
+    so = string_orient.StringOrientation(hass)
+    opts = [{"key": "INV:1", "rated": 450}] * 20 + [{"key": "INV:2", "rated": 450}] * 11
+    with (
+        patch.object(so, "production", AsyncMock(return_value=prod)),
+        patch.object(
+            string_orient.OpenMeteoClient,
+            "past_hourly",
+            AsyncMock(return_value=weather),
+        ),
+        patch.object(string_orient.layout, "optimizers", return_value=opts),
+    ):
+        res = await so.async_run()
+    s1, s2 = res["strings"]["INV:1"], res["strings"]["INV:2"]
+    assert abs(s1["azimuth"] - 180) <= 10 and abs(s1["tilt"] - 30) <= 10
+    assert abs(s2["azimuth"] - 270) <= 10 and abs(s2["tilt"] - 25) <= 10
+    assert s1["clear_days"] >= 20 and s1["precision"] > 50
+    assert (await so._store.async_load())["strings"]["INV:2"]["azimuth"] == s2[
+        "azimuth"
+    ]
+
+
+def test_strings_go_to_the_face_they_point_to() -> None:
+    from custom_components.huawei_solar_plus import layout
+
+    planes = [
+        {"id": "a", "azimuth": 198, "tilt": 25, "kwp": 9.3},
+        {"id": "b", "azimuth": 270, "tilt": 25, "kwp": 5.0},
+    ]
+    opts = [{"key": "INV:1", "rated": 450}] * 26 + [{"key": "INV:2", "rated": 450}] * 12
+    # the longer string points west: it goes on the west face, not the biggest one
+    learned = {
+        "INV:1": {"azimuth": 260, "tilt": 25},
+        "INV:2": {"azimuth": 190, "tilt": 30},
+    }
+    lay = layout.default_layout(planes, opts, 0, learned)
+    assert lay["strings"] == {"INV:1": "b", "INV:2": "a"}
+
+
+async def test_production_sums_the_optimizers_of_a_string(hass: HomeAssistant) -> None:
+    from types import SimpleNamespace
+
+    start = dt_util.start_of_local_day() - timedelta(days=1) + timedelta(hours=12)
+    ts = dt_util.as_utc(start).timestamp()
+    stats = {
+        "sensor.a": [{"start": ts, "mean": 300.0}],
+        "sensor.b": [{"start": ts, "mean": 100.0}],
+        "sensor.c": [{"start": ts, "mean": None}],
+    }
+    opts = [
+        {"key": "I:1", "entity": "sensor.a", "rated": 450},
+        {"key": "I:1", "entity": "sensor.b", "rated": 450},
+        {"key": "I:2", "entity": "sensor.c", "rated": 450},
+    ]
+    so = string_orient.StringOrientation(hass)
+
+    async def run(func, *args):
+        return stats
+
+    with (
+        patch.object(string_orient.layout, "optimizers", return_value=opts),
+        patch(
+            "homeassistant.components.recorder.get_instance",
+            return_value=SimpleNamespace(async_add_executor_job=run),
+        ),
+    ):
+        prod = await so.production()
+    day = dt_util.as_local(start).date().isoformat()
+    assert prod == {"I:1": {day: {dt_util.as_utc(start).isoformat(): 0.4}}}

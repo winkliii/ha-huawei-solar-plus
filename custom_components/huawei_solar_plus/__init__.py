@@ -51,7 +51,7 @@ from tmodbus.exceptions import (
     IllegalFunctionError,
 )
 
-from . import forecast, hints, migration, panel, roof
+from . import forecast, hints, migration, panel, roof, string_orient
 from .const import (
     CONF_BAUDRATE,
     CONF_ENABLE_PARAMETER_CONFIGURATION,
@@ -423,6 +423,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: HuaweiSolarConfigEntry) 
         await forecast.async_announce(hass, entry)
         await hints.async_charger_hint(hass, entry, entry.runtime_data)
         roof.async_register(hass)
+        await string_orient.async_setup(hass)
 
         # The first refresh of a configuration coordinator only reads the registers of entities that
         # are enabled by default, so entities the user enabled stay unavailable until the next refresh
@@ -524,6 +525,7 @@ async def async_unload_entry(
         for device_data in reversed(device_datas):
             await device_data.device.stop()
         await forecast.async_stop(hass, entry)
+        string_orient.async_unload(hass, entry)
     # A disabled entry no longer wants the Fotovoltaic page.
     await panel.async_update_panel(hass)
 
