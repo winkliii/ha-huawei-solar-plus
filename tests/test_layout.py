@@ -207,3 +207,27 @@ async def test_today_energy_from_5_minute_statistics(hass: HomeAssistant) -> Non
         )
     assert opt == {"A": 0.1}  # 2 x 5 min at 600 W
     assert pv == {"INV:3": 0.1}  # 5 min at 1200 W
+
+
+async def test_building_position_is_saved(
+    hass: HomeAssistant, hass_ws_client, hass_admin_user
+) -> None:
+    """The point clicked on the map for each building is kept."""
+    _entry_with_optimizers(hass)
+    roof.async_register(hass)
+    client = await hass_ws_client(hass)
+    await client.send_json(
+        {
+            "id": 41,
+            "type": "huawei_solar_plus/layout/save",
+            "buildings": [
+                {"id": "b1", "name": "Casa", "planes": [], "pos": [46.15, 24.34]},
+                {"id": "b2", "name": "Garaj", "planes": []},
+            ],
+        }
+    )
+    msg = await client.receive_json()
+    assert msg["success"], msg
+    stored = await layout._store(hass).async_load()
+    assert stored["buildings"][0]["pos"] == [46.15, 24.34]
+    assert "pos" not in stored["buildings"][1]

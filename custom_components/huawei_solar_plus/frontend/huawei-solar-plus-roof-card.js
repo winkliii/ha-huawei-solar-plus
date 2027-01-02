@@ -375,6 +375,15 @@ class HspRoofCard extends HTMLElement {
     if (this._ed) this.editor(d);
   }
 
+  // unde e clădirea: punctul pus pe hartă, altfel mijlocul fețelor ei marcate pe hartă
+  buildingPos(b, editing) {
+    if (b.pos?.length === 2) return b.pos;
+    const marked = (editing ? this._ed?.marked : this._d?.marked) || [];
+    const ids = new Set((b.planes || []).map((p) => (typeof p === "string" ? p : p.id)));
+    const pts = marked.filter((f) => ids.has(f.id)).flatMap((f) => f.pts || []);
+    return pts.length ? [pts.reduce((a, q) => a + q[0], 0) / pts.length, pts.reduce((a, q) => a + q[1], 0) / pts.length] : null;
+  }
+
   openEditor() {
     const l = this._d.layout;
     this._ed = { buildings: l.buildings.map((b) => ({ ...b, planes: [...b.planes] })), strings: { ...l.strings }, panels: { ...(l.panels || {}) }, hidden: [...(l.hidden || [])], extra: { ...l.extra }, marked: (this._d.marked || []).map((f) => ({ ...f, pts: (f.pts || []).map((p) => [...p]) })) };
@@ -427,14 +436,28 @@ class HspRoofCard extends HTMLElement {
     const P = (p) => proj(cam, p);
     // clădirile una lângă alta, pe axa dreaptă a camerei
     const geos = [];
-    let off = 0;
-    M.buildings.forEach((b, i) => {
-      const g0 = buildGeometry(b, 0, 0);
-      const span = Math.max(g0.W, g0.D) * 1.15 + 3;
-      if (i) off += span / 2;
-      geos.push({ b, g: buildGeometry(b, cam.r[0] * off, cam.r[1] * off) });
-      off += span / 2;
-    });
+    const at = M.buildings.map((b) => this.buildingPos(b));
+    if (M.buildings.length > 1 && at.every(Boolean)) {
+      // clădirile la locul lor real (metri spre est / nord față de mijloc); depărtate cât să nu se suprapună
+      const toM = (q) => [(q[1] - at[0][1]) * 111320 * Math.cos(at[0][0] * RAD), (q[0] - at[0][0]) * 111320];
+      const xy = at.map(toM), r = M.buildings.map((b) => { const g0 = buildGeometry(b, 0, 0); return Math.max(g0.W, g0.D) * 0.6; });
+      const mx = xy.reduce((a, q) => a + q[0], 0) / xy.length, my = xy.reduce((a, q) => a + q[1], 0) / xy.length;
+      let k = 1;
+      for (let i = 0; i < xy.length; i++) for (let j = i + 1; j < xy.length; j++) {
+        const dd = Math.hypot(xy[i][0] - xy[j][0], xy[i][1] - xy[j][1]) || 0.01;
+        k = Math.max(k, (r[i] + r[j] + 1.5) / dd);
+      }
+      M.buildings.forEach((b, i) => geos.push({ b, g: buildGeometry(b, (xy[i][0] - mx) * k, (xy[i][1] - my) * k) }));
+    } else {
+      let off = 0;
+      M.buildings.forEach((b, i) => {
+        const g0 = buildGeometry(b, 0, 0);
+        const span = Math.max(g0.W, g0.D) * 1.15 + 3;
+        if (i) off += span / 2;
+        geos.push({ b, g: buildGeometry(b, cam.r[0] * off, cam.r[1] * off) });
+        off += span / 2;
+      });
+    }
     geos.sort((x, y) => P([x.g.foot[0][0], x.g.foot[0][1], 0])[2] - P([y.g.foot[0][0], y.g.foot[0][1], 0])[2]);
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
     const ext = (q) => { minX = Math.min(minX, q[0]); maxX = Math.max(maxX, q[0]); minY = Math.min(minY, q[1]); maxY = Math.max(maxY, q[1]); };
@@ -605,7 +628,7 @@ class HspRoofCard extends HTMLElement {
       return `<div class="row"><span class="l">${invName(list[0])} · ${tr("șir", "string")} ${list[0].string} · ${list.length} ${tr("panouri", "panels")} · ${nf(now, 0)} W${det}</span><select data-str="${esc(k)}">${mixed(k) ? `<option selected>— ${tr("pe mai multe fețe, din istoric", "on several faces, from history")} —</option>` : ""}${pOpts(mixed(k) ? null : strOn(k))}</select></div>`;
     }).join("");
     el.innerHTML = `<h4>${tr("Clădiri", "Buildings")}</h4>
-${ed.buildings.map((b, i) => `<div class="row"><input data-bname="${i}" value="${esc(b.name)}" maxlength="40"><button class="btn" data-bdel="${i}"${ed.buildings.length < 2 ? " disabled" : ""} title="${tr("Șterge clădirea (fețele ei trec pe prima)", "Delete the building (its faces move to the first one)")}">✕</button></div>`).join("")}
+${ed.buildings.map((b, i) => `<div class="row"><input data-bname="${i}" value="${esc(b.name)}" maxlength="40"><button class="btn" data-bpos="${i}" title="${tr("Apasă, apoi dă clic pe clădire pe harta din satelit", "Press, then click the building on the satellite map")}">📍 ${b.pos ? tr("pe hartă ✓", "on map ✓") : tr("pune pe hartă", "place on map")}</button><button class="btn" data-bdel="${i}"${ed.buildings.length < 2 ? " disabled" : ""} title="${tr("Șterge clădirea (fețele ei trec pe prima)", "Delete the building (its faces move to the first one)")}">✕</button></div>`).join("")}
 <div class="row"><button class="btn" id="badd">＋ ${tr("Clădire nouă", "New building")}</button></div>
 <h4>${tr("Fețele acoperișului", "Roof faces")}</h4>
 ${M.planes.filter((p) => !p.marked && !p.detected).length ? M.planes.filter((p) => !p.marked && !p.detected).map((p) => `<div class="row"><span class="l">${esc(p.name || p.id)} · ${Math.round(p.azimuth)}° ${dirName(p.azimuth)}, ${Math.round(p.tilt)}° · ${nf(p.kwp, 1)} kWp</span><select data-plane="${esc(p.id)}">${bOpts(bOf(p.id))}</select>
@@ -662,7 +685,13 @@ ${strs ? `<h4>${tr("Șirurile de optimizatoare", "Optimizer strings")}</h4>${str
       [S.lat, S.lon] = worldLL(drag.c[0] - (p[0] - drag.p[0]), drag.c[1] - (p[1] - drag.p[1]), S.z); this.satDraw();
     });
     cv.addEventListener("pointerup", (e) => {
+      const moved = drag?.moved;
       drag = null;
+      if (this._place != null && !moved) {
+        const b = this._ed?.buildings[this._place];
+        if (b) b.pos = ll(xy(e));
+        this._place = null; this.draw(); return;
+      }
       if (!this._mk) return;
       this._mk.push(ll(xy(e)));
       if (this._mk.length === 3) {
@@ -746,6 +775,13 @@ ${strs ? `<h4>${tr("Șirurile de optimizatoare", "Optimizer strings")}</h4>${str
       g.fillStyle = "rgba(0,0,0,.65)"; const tw = g.measureText(t).width; g.fillRect(mid[0] - tw / 2 - 4 * dpr, mid[1] - 10 * dpr, tw + 8 * dpr, 18 * dpr);
       g.fillStyle = "#fff"; g.fillText(t, mid[0] - tw / 2, mid[1] + 4 * dpr);
     });
+    (this._ed?.buildings || []).forEach((b) => {
+      const q = this.buildingPos(b, true); if (!q) return;
+      const p = px(q);
+      g.fillStyle = "#e0413a"; g.beginPath(); g.arc(p[0], p[1], 6 * dpr, 0, 7); g.fill();
+      const t = b.name || ""; g.fillStyle = "rgba(0,0,0,.65)"; const tw = g.measureText(t).width;
+      g.fillRect(p[0] + 8 * dpr, p[1] - 10 * dpr, tw + 8 * dpr, 18 * dpr); g.fillStyle = "#fff"; g.fillText(t, p[0] + 12 * dpr, p[1] + 4 * dpr);
+    });
     if (this._mk) {
       const pts = this._mk.map(px);
       if (this._hover) pts.push(this._hover);
@@ -753,12 +789,12 @@ ${strs ? `<h4>${tr("Șirurile de optimizatoare", "Optimizer strings")}</h4>${str
       g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(...p) : g.moveTo(...p))); g.stroke();
       this._mk.map(px).forEach((p) => { g.beginPath(); g.arc(p[0], p[1], 4 * dpr, 0, 7); g.fill(); });
     }
-    this._satBox?.classList.toggle("mk", !!this._mk);
+    this._satBox?.classList.toggle("mk", !!this._mk || this._place != null);
     const A = this._anc, anc = S.src === "ancpi";
     const cr = this._satBox?.querySelector("#satcr");
     if (cr) cr.textContent = anc && A?.im?.naturalWidth ? SOURCES.ancpi.credit : SOURCES.esri.credit + (anc ? " · " + (A?.loading ? tr("se încarcă ortofoto ANCPI…", "loading ANCPI orthophoto…") : tr("ANCPI nu răspunde acum", "ANCPI is not answering now")) : "");
     let hint = this._satBox?.querySelector(".hint");
-    const txt = this._mk ? [tr("Apasă pe streașină, la un capăt al panourilor", "Click on the eave, at one end of the panels"), tr("…acum la celălalt capăt al streașinii", "…now at the other end of the eave"), tr("…și un punct spre coamă (sus pe pantă)", "…and one point towards the ridge (up the slope)")][this._mk.length] : "";
+    const txt = this._place != null ? tr(`Dă clic pe „${this._ed?.buildings[this._place]?.name || ""}” pe hartă`, `Click "${this._ed?.buildings[this._place]?.name || ""}" on the map`) : this._mk ? [tr("Apasă pe streașină, la un capăt al panourilor", "Click on the eave, at one end of the panels"), tr("…acum la celălalt capăt al streașinii", "…now at the other end of the eave"), tr("…și un punct spre coamă (sus pe pantă)", "…and one point towards the ridge (up the slope)")][this._mk.length] : "";
     if (txt && !hint) { hint = document.createElement("div"); hint.className = "hint"; this._satBox.appendChild(hint); }
     if (hint) { hint.textContent = txt; hint.hidden = !txt; }
     const bm = this.$("bmark"); if (bm) bm.textContent = this._mk ? "✕ " + tr("Renunță la marcare", "Stop marking") : "＋ " + tr("Față pe hartă", "Face on map");
@@ -780,6 +816,9 @@ ${strs ? `<h4>${tr("Șirurile de optimizatoare", "Optimizer strings")}</h4>${str
       if (this._ed) { this._ed = null; this.$("ed").hidden = true; this.draw(); return; }
       this.openEditor();
       this.draw();
+    } else if (btn.dataset.bpos != null) {
+      this._mk = null; this._place = +btn.dataset.bpos; this.satDraw();
+      this._satBox?.scrollIntoView({ behavior: "smooth", block: "center" });
     } else if (id === "bsplitno") {
       localStorage.setItem("hsp_split_no", "1"); this.$("split").hidden = true;
     } else if (id === "bsplit") {
@@ -816,7 +855,7 @@ ${strs ? `<h4>${tr("Șirurile de optimizatoare", "Optimizer strings")}</h4>${str
       btn.disabled = true;
       try {
         const ed = this._ed;
-        const res = await this._h.callWS({ type: "huawei_solar_plus/layout/save", buildings: ed.buildings.map((b) => ({ id: b.id, name: b.name, planes: b.planes })), strings: ed.strings, panels: ed.panels, hidden: ed.hidden, extra: ed.extra, marked: ed.marked.map((f) => ({ id: f.id, name: f.name || "", azimuth: Math.round(f.azimuth * 10) / 10, tilt: f.tilt ?? null, count: +f.count || 0, pts: f.pts })) });
+        const res = await this._h.callWS({ type: "huawei_solar_plus/layout/save", buildings: ed.buildings.map((b) => ({ id: b.id, name: b.name, planes: b.planes, ...(b.pos ? { pos: b.pos } : {}) })), strings: ed.strings, panels: ed.panels, hidden: ed.hidden, extra: ed.extra, marked: ed.marked.map((f) => ({ id: f.id, name: f.name || "", azimuth: Math.round(f.azimuth * 10) / 10, tilt: f.tilt ?? null, count: +f.count || 0, pts: f.pts })) });
         this._ed = null; this.$("ed").hidden = true;
         this._d = { ...res, admin: this._d.admin };
         this.draw();

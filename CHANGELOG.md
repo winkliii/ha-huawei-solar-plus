@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.7
+
+- Clădirile stau în casa 3D la locul lor real: în editor, la fiecare clădire, „📍 pune pe hartă” și un clic pe ea pe
+  harta din satelit (sau, fără punct, mijlocul fețelor ei marcate pe hartă). Distanțele se măresc doar cât să nu se
+  suprapună desenele. Fără poziții, ca înainte, una lângă alta.
+
 ## 0.10.6
 
 - Cardul Acoperiș întreabă singur „Sunt două clădiri?” când detecția găsește două fețe pe aceeași direcție cu

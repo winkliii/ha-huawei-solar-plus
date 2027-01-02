@@ -441,6 +441,11 @@ _ID = vol.All(str, vol.Length(min=1, max=64))
                     vol.Optional("id"): _ID,
                     vol.Required("name"): _NAME,
                     vol.Required("planes"): [_ID],
+                    # where the building stands (clicked on the satellite map): [lat, lon]
+                    vol.Optional("pos"): vol.Any(
+                        None,
+                        vol.All([vol.Coerce(float)], vol.Length(min=2, max=2)),
+                    ),
                 }
             ],
             vol.Length(min=1, max=20),
@@ -485,6 +490,7 @@ async def ws_layout_save(
             "id": b.get("id") or uuid.uuid4().hex[:8],
             "name": b["name"].strip() or "Casa",
             "planes": b["planes"],
+            **({"pos": b["pos"]} if b.get("pos") else {}),
         }
         for b in msg["buildings"]
     ]
