@@ -10,7 +10,7 @@
             "old_integration_active": "Integrarea originală **Huawei Solar** e încă activă. Dezactiveaz-o întâi (Setări → Dispozitive și servicii → Huawei Solar → ⋮ → Dezactivează), apoi adaugă Huawei Solar Plus. Cele două nu trebuie să citească dispozitivul în același timp; entitățile integrării vechi sunt preluate, cu aceleași ID-uri."
         },
         "error": {
-            "cannot_connect": "Conectarea a eșuat",
+            "cannot_connect": "Conectarea a eșuat. Verifică setările de pe echipament: în aplicația FusionSolar (ca instalator) → Dispozitive → SDongle sau EMMA → Setări → Modbus TCP → „Activat (nerestricționat)”. Adresa e IP-ul SDongle-ului / EMMA-ului din rețeaua ta, portul 502 (la conectarea direct la WiFi-ul intern al invertorului: 6607). Doar o aplicație se poate conecta o dată — oprește alte integrări Modbus.",
             "connection_interrupted": "Conexiune întreruptă — invertorul acceptă doar o singură conexiune Modbus simultană. Verificați dacă o altă aplicație sau dispozitiv (SCharger, EMS, ...) este conectat, închideți-o și încercați din nou.",
             "invalid_auth": "Autentificare nevalidă",
             "invalid_slave_ids": "ID-urile slave trebuie să fie o listă de numere întregi separate prin virgulă",
@@ -88,7 +88,8 @@
                     "host": "Gazdă",
                     "port": "Port",
                     "slave_ids": "ID-uri slave: AUTO pentru descoperire automată, altfel o listă separată prin virgulă"
-                }
+                },
+                "description": "Înainte: pornește Modbus TCP pe SDongle / EMMA din aplicația FusionSolar (Dispozitive → SDongle sau EMMA → Setări → Modbus TCP → „Activat (nerestricționat)”). Stația de încărcare Huawei se vede aici doar prin EMMA."
             },
             "setup_serial": {
                 "data": {

@@ -46,6 +46,14 @@ rețea, casă), **Invertor** (stare, șiruri PV, tensiune, temperatură, putere 
 după tipul lor, deci merge oricum s-ar numi entitățile la tine, fără să configurezi nimic. Se ascunde din
 opțiunile integrării („Arată pagina Fotovoltaic în bara laterală”).
 
+## Stația de încărcare și SDongle
+
+Stația de încărcare Huawei (SCharger) se vede prin Modbus **doar printr-un EMMA**: cu EMMA integrarea găsește
+singură stația, cu date și control (mod de lucru, curent maxim, încărcare din surplus PV). Cu doar SDongle /
+invertor, Huawei nu expune stația prin Modbus — rămâne în aplicația FusionSolar; integrarea te anunță la instalare.
+Înainte de instalare pornește Modbus TCP pe SDongle / EMMA: FusionSolar → Dispozitive → SDongle sau EMMA →
+Setări → Modbus TCP → „Activat (nerestricționat)”.
+
 ## Prognoza de producție
 
 - **Ai deja o prognoză** (Dynamic Battery, Solcast, Forecast.Solar sau Open-Meteo Solar Forecast): la instalare

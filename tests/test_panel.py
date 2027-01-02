@@ -72,3 +72,29 @@ async def test_forecast_issue_only_without_forecast(hass: HomeAssistant) -> None
     assert (
         ir.async_get(hass).async_get_issue(DOMAIN, forecast.ISSUE_NO_FORECAST) is None
     )
+
+
+async def test_charger_hint_only_without_emma(hass: HomeAssistant) -> None:
+    """SDongle / inverter only: one note that the EV charger needs an EMMA."""
+    from types import SimpleNamespace
+    from unittest.mock import MagicMock, patch
+
+    from huawei_solar import EMMADevice, SDongleDevice
+    from pytest_homeassistant.common import MockConfigEntry
+
+    from custom_components.huawei_solar_plus import hints
+
+    entry = MockConfigEntry(domain="huawei_solar_plus")
+    entry.add_to_hass(hass)
+    emma = [SimpleNamespace(device=MagicMock(spec=EMMADevice))]
+    dongle = [SimpleNamespace(device=MagicMock(spec=SDongleDevice))]
+    target = (
+        "custom_components.huawei_solar_plus.hints.persistent_notification.async_create"
+    )
+    with patch(target) as note:
+        await hints.async_charger_hint(hass, entry, emma)
+        assert not note.called
+        await hints.async_charger_hint(hass, entry, dongle)
+        assert "EMMA" in note.call_args.args[1]
+        await hints.async_charger_hint(hass, entry, dongle)  # only once
+        assert note.call_count == 1

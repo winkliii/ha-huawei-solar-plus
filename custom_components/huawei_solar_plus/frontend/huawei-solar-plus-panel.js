@@ -216,7 +216,7 @@ class HspPutere extends Base {
 ${row("pv", M.e_pv || M.i_p, "mdi:solar-panel", "Panouri", false)}
 ${M.e_bat || M.b_p ? row("bat", M.e_bat || M.b_p, "mdi:home-battery", "Baterie", true) : ""}
 ${row("gr", M.m_p || M.e_grid || M.e_load, "mdi:transmission-tower", "Rețea", true)}
-${M.e_load ? row("ld", M.e_load, "mdi:home-lightning-bolt", "Casa", false) : ""}`);
+${M.e_load || (M.i_ac && M.m_p) ? row("ld", M.e_load || M.i_ac, "mdi:home-lightning-bolt", "Casa", false) : ""}`);
   }
   bar(id, w, max, mid, col) {
     const b = this.$(id + "b"); if (!b) return; const f = Math.min(1, Math.abs(w || 0) / (max || 1));
@@ -230,6 +230,8 @@ ${M.e_load ? row("ld", M.e_load, "mdi:home-lightning-bolt", "Casa", false) : ""}
     let gr = NaN;
     if (M.e_load && !isNaN(pv) && !isNaN(ld)) gr = pv - ld - (isNaN(bat) ? 0 : bat);
     else if (M.m_p) gr = this.v(M.m_p);
+    // fără EMMA: casa = ieșirea AC a invertorului − ce trimite contorul în rețea
+    const ldx = M.e_load ? ld : M.i_ac && M.m_p ? this.v(M.i_ac) - this.v(M.m_p) : NaN;
     const der = this.s(M.i_der), pvMax = parseFloat(der?.attributes?.max) || Math.max(5000, pv || 0), bMax = this.v(M.b_max) || 5000;
     const soc = this.v(M.e_soc || M.b_soc), a = this.$("arc");
     if (a) {
@@ -246,7 +248,7 @@ ${M.e_load ? row("ld", M.e_load, "mdi:home-lightning-bolt", "Casa", false) : ""}
     }
     const gAct = Math.abs(gr) >= 30; this.$("grv").textContent = gAct ? pf(gr) : "–"; this.$("grd").textContent = isNaN(gr) ? "" : !gAct ? "echilibru" : gr > 0 ? "trimite" : "ia din rețea";
     this.$("grl").textContent = "ia " + kw(pvMax); this.$("grr").textContent = "trimite " + kw(pvMax); this.bar("gr", gr, pvMax, true, gr > 0 ? "#378ADD" : "#DB4437");
-    if (this.$("ldv")) { this.$("ldv").textContent = pf(ld); this.$("ldl").textContent = "0"; this.$("ldr").textContent = kw(pvMax); this.bar("ld", ld, pvMax, false, "#9B59B6"); }
+    if (this.$("ldv")) { this.$("ldv").textContent = pf(ldx); this.$("ldl").textContent = "0"; this.$("ldr").textContent = kw(pvMax); this.bar("ld", ldx, pvMax, false, "#9B59B6"); }
     const pvOn = pv >= 50; let h;
     if (gr < -30 && !pvOn && !(bat < -20)) h = "Casa ia curent din rețea";
     else if (gr < -30) h = "Casa ia și din rețea " + pf(gr);

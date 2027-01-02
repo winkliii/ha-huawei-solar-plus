@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.1
+
+- La instalare: pașii de pe echipament (Modbus TCP pornit pe SDongle / EMMA din FusionSolar) apar în formular și
+  în mesajul de eroare la conectare.
+- Fără EMMA (doar SDongle / invertor): anunț o singură dată că stația de încărcare Huawei se vede prin Modbus doar
+  cu un EMMA.
+- Pagina Fotovoltaic fără EMMA: consumul casei din invertor și contor.
+
 ## 0.4.0
 
 - **Prognoza de producție inclusă** (motorul Dynamic Battery, MIT): pornește doar când nu există altă prognoză;

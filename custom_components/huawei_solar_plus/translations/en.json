@@ -10,7 +10,7 @@
             "old_integration_active": "The original **Huawei Solar** integration is still enabled. Disable it first (Settings → Devices & services → Huawei Solar → ⋮ → Disable), then add Huawei Solar Plus. Both must never poll the device at the same time; the entities of the original integration are taken over, with the same entity IDs."
         },
         "error": {
-            "cannot_connect": "Failed to connect",
+            "cannot_connect": "Connection failed. Check the device settings: in the FusionSolar app (as installer) → Devices → SDongle or EMMA → Settings → Modbus TCP → \"Enable (unrestricted)\". The host is the SDongle / EMMA IP in your network, port 502 (6607 when connected directly to the inverter's internal WiFi). Only one client can connect at a time — stop other Modbus integrations.",
             "connection_interrupted": "Connection interrupted — the inverter only supports one Modbus connection at a time. Check whether another app or device (SCharger, EMS, ...) is connected and close it, then try again.",
             "invalid_auth": "Invalid authentication",
             "invalid_slave_ids": "Slave IDs must be comma-separated list of ints",
@@ -88,7 +88,8 @@
                     "host": "Host",
                     "port": "Port",
                     "slave_ids": "Slave IDs: AUTO for auto-discovery, otherwise a comma separated list"
-                }
+                },
+                "description": "Before you start: enable Modbus TCP on the SDongle / EMMA in the FusionSolar app (Devices → SDongle or EMMA → Settings → Modbus TCP → \"Enable (unrestricted)\"). A Huawei EV charger is only seen here through an EMMA."
             },
             "setup_serial": {
                 "data": {
