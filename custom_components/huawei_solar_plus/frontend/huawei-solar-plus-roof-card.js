@@ -96,7 +96,7 @@ function corners(pts) {
   return [A, B, off(B, g.up), off(A, g.up)];
 }
 
-const CSS = `:host{display:block}ha-card{padding:16px;display:flex;flex-direction:column;gap:14px;height:100%;box-sizing:border-box}
+const CSS = `:host{display:block}ha-card{position:relative;padding:16px;display:flex;flex-direction:column;gap:14px;height:100%;box-sizing:border-box}
 .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .t{font-size:16px;font-weight:500;display:flex;align-items:center;gap:8px}
 .hr{display:flex;gap:8px;align-items:center}
@@ -109,7 +109,8 @@ const CSS = `:host{display:block}ha-card{padding:16px;display:flex;flex-directio
 .bar{height:6px;border-radius:3px;background:var(--divider-color);overflow:hidden}.bar span{display:block;height:100%;border-radius:3px;transition:width .6s}
 .scene{width:100%;overflow:hidden;border-radius:12px;background:linear-gradient(180deg,rgba(120,170,230,.10),rgba(120,170,230,0) 60%)}
 .scene svg{display:block;width:100%;height:auto;max-height:520px}
-.scene polygon.pn{cursor:pointer}.scene polygon.pn:hover{stroke:#fff;stroke-width:1.6}
+.scene{position:relative}.scene polygon.pn{cursor:pointer}
+.tip{position:absolute;pointer-events:none;z-index:2;background:rgba(20,24,32,.92);color:#fff;font-size:12px;line-height:1.35;padding:6px 9px;border-radius:8px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.35)}.tip b{font-size:14px;font-weight:500}.tip[hidden]{display:none}
 .det{font-size:13px;min-height:18px}.det a{color:#378ADD;cursor:pointer}
 .info{display:grid;grid-template-columns:minmax(180px,260px) 1fr;gap:16px;align-items:start}@media(max-width:620px){.info{grid-template-columns:1fr}}
 .g2{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
@@ -240,12 +241,24 @@ class HspRoofCard extends HTMLElement {
     this.shadowRoot.innerHTML = `<style>${CSS}</style><ha-card>
 <div class="hd"><span class="t"><ha-icon icon="mdi:home-roof"></ha-icon>${tr("Acoperiș — clădiri și panouri", "Roof — buildings and panels")}</span>
 <span class="hr"><span class="pill" id="src"><i></i><span id="srct">…</span></span><button class="btn" id="edit" hidden>✎ ${tr("Clădiri", "Buildings")}</button></span></div>
-<div class="scene" id="scene"></div>
+<div class="scene" id="scene"></div><div class="tip" id="tip" hidden></div>
 <div class="det" id="det"></div>
 <div class="leg" id="leg"></div>
 <div class="info"><div><div class="m">${tr("Precizia detecției orientării", "Orientation detection precision")}</div><div class="big" id="pr">–</div><div class="bar" style="margin-top:8px"><span id="prb"></span></div><div class="m" id="prm" style="margin-top:6px"></div></div>
 <div style="display:flex;flex-direction:column;gap:8px"><div id="pl" class="g2"></div><div class="m" id="note"></div></div></div>
 <div class="ed" id="ed" hidden></div></ha-card>`;
+    const sc = this.$("scene"), tip = this.$("tip");
+    sc.addEventListener("pointermove", (e) => {
+      const pn = e.target.closest?.("polygon.pn");
+      if (!pn) { tip.hidden = true; return; }
+      const o = this._panels?.[+pn.dataset.i]; if (!o) { tip.hidden = true; return; }
+      tip.innerHTML = this.todayText(o); tip.hidden = false;
+      const card = sc.parentElement.getBoundingClientRect(), r = sc.getBoundingClientRect();
+      let x = e.clientX - card.left + 14, y = e.clientY - card.top + 14;
+      const tw = tip.offsetWidth; if (x + tw > card.width - 8) x = e.clientX - card.left - tw - 14;
+      tip.style.left = x + "px"; tip.style.top = y + "px"; void r;
+    });
+    sc.addEventListener("pointerleave", () => { tip.hidden = true; });
     this._load();
     this._t = setInterval(() => { if (!this._ed) this._load(); }, 60 * 1000);
   }
@@ -413,11 +426,25 @@ class HspRoofCard extends HTMLElement {
             if (m != null && m > 40 && o.power < 0.6 * m) { stroke = "#DB4437"; sw = 0.14; }
           }
         }
-        out += `<polygon class="pn" data-i="${i}" points="${pts.map((q) => { const s = P(q); return s[0].toFixed(2) + "," + s[1].toFixed(2); }).join(" ")}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"${dash}><title>${esc(this.panelText(panels[i]))}</title></polygon>`;
+        out += `<polygon class="pn" data-i="${i}" points="${pts.map((q) => { const s = P(q); return s[0].toFixed(2) + "," + s[1].toFixed(2); }).join(" ")}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"${dash}></polygon>`;
       });
       u0 = u1;
     }
     return out;
+  }
+
+  // producția de azi: panoul (optimizatorul lui) sau șirul, unde nu sunt optimizatoare
+  todayText(o) {
+    const d = this._d || {}, t = d.today || {};
+    if (o.kind === "opt") {
+      const k = t[o.sn];
+      return `<b>${k != null ? nf(k, 2) + " kWh" : "–"}</b> ${tr("azi", "today")}<br>${tr("Panou", "Panel")} · ${tr("șir", "string")} ${o.string}${o.position != null ? " · " + tr("poziția", "pos.") + " " + o.position : ""}<br>${tr("acum", "now")} ${o.power != null ? nf(o.power, 0) + " W" : "–"}`;
+    }
+    const free = (d.pv_strings || []).filter((s) => !s.optimizers && s.today_kwh != null);
+    if (!free.length) return `${esc(o.plane?.name || "")}<br>${tr("fără date pe panou sau pe șir", "no panel or string data")}`;
+    const sum = free.reduce((a, s) => a + s.today_kwh, 0);
+    const rows = free.map((s) => `PV${s.string}${free.some((x) => x.inverter !== s.inverter) ? " …" + String(s.inverter).slice(-4) : ""}: ${nf(s.today_kwh, 2)} kWh${s.power != null ? " · " + nf(s.power, 0) + " W" : ""}`).join("<br>");
+    return `<b>${nf(sum, 2)} kWh</b> ${tr("azi", "today")} · ${free.length > 1 ? tr("șirurile fără optimizatoare", "strings without optimizers") : tr("șirul", "the string")}<br>${rows}`;
   }
 
   panelText(o) {

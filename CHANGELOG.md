@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.1
+
+- Cardul Acoperiș: cu mouse-ul pe un panou apare producția lui de azi (kWh, din statisticile de 5 minute ale
+  optimizatorului) și puterea de acum; pe panourile fără optimizator, producția de azi a șirului (tensiune × curent
+  pe intrarea PV a invertorului). Fără chenarul alb de la trecerea mouse-ului.
+
 ## 0.10.0
 
 - Cardul Acoperiș → ✎ Clădiri → „Pe harta din satelit”: poza casei (coordonatele din Home Assistant) și „＋ Față pe

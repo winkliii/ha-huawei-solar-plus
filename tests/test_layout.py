@@ -179,3 +179,31 @@ async def test_layout_websocket_and_save(
         )
         msg = await ws.receive_json()
         assert not msg["success"] and msg["error"]["code"] == "unauthorized"
+
+
+async def test_today_energy_from_5_minute_statistics(hass: HomeAssistant) -> None:
+    from types import SimpleNamespace
+    from unittest.mock import patch
+
+    from custom_components.huawei_solar_plus import layout
+
+    stats = {
+        "sensor.o1": [{"start": 1, "mean": 600.0}, {"start": 2, "mean": 600.0}],
+        "sensor.v": [{"start": 1, "mean": 400.0}],
+        "sensor.i": [{"start": 1, "mean": 3.0}],
+    }
+
+    async def run(func, *args):
+        return stats
+
+    with patch(
+        "homeassistant.components.recorder.get_instance",
+        return_value=SimpleNamespace(async_add_executor_job=run),
+    ):
+        opt, pv = await layout.today_energy(
+            hass,
+            [{"sn": "A", "entity": "sensor.o1"}],
+            [{"key": "INV:3", "v": "sensor.v", "i": "sensor.i"}],
+        )
+    assert opt == {"A": 0.1}  # 2 x 5 min at 600 W
+    assert pv == {"INV:3": 0.1}  # 5 min at 1200 W

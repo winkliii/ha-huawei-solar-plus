@@ -17,6 +17,7 @@ from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.storage import Store
+from homeassistant.util import dt as dt_util
 
 from .const import (
     CONF_ALL_OPTIMIZERS,
@@ -229,6 +230,107 @@ def _clean(layout: dict[str, Any], planes: list[dict[str, Any]]) -> dict[str, An
     }
 
 
+def _vi(hass: HomeAssistant, s: dict[str, Any]) -> float | None:
+    try:
+        return round(
+            float(hass.states.get(s["v"]).state) * float(hass.states.get(s["i"]).state)
+        )
+    except AttributeError, TypeError, ValueError:
+        return None
+
+
+TODAY_CACHE_S = 240  # the 5-minute statistics change at most every 5 minutes
+
+
+def pv_strings(hass: HomeAssistant) -> list[dict[str, Any]]:
+    """Every PV input of every inverter, with its voltage / current entities."""
+    ent_reg = er.async_get(hass)
+    out: list[dict[str, Any]] = []
+    for entry in hass.config_entries.async_entries(DOMAIN):
+        for dd in getattr(entry, "runtime_data", None) or []:
+            count = getattr(dd.device, "pv_string_count", None)
+            inv = str(getattr(dd.device, "serial_number", "") or "")
+            if not count or not inv:
+                continue
+            for i in range(1, int(count) + 1):
+                v = ent_reg.async_get_entity_id(
+                    "sensor", DOMAIN, f"{inv}_pv_{i:02}_voltage"
+                )
+                c = ent_reg.async_get_entity_id(
+                    "sensor", DOMAIN, f"{inv}_pv_{i:02}_current"
+                )
+                if v and c:
+                    out.append(
+                        {
+                            "key": f"{inv}:{i}",
+                            "inverter": inv,
+                            "string": i,
+                            "v": v,
+                            "i": c,
+                        }
+                    )
+    return out
+
+
+async def today_energy(
+    hass: HomeAssistant, opts: list[dict[str, Any]], strings: list[dict[str, Any]]
+) -> tuple[dict[str, float], dict[str, float]]:
+    """kWh produced today: per optimizer (its power) and per PV input (voltage x current),
+    from the recorder's 5-minute statistics since local midnight."""
+    import time
+
+    cache = hass.data.setdefault(DOMAIN, {}).setdefault("today_cache", {})
+    if cache.get("at", 0) > time.monotonic() - TODAY_CACHE_S:
+        return cache["opt"], cache["pv"]
+    try:
+        from homeassistant.components.recorder import get_instance
+        from homeassistant.components.recorder.statistics import (
+            statistics_during_period,
+        )
+    except ImportError:
+        return {}, {}
+    ids = {o["entity"] for o in opts if o.get("entity")}
+    for s in strings:
+        ids |= {s["v"], s["i"]}
+    if not ids:
+        return {}, {}
+    start = dt_util.as_utc(dt_util.start_of_local_day())
+    try:
+        stats = await get_instance(hass).async_add_executor_job(
+            statistics_during_period,
+            hass,
+            start,
+            None,
+            ids,
+            "5minute",
+            None,
+            {"mean"},
+        )
+    except Exception:
+        return {}, {}
+
+    def means(eid: str) -> dict[Any, float]:
+        return {
+            r["start"]: float(r["mean"])
+            for r in stats.get(eid, [])
+            if r.get("mean") is not None
+        }
+
+    opt = {}
+    for o in opts:
+        m = means(o.get("entity") or "")
+        if m:
+            opt[o["sn"]] = round(sum(max(0.0, w) for w in m.values()) / 12 / 1000, 3)
+    pv = {}
+    for s in strings:
+        v, c = means(s["v"]), means(s["i"])
+        both = [max(0.0, v[t] * c[t]) for t in v if t in c]
+        if both:
+            pv[s["key"]] = round(sum(both) / 12 / 1000, 3)
+    cache.update(at=time.monotonic(), opt=opt, pv=pv)
+    return opt, pv
+
+
 async def layout_data(hass: HomeAssistant) -> dict[str, Any]:
     from . import string_orient  # imports this module
     from .roof import roof_data  # roof imports this module
@@ -263,6 +365,9 @@ async def layout_data(hass: HomeAssistant) -> dict[str, Any]:
             else default_layout(planes, opts, extra, learned.get("strings"))
         )
     layout = _clean(stored, planes)
+    strings = pv_strings(hass)
+    today_opt, today_pv = await today_energy(hass, opts, strings)
+    with_opt = {o["key"] for o in opts}
     return {
         "roof": roof,
         "layout": layout,
@@ -271,6 +376,18 @@ async def layout_data(hass: HomeAssistant) -> dict[str, Any]:
         "panel_wp": wp,
         "string_orient": learned,
         "marked": marked,
+        "today": today_opt,
+        "pv_strings": [
+            {
+                "key": s["key"],
+                "inverter": s["inverter"],
+                "string": s["string"],
+                "today_kwh": today_pv.get(s["key"]),
+                "power": _vi(hass, s),
+                "optimizers": s["key"] in with_opt,
+            }
+            for s in strings
+        ],
         "home": {
             "latitude": hass.config.latitude,
             "longitude": hass.config.longitude,
