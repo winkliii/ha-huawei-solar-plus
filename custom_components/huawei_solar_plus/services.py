@@ -11,7 +11,11 @@ from datetime import UTC, date, datetime, time, timedelta
 from typing import Any, Literal, TypedDict, TypeVar
 
 import homeassistant.helpers.config_validation as cv
-import probatio as vol
+
+try:
+    import probatio as vol
+except ImportError:  # Home Assistant before probatio (older 2026.x)
+    import voluptuous as vol  # type: ignore[no-redef]
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import ATTR_DATE, ATTR_DEVICE_ID, UnitOfEnergy
 from homeassistant.core import (

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.1
+
+- Pe un Home Assistant fără biblioteca `probatio` formularul de instalare nu se mai deschidea („Config flow could not
+  be loaded: Invalid handler specified”): acum se folosește `voluptuous` când `probatio` lipsește.
+
 ## 0.8.0
 
 - Orientarea fiecărui șir de optimizatoare se învață din istoricul pe care Home Assistant îl are deja (mediile pe

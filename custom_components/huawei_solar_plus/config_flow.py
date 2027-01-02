@@ -9,7 +9,11 @@ from collections.abc import Callable, Coroutine
 from typing import Any, override
 
 import homeassistant.helpers.config_validation as cv
-import probatio as vol
+
+try:
+    import probatio as vol
+except ImportError:  # Home Assistant before probatio (older 2026.x)
+    import voluptuous as vol  # type: ignore[no-redef]
 from homeassistant import config_entries
 from homeassistant.config_entries import ConfigFlowResult
 from homeassistant.const import (
