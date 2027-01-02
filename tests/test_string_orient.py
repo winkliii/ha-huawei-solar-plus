@@ -205,7 +205,7 @@ def test_lone_noisy_panel_joins_the_nearest_face() -> None:
             }
             for i in range(5)
         },
-        "odd": {"key": "k", "azimuth": 210, "tilt": 40, "kwp": 0.45, "precision": 20},
+        "odd": {"key": "k", "azimuth": 195, "tilt": 35, "kwp": 0.45, "precision": 20},
         **{
             f"w{i}": {
                 "key": "k",
@@ -219,3 +219,24 @@ def test_lone_noisy_panel_joins_the_nearest_face() -> None:
     }
     faces = string_orient.group_faces(per)
     assert [len(f["panels"]) for f in faces] == [6, 4]
+
+
+def test_real_roof_house_and_garage() -> None:
+    """One user's 38 optimizers (serials replaced): house south 12 / east 9 / west 9,
+    garage east 4 / west 4. The garage's west panels fit as north-west (unsure, shaded
+    in the morning); they go back to the building's west direction."""
+    import json
+    from pathlib import Path
+
+    per = json.loads((Path(__file__).parent / "fixtures_real_roof.json").read_text())
+    faces = {
+        (round(f["azimuth"] / 10) * 10, f["tilt"] >= 25): len(f["panels"])
+        for f in string_orient.group_faces(per)
+    }
+    assert faces[(170, False)] == 12  # house, south
+    assert faces[(260, True)] == 9  # house, west
+    assert faces[(90, True)] == 9  # house, east
+    assert (
+        sum(n for (az, steep), n in faces.items() if not steep and az != 170) == 8
+    )  # garage
+    assert all(not (az >= 300 or az <= 60) for az, _ in faces)  # nothing facing north

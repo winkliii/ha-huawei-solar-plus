@@ -42,6 +42,10 @@ MAX_AGE = timedelta(hours=20)
 RUN_AT_HOUR = 19
 FACE_JOIN = 22.0
 LONE_JOIN = 45.0
+TILT_WEIGHT = 2.0
+SMALL_FACE = 3  # a group this small joins a near bigger face (single fits are noisy)
+SURE = 60  # precision from which a panel's own fit is trusted
+NORTH = 60  # degrees around north where an unsure fit is not believed
 STORE_KEY = f"{DOMAIN}.string_orient"
 _DATA = "string_orient"
 WS_RUN = f"{DOMAIN}/string_orient/run"
@@ -268,16 +272,54 @@ def _mean(members: list[dict[str, Any]]) -> dict[str, float]:
 
 
 def _far(a: dict[str, float], b: dict[str, float]) -> float:
-    return _adist(a["azimuth"], b["azimuth"]) + 0.7 * abs(a["tilt"] - b["tilt"])
+    # tilt weighs more: a garage with a flatter roof facing the same way is another face
+    return _adist(a["azimuth"], b["azimuth"]) + TILT_WEIGHT * abs(a["tilt"] - b["tilt"])
+
+
+def _axes(per: dict[str, Any]) -> list[float]:
+    """The building's four directions, from the panels whose orientation is sure.
+
+    Roof faces of a house are 90 degrees apart; the rotation is the mean of the sure
+    azimuths modulo 90 (a circular mean over a 90 degree period).
+    """
+    sure = [v for v in per.values() if (v.get("precision") or 0) >= SURE]
+    if not sure:
+        return []
+    sx = sum(math.sin(math.radians(v["azimuth"] * 4)) * v["precision"] for v in sure)
+    sy = sum(math.cos(math.radians(v["azimuth"] * 4)) * v["precision"] for v in sure)
+    rot = math.degrees(math.atan2(sx, sy)) / 4
+    return [(rot + k * 90) % 360 for k in range(4)]
+
+
+def _snap_unsure(per: dict[str, Any]) -> dict[str, Any]:
+    """A panel whose fit is unsure and points north goes to the nearest direction of the
+    building that is not north (panels are not mounted facing north; an unsure north fit is
+    a low, afternoon-shifted face shaded in the morning, or a nearly flat one)."""
+    axes = [a for a in _axes(per) if _adist(a, 0) > NORTH]
+    out = {}
+    for sn, v in per.items():
+        if (
+            axes
+            and (v.get("precision") or 0) < SURE
+            and _adist(v["azimuth"], 0) <= NORTH
+        ):
+            v = {
+                **v,
+                "azimuth": round(min(axes, key=lambda a: _adist(a, v["azimuth"]))),
+                "snapped": True,
+            }
+        out[sn] = v
+    return out
 
 
 def group_faces(per: dict[str, Any]) -> list[dict[str, Any]]:
     """Optimizers with the same learned orientation form one roof face.
 
     Agglomerative: the two closest groups merge while their orientations are within
-    ``FACE_JOIN`` (azimuth degrees + 0.7 x tilt degrees); a lone panel then joins the nearest
-    face within ``LONE_JOIN`` (a single optimizer's fit is the noisiest).
+    ``FACE_JOIN`` (azimuth degrees + 2 x tilt degrees); a small group (up to ``SMALL_FACE`` panels)
+    then joins the nearest bigger face within ``LONE_JOIN`` (a single optimizer's fit is the noisiest).
     """
+    per = _snap_unsure(per)
     groups = [[{"sn": sn, **v}] for sn, v in per.items()]
     while len(groups) > 1:
         means = [_mean(g) for g in groups]
@@ -291,8 +333,8 @@ def group_faces(per: dict[str, Any]) -> list[dict[str, Any]]:
             break
         _, i, j = best
         groups[i] += groups.pop(j)
-    big = [g for g in groups if len(g) > 1]
-    for g in [g for g in groups if len(g) == 1]:
+    big = [g for g in groups if len(g) > SMALL_FACE]
+    for g in sorted((g for g in groups if len(g) <= SMALL_FACE), key=len):
         if big:
             near = min(big, key=lambda b: _far(_mean(b), _mean(g)))
             if _far(_mean(near), _mean(g)) <= LONE_JOIN:

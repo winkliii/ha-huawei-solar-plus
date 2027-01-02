@@ -1,0 +1,306 @@
+{
+"P00": {
+"key": "INV:1",
+"position": null,
+"azimuth": 260,
+"tilt": 35,
+"kwp": 0.45,
+"precision": 87
+},
+"P01": {
+"key": "INV:1",
+"position": null,
+"azimuth": 260,
+"tilt": 35,
+"kwp": 0.45,
+"precision": 90
+},
+"P02": {
+"key": "INV:1",
+"position": null,
+"azimuth": 260,
+"tilt": 35,
+"kwp": 0.45,
+"precision": 87
+},
+"P03": {
+"key": "INV:1",
+"position": null,
+"azimuth": 260,
+"tilt": 35,
+"kwp": 0.45,
+"precision": 77
+},
+"P04": {
+"key": "INV:1",
+"position": null,
+"azimuth": 260,
+"tilt": 35,
+"kwp": 0.45,
+"precision": 90
+},
+"P05": {
+"key": "INV:1",
+"position": null,
+"azimuth": 260,
+"tilt": 35,
+"kwp": 0.45,
+"precision": 88
+},
+"P06": {
+"key": "INV:1",
+"position": null,
+"azimuth": 100,
+"tilt": 30,
+"kwp": 0.45,
+"precision": 81
+},
+"P07": {
+"key": "INV:1",
+"position": null,
+"azimuth": 260,
+"tilt": 35,
+"kwp": 0.45,
+"precision": 89
+},
+"P08": {
+"key": "INV:1",
+"position": null,
+"azimuth": 100,
+"tilt": 30,
+"kwp": 0.45,
+"precision": 81
+},
+"P09": {
+"key": "INV:1",
+"position": null,
+"azimuth": 100,
+"tilt": 30,
+"kwp": 0.45,
+"precision": 81
+},
+"P10": {
+"key": "INV:1",
+"position": null,
+"azimuth": 100,
+"tilt": 30,
+"kwp": 0.45,
+"precision": 81
+},
+"P11": {
+"key": "INV:1",
+"position": null,
+"azimuth": 90,
+"tilt": 25,
+"kwp": 0.45,
+"precision": 72
+},
+"P12": {
+"key": "INV:1",
+"position": null,
+"azimuth": 100,
+"tilt": 35,
+"kwp": 0.45,
+"precision": 81
+},
+"P13": {
+"key": "INV:1",
+"position": null,
+"azimuth": 100,
+"tilt": 30,
+"kwp": 0.45,
+"precision": 81
+},
+"P14": {
+"key": "INV:2",
+"position": null,
+"azimuth": 170,
+"tilt": 10,
+"kwp": 0.45,
+"precision": 50
+},
+"P15": {
+"key": "INV:2",
+"position": null,
+"azimuth": 170,
+"tilt": 15,
+"kwp": 0.45,
+"precision": 56
+},
+"P16": {
+"key": "INV:2",
+"position": null,
+"azimuth": 170,
+"tilt": 15,
+"kwp": 0.45,
+"precision": 56
+},
+"P17": {
+"key": "INV:2",
+"position": null,
+"azimuth": 170,
+"tilt": 15,
+"kwp": 0.45,
+"precision": 57
+},
+"P18": {
+"key": "INV:2",
+"position": null,
+"azimuth": 170,
+"tilt": 15,
+"kwp": 0.45,
+"precision": 56
+},
+"P19": {
+"key": "INV:2",
+"position": null,
+"azimuth": 170,
+"tilt": 15,
+"kwp": 0.45,
+"precision": 57
+},
+"P20": {
+"key": "INV:2",
+"position": null,
+"azimuth": 170,
+"tilt": 15,
+"kwp": 0.45,
+"precision": 56
+},
+"P21": {
+"key": "INV:2",
+"position": null,
+"azimuth": 170,
+"tilt": 15,
+"kwp": 0.45,
+"precision": 56
+},
+"P22": {
+"key": "INV:2",
+"position": null,
+"azimuth": 170,
+"tilt": 15,
+"kwp": 0.45,
+"precision": 56
+},
+"P23": {
+"key": "INV:2",
+"position": null,
+"azimuth": 170,
+"tilt": 20,
+"kwp": 0.45,
+"precision": 52
+},
+"P24": {
+"key": "INV:2",
+"position": null,
+"azimuth": 170,
+"tilt": 15,
+"kwp": 0.45,
+"precision": 57
+},
+"P25": {
+"key": "INV:2",
+"position": null,
+"azimuth": 150,
+"tilt": 5,
+"kwp": 0.45,
+"precision": 0
+},
+"P26": {
+"key": "INV:3",
+"position": null,
+"azimuth": 250,
+"tilt": 40,
+"kwp": 0.45,
+"precision": 86
+},
+"P27": {
+"key": "INV:3",
+"position": null,
+"azimuth": 260,
+"tilt": 35,
+"kwp": 0.45,
+"precision": 79
+},
+"P28": {
+"key": "INV:3",
+"position": null,
+"azimuth": 310,
+"tilt": 15,
+"kwp": 0.45,
+"precision": 41
+},
+"P29": {
+"key": "INV:3",
+"position": null,
+"azimuth": 70,
+"tilt": 15,
+"kwp": 0.45,
+"precision": 70
+},
+"P30": {
+"key": "INV:3",
+"position": null,
+"azimuth": 310,
+"tilt": 15,
+"kwp": 0.45,
+"precision": 42
+},
+"P31": {
+"key": "INV:3",
+"position": null,
+"azimuth": 310,
+"tilt": 15,
+"kwp": 0.45,
+"precision": 43
+},
+"P32": {
+"key": "INV:3",
+"position": null,
+"azimuth": 310,
+"tilt": 15,
+"kwp": 0.45,
+"precision": 43
+},
+"P33": {
+"key": "INV:3",
+"position": null,
+"azimuth": 70,
+"tilt": 15,
+"kwp": 0.45,
+"precision": 69
+},
+"P34": {
+"key": "INV:3",
+"position": null,
+"azimuth": 350,
+"tilt": 10,
+"kwp": 0.45,
+"precision": 40
+},
+"P35": {
+"key": "INV:3",
+"position": null,
+"azimuth": 70,
+"tilt": 15,
+"kwp": 0.45,
+"precision": 70
+},
+"P36": {
+"key": "INV:3",
+"position": null,
+"azimuth": 80,
+"tilt": 20,
+"kwp": 0.45,
+"precision": 50
+},
+"P37": {
+"key": "INV:3",
+"position": null,
+"azimuth": 80,
+"tilt": 20,
+"kwp": 0.45,
+"precision": 59
+}
+}

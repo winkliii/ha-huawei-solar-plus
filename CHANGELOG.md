@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.2
+
+- Fețele detectate mai aproape de acoperișul real: un panou cu potrivire nesigură care iese spre nord (de obicei
+  o față puțin înclinată, umbrită dimineața) se aliniază la direcțiile clădirii (aflate din panourile sigure; fețele
+  unei case sunt la 90° una de alta); înclinarea cântărește mai mult la grupare (un garaj mai plat pe aceeași
+  direcție e altă față); grupurile de cel mult 3 panouri se lipesc de fața mare apropiată.
+- Test cu datele reale ale unui acoperiș (casă sud 12 / est 9 / vest 9, garaj est 4 / vest 4).
+
 ## 0.9.1
 
 - Instalarea lângă integrarea originală Huawei Solar încă pornită nu mai dă „Config flow could not be loaded:
