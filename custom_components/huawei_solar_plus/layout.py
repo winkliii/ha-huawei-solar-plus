@@ -142,9 +142,42 @@ def default_layout(
     }
 
 
+def detected_planes(learned: dict[str, Any]) -> list[dict[str, Any]]:
+    """The faces found by grouping the optimizers by their learned orientation."""
+    return [
+        {
+            "id": f["id"],
+            "name": f"Fața {i}",
+            "azimuth": f["azimuth"],
+            "tilt": f["tilt"],
+            "kwp": f["kwp"],
+            "detected": True,
+            "precision": f.get("precision"),
+        }
+        for i, f in enumerate(learned.get("faces") or [], 1)
+    ]
+
+
+def detected_layout(
+    planes: list[dict[str, Any]], learned: dict[str, Any], extra: int
+) -> dict[str, Any]:
+    """One building with the detected faces, every panel on the face its history points to."""
+    faces = learned.get("faces") or []
+    return {
+        "buildings": [{"id": "b1", "name": "Casa", "planes": [f["id"] for f in faces]}],
+        "strings": {},
+        "panels": {sn: f["id"] for f in faces for sn in f["panels"]},
+        "hidden": [p["id"] for p in planes if not p.get("detected")],
+        "extra": {faces[0]["id"]: extra} if extra and faces else {},
+        "saved": False,
+    }
+
+
 def _clean(layout: dict[str, Any], planes: list[dict[str, Any]]) -> dict[str, Any]:
-    """Drop faces that no longer exist; a face not on any building goes on the first one."""
+    """Drop faces that no longer exist; a face not on any building (and not hidden) goes on
+    the first one."""
     ids = [p["id"] for p in planes]
+    hidden = [h for h in layout.get("hidden") or [] if h in ids]
     buildings = [dict(b) for b in layout.get("buildings") or []] or [
         {"id": "b1", "name": "Casa", "planes": []}
     ]
@@ -152,8 +185,10 @@ def _clean(layout: dict[str, Any], planes: list[dict[str, Any]]) -> dict[str, An
     for b in buildings:
         b["planes"] = [p for p in b.get("planes") or [] if p in ids and p not in seen]
         seen.update(b["planes"])
-    buildings[0]["planes"] += [p for p in ids if p not in seen]
+    buildings[0]["planes"] += [p for p in ids if p not in seen and p not in hidden]
     return {
+        "panels": {k: v for k, v in (layout.get("panels") or {}).items() if v in ids},
+        "hidden": [h for h in hidden if h not in seen],
         "buildings": buildings,
         "strings": {k: v for k, v in (layout.get("strings") or {}).items() if v in ids},
         "extra": {
@@ -173,10 +208,16 @@ async def layout_data(hass: HomeAssistant) -> dict[str, Any]:
     extra, wp = without_optimizer(hass)
     so = string_orient.get(hass)
     learned = (so.result if so else {}) or {}
+    planes = planes + detected_planes(learned)
+    roof = {**roof, "planes": planes}
     stored = await _store(hass).async_load()
-    layout = _clean(
-        stored or default_layout(planes, opts, extra, learned.get("strings")), planes
-    )
+    if not stored:
+        stored = (
+            detected_layout(planes, learned, extra)
+            if learned.get("faces")
+            else default_layout(planes, opts, extra, learned.get("strings"))
+        )
+    layout = _clean(stored, planes)
     return {
         "roof": roof,
         "layout": layout,
@@ -215,6 +256,8 @@ _ID = vol.All(str, vol.Length(min=1, max=64))
             vol.Length(min=1, max=20),
         ),
         vol.Optional("strings", default={}): {_ID: _ID},
+        vol.Optional("panels", default={}): {_ID: _ID},
+        vol.Optional("hidden", default=[]): [_ID],
         vol.Optional("extra", default={}): {
             _ID: vol.All(vol.Coerce(int), vol.Range(min=0, max=500))
         },
@@ -237,6 +280,8 @@ async def ws_layout_save(
         {
             "buildings": buildings,
             "strings": msg["strings"],
+            "panels": msg["panels"],
+            "hidden": msg["hidden"],
             "extra": {k: v for k, v in msg["extra"].items() if v},
             "saved": True,
         }

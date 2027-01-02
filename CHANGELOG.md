@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0
+
+- Orientarea se află pe fiecare panou (fiecare optimizator are istoricul lui), iar panourile cu aceeași orientare
+  se grupează singure în fețe — și când un șir trece peste mai multe fețe ale acoperișului. Cardul Acoperiș
+  arată fețele găsite („Fața N (detectată)”), cu panourile lor, până când salvezi altă așezare din editor.
+- Editor: o față se poate ascunde („— nu afișa —”); un șir întreg se poate muta în continuare pe o față.
+
 ## 0.8.1
 
 - Pe un Home Assistant fără biblioteca `probatio` formularul de instalare nu se mai deschidea („Config flow could not

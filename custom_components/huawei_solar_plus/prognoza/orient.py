@@ -196,8 +196,13 @@ def fit(
     weather: dict[str, tuple[Weather, datetime, float]],
     actual: dict[str, dict[str, float]],
     limit_kw: float | None,
+    cache: dict[tuple[int, int], dict[str, float]] | None = None,
 ) -> dict[str, Any]:
-    """The orientation that fits the clear days best (runs in an executor)."""
+    """The orientation that fits the clear days best (runs in an executor).
+
+    ``cache`` (model output per orientation, per hour) may be shared by several fits on the
+    same weather, e.g. one per optimizer.
+    """
     full = clear_days(weather, actual, limit_kw)
     part = partly_clear_days(weather, actual, limit_kw, set(full))
     days = {**full, **part}
@@ -214,17 +219,20 @@ def fit(
         result["reason"] = "few_clear_days"
         return result
     hours = sorted({k for keys in days.values() for k in keys})
-    cache: dict[tuple[int, int], dict[str, float]] = {}
+    if cache is None:
+        cache = {}
 
     def series(az: int, tilt: int) -> dict[str, float]:
         key = (az % 360, tilt)
-        if key not in cache:
+        got = cache.setdefault(key, {})
+        missing = [h for h in hours if h not in got]
+        if missing:
             one = [Plane(azimuth=key[0], tilt=key[1], kwp=1.0)]
-            cache[key] = {
-                h: system_power(one, params, weather[h][0], weather[h][1], lat, lon)
-                for h in hours
-            }
-        return cache[key]
+            for h in missing:
+                got[h] = system_power(
+                    one, params, weather[h][0], weather[h][1], lat, lon
+                )
+        return got
 
     def model(choice: list[tuple[int, int]]) -> dict[str, float]:
         out = dict.fromkeys(hours, 0.0)

@@ -14,6 +14,7 @@ by the roof card. Nothing is written to the inverter.
 from __future__ import annotations
 
 import logging
+import math
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -39,6 +40,8 @@ MIN_SHARE = 0.8  # an hour counts only if most optimizers of the string have a v
 START_DELAY = 180  # seconds after start, so the recorder and the optimizers are up
 MAX_AGE = timedelta(hours=20)
 RUN_AT_HOUR = 19
+FACE_JOIN = 22.0
+LONE_JOIN = 45.0
 STORE_KEY = f"{DOMAIN}.string_orient"
 _DATA = "string_orient"
 WS_RUN = f"{DOMAIN}/string_orient/run"
@@ -83,6 +86,12 @@ class StringOrientation:
 
     async def production(self) -> dict[str, dict[str, dict[str, float]]]:
         """String key → local day → UTC hour start → kWh, from the optimizers' statistics."""
+        return (await self._history())[0]
+
+    async def _history(
+        self,
+    ) -> tuple[dict[str, Any], dict[str, dict[str, dict[str, float]]]]:
+        """(per string, per optimizer serial number): local day → UTC hour → kWh."""
         from homeassistant.components.recorder import get_instance
         from homeassistant.components.recorder.statistics import (
             statistics_during_period,
@@ -94,7 +103,7 @@ class StringOrientation:
                 by_key.setdefault(o["key"], []).append(o["entity"])
         ids = {e for es in by_key.values() for e in es}
         if not ids:
-            return {}
+            return {}, {}
         end = dt_util.start_of_local_day()
         start = end - timedelta(days=HISTORY_DAYS)
         stats = await get_instance(self.hass).async_add_executor_job(
@@ -136,7 +145,13 @@ class StringOrientation:
                 days.setdefault(day, {})[h] = kwh
             if days:
                 out[key] = days
-        return out
+        panels: dict[str, dict[str, dict[str, float]]] = {}
+        for o in layout.optimizers(self.hass):
+            hours = per_entity.get(o.get("entity") or "", {})
+            for h, w in hours.items():
+                day = dt_util.as_local(dt_util.parse_datetime(h)).date().isoformat()
+                panels.setdefault(o.get("sn") or o["key"], {}).setdefault(day, {})[h] = w / 1000.0
+        return out, panels
 
     async def async_run(self) -> dict[str, Any]:
         if self._running:
@@ -148,7 +163,7 @@ class StringOrientation:
             self._running = False
 
     async def _run(self) -> dict[str, Any]:
-        prod = await self.production()
+        prod, panels = await self._history()
         if not prod:
             return self.result
         lat, lon = float(self.hass.config.latitude), float(self.hass.config.longitude)
@@ -160,23 +175,36 @@ class StringOrientation:
             return self.result
         weather = orient.weather_hours(data, lat, lon)
         rated: dict[str, float] = {}
-        for o in layout.optimizers(self.hass):
+        opts = layout.optimizers(self.hass)
+        for o in opts:
             rated[o["key"]] = rated.get(o["key"], 0.0) + float(o["rated"] or 450)
         params = SystemParams()
+        cache: dict[tuple[int, int], dict[str, float]] = {}
 
-        def fit_all() -> dict[str, Any]:
+        def one(actual: dict[str, dict[str, float]], kwp: float, start: dict) -> dict:
+            return orient.fit(
+                [
+                    {
+                        "azimuth": float(start.get("azimuth") or 180.0),
+                        "tilt": float(start.get("tilt") or 30.0),
+                        "kwp": kwp,
+                        "name": "x",
+                    }
+                ],
+                params,
+                lat,
+                lon,
+                weather,
+                actual,
+                None,
+                cache,
+            )
+
+        def fit_all() -> tuple[dict[str, Any], dict[str, Any]]:
             res: dict[str, Any] = {}
             for key, actual in prod.items():
                 kwp = rated.get(key, 450.0) / 1000.0
-                r = orient.fit(
-                    [{"azimuth": 180.0, "tilt": 30.0, "kwp": kwp, "name": key}],
-                    params,
-                    lat,
-                    lon,
-                    weather,
-                    actual,
-                    None,
-                )
+                r = one(actual, kwp, {})
                 p = (r.get("planes") or [{}])[0]
                 res[key] = {
                     "azimuth": p.get("azimuth"),
@@ -190,17 +218,104 @@ class StringOrientation:
                     "precision": precision(r),
                     "reason": r.get("reason") if not r.get("planes") else None,
                 }
-            return res
+            per: dict[str, Any] = {}
+            for o in opts:
+                actual = panels.get(o.get("sn") or "")
+                if not actual:
+                    continue
+                r = one(
+                    actual, float(o["rated"] or 450) / 1000.0, res.get(o["key"]) or {}
+                )
+                p = (r.get("planes") or [{}])[0]
+                if p.get("azimuth") is None:
+                    continue
+                per[o["sn"]] = {
+                    "key": o["key"],
+                    "position": o.get("position"),
+                    "azimuth": p["azimuth"],
+                    "tilt": p["tilt"],
+                    "kwp": float(o["rated"] or 450) / 1000.0,
+                    "precision": precision(r),
+                }
+            return res, per
 
-        strings = await self.hass.async_add_executor_job(fit_all)
+        strings, per = await self.hass.async_add_executor_job(fit_all)
         self.result = {
             "at": dt_util.utcnow().isoformat(),
             "history_days": HISTORY_DAYS,
             "strings": strings,
+            "optimizers": per,
+            "faces": group_faces(per),
         }
         await self._store.async_save(self.result)
         _LOGGER.debug("String orientation learned: %s", strings)
         return self.result
+
+
+def _adist(a: float, b: float) -> float:
+    d = abs(a - b) % 360
+    return min(d, 360 - d)
+
+
+def _mean(members: list[dict[str, Any]]) -> dict[str, float]:
+    w = sum(m["kwp"] for m in members) or 1.0
+    sx = sum(math.sin(math.radians(m["azimuth"])) * m["kwp"] for m in members)
+    sy = sum(math.cos(math.radians(m["azimuth"])) * m["kwp"] for m in members)
+    az = (math.degrees(math.atan2(sx, sy)) + 360) % 360
+    return {"azimuth": az, "tilt": sum(m["tilt"] * m["kwp"] for m in members) / w}
+
+
+def _far(a: dict[str, float], b: dict[str, float]) -> float:
+    return _adist(a["azimuth"], b["azimuth"]) + 0.7 * abs(a["tilt"] - b["tilt"])
+
+
+def group_faces(per: dict[str, Any]) -> list[dict[str, Any]]:
+    """Optimizers with the same learned orientation form one roof face.
+
+    Agglomerative: the two closest groups merge while their orientations are within
+    ``FACE_JOIN`` (azimuth degrees + 0.7 x tilt degrees); a lone panel then joins the nearest
+    face within ``LONE_JOIN`` (a single optimizer's fit is the noisiest).
+    """
+    groups = [[{"sn": sn, **v}] for sn, v in per.items()]
+    while len(groups) > 1:
+        means = [_mean(g) for g in groups]
+        best = None
+        for i in range(len(groups)):
+            for j in range(i + 1, len(groups)):
+                d = _far(means[i], means[j])
+                if best is None or d < best[0]:
+                    best = (d, i, j)
+        if best is None or best[0] > FACE_JOIN:
+            break
+        _, i, j = best
+        groups[i] += groups.pop(j)
+    big = [g for g in groups if len(g) > 1]
+    for g in [g for g in groups if len(g) == 1]:
+        if big:
+            near = min(big, key=lambda b: _far(_mean(b), _mean(g)))
+            if _far(_mean(near), _mean(g)) <= LONE_JOIN:
+                near += g
+                continue
+        big.append(g)
+    faces = []
+    for g in sorted(big, key=lambda g: -sum(m["kwp"] for m in g)):
+        m = _mean(g)
+        w = sum(x["kwp"] for x in g) or 1.0
+        faces.append(
+            {
+                "azimuth": round(m["azimuth"]),
+                "tilt": round(m["tilt"]),
+                "kwp": round(w, 3),
+                "precision": round(sum(x["precision"] * x["kwp"] for x in g) / w),
+                "panels": sorted(
+                    (x["sn"] for x in g),
+                    key=lambda sn: (per[sn]["key"], per[sn].get("position") or 0),
+                ),
+            }
+        )
+    for i, f in enumerate(faces, 1):
+        f["id"] = f"det{i}"
+    return faces
 
 
 def get(hass: HomeAssistant) -> StringOrientation | None:

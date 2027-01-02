@@ -78,7 +78,7 @@ async def test_each_string_gets_its_own_orientation(hass: HomeAssistant) -> None
     so = string_orient.StringOrientation(hass)
     opts = [{"key": "INV:1", "rated": 450}] * 20 + [{"key": "INV:2", "rated": 450}] * 11
     with (
-        patch.object(so, "production", AsyncMock(return_value=prod)),
+        patch.object(so, "_history", AsyncMock(return_value=(prod, {}))),
         patch.object(
             string_orient.OpenMeteoClient,
             "past_hourly",
@@ -143,3 +143,79 @@ async def test_production_sums_the_optimizers_of_a_string(hass: HomeAssistant) -
         prod = await so.production()
     day = dt_util.as_local(start).date().isoformat()
     assert prod == {"I:1": {day: {dt_util.as_utc(start).isoformat(): 0.4}}}
+
+
+async def test_panels_on_five_faces_across_three_strings(hass: HomeAssistant) -> None:
+    """3 strings, 5 real orientations: each panel is fitted alone, then grouped."""
+    hass.config.latitude, hass.config.longitude = LAT, LON
+    weather = _weather()
+    faces = [(180, 30), (90, 35), (270, 35), (135, 20), (225, 45)]
+    # string 1: faces 0 and 1; string 2: faces 2 and 3; string 3: faces 3 and 4
+    plan = {
+        "I:1": [0] * 6 + [1] * 4,
+        "I:2": [2] * 5 + [3] * 3,
+        "I:3": [3] * 2 + [4] * 5,
+    }
+    opts, panels, prod = [], {}, {}
+    for key, fl in plan.items():
+        for pos, f in enumerate(fl, 1):
+            sn = f"{key}-{pos}"
+            opts.append({"key": key, "sn": sn, "position": pos, "rated": 450})
+            panels[sn] = _string(weather, *faces[f], 0.45)
+        prod[key] = _string(weather, 180, 30, 0.45 * len(fl))
+    so = string_orient.StringOrientation(hass)
+    with (
+        patch.object(so, "_history", AsyncMock(return_value=(prod, panels))),
+        patch.object(
+            string_orient.OpenMeteoClient,
+            "past_hourly",
+            AsyncMock(return_value=weather),
+        ),
+        patch.object(string_orient.layout, "optimizers", return_value=opts),
+    ):
+        res = await so.async_run()
+    found = res["faces"]
+    assert len(found) == 5
+    for az, tilt in faces:
+        f = min(found, key=lambda f: string_orient._adist(f["azimuth"], az))
+        assert (
+            string_orient._adist(f["azimuth"], az) <= 10 and abs(f["tilt"] - tilt) <= 10
+        )
+    by_face = {sn: f["id"] for f in found for sn in f["panels"]}
+    assert by_face["I:3-1"] == by_face["I:2-6"]  # same face, different strings
+
+    from custom_components.huawei_solar_plus import layout
+
+    planes = [{"id": "p0", "azimuth": 180, "tilt": 30, "kwp": 11.7}]
+    allp = planes + layout.detected_planes(res)
+    lay = layout._clean(layout.detected_layout(allp, res, 0), allp)
+    assert lay["buildings"][0]["planes"] == [f["id"] for f in found]
+    assert lay["hidden"] == ["p0"] and lay["panels"] == by_face
+
+
+def test_lone_noisy_panel_joins_the_nearest_face() -> None:
+    per = {
+        **{
+            f"a{i}": {
+                "key": "k",
+                "azimuth": 180,
+                "tilt": 30,
+                "kwp": 0.45,
+                "precision": 80,
+            }
+            for i in range(5)
+        },
+        "odd": {"key": "k", "azimuth": 210, "tilt": 40, "kwp": 0.45, "precision": 20},
+        **{
+            f"w{i}": {
+                "key": "k",
+                "azimuth": 270,
+                "tilt": 30,
+                "kwp": 0.45,
+                "precision": 80,
+            }
+            for i in range(4)
+        },
+    }
+    faces = string_orient.group_faces(per)
+    assert [len(f["panels"]) for f in faces] == [6, 4]

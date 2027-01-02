@@ -206,7 +206,11 @@ class HspRoofCard extends HTMLElement {
     const wp = d.panel_wp || 450;
     const panelsOf = (p) => {
       const list = [];
-      for (const [k, pid] of Object.entries(lay.strings || {})) if (pid === p.id) for (const o of strings[k] || []) list.push({ ...o, kind: "opt" });
+      const pan = lay.panels || {};
+      for (const o of d.optimizers || []) {
+        const own = byId[pan[o.sn]] ? pan[o.sn] : (lay.strings || {})[o.key];
+        if (own === p.id) list.push({ ...o, kind: "opt" });
+      }
       list.sort((a, b) => (a.string - b.string) || ((a.position ?? 999) - (b.position ?? 999)));
       const extra = +(lay.extra || {})[p.id] || 0;
       for (let i = 0; i < extra; i++) list.push({ kind: "extra", rated: wp });
@@ -220,7 +224,7 @@ class HspRoofCard extends HTMLElement {
     const learned = d.string_orient?.strings || {};
     const keysOf = (p) => Object.entries(lay.strings || {}).filter(([, pid]) => pid === p.id).map(([k]) => k);
     const buildings = (lay.buildings || []).map((b) => {
-      const ps = (b.planes || []).map((id) => byId[id]).filter(Boolean).map((p) => ({ ...p, panels: panelsOf(p), learned: faceLearned(keysOf(p), learned) }));
+      const ps = (b.planes || []).map((id) => byId[id]).filter(Boolean).map((p) => ({ ...p, name: p.detected ? tr(`Fața ${p.id.slice(3)} (detectată)`, `Face ${p.id.slice(3)} (detected)`) : p.name, panels: panelsOf(p), learned: p.detected ? { azimuth: p.azimuth, tilt: p.tilt, precision: p.precision } : faceLearned(keysOf(p), learned) }));
       return { ...b, planes: ps, panelCount: ps.reduce((s, p) => s + p.panels.length, 0) };
     });
     // medianele pe șir, pentru panourile care produc mult sub vecini
@@ -229,7 +233,8 @@ class HspRoofCard extends HTMLElement {
       const v = list.map((o) => o.power).filter((x) => x != null).sort((a, b) => a - b);
       med[k] = v.length ? v[Math.floor(v.length / 2)] : null;
     }
-    const unassigned = Object.keys(strings).filter((k) => !(lay.strings || {})[k] || !byId[lay.strings[k]]);
+    const placed = (o) => byId[(lay.panels || {})[o.sn]] || byId[(lay.strings || {})[o.key]];
+    const unassigned = Object.keys(strings).filter((k) => !strings[k].some(placed));
     return { planes, buildings, strings, med, unassigned, learned };
   }
 
@@ -372,13 +377,14 @@ class HspRoofCard extends HTMLElement {
   }
 
   precision(d, M) {
-    const L = Object.values(M?.learned || {}).filter((s) => s.precision != null);
+    const F = this._d?.string_orient?.faces || [];
+    const L = (F.length ? F.map((f) => ({ ...f, clear_days: Math.max(0, ...Object.values(M?.learned || {}).map((s) => s.clear_days || 0)) })) : Object.values(M?.learned || {})).filter((s) => s.precision != null);
     if (L.length) {
       const w = L.reduce((a, s) => a + (s.kwp || 1), 0), p = Math.round(L.reduce((a, s) => a + s.precision * (s.kwp || 1), 0) / w);
       const col = p >= 70 ? "#1D9E75" : p >= 40 ? "#EF9F27" : "#DB4437", days = Math.max(...L.map((s) => s.clear_days || 0));
       this.$("pr").innerHTML = p + "<small>%</small>"; this.$("pr").style.color = col;
       const b = this.$("prb"); b.style.width = p + "%"; b.style.background = col;
-      this.$("prm").textContent = tr(`Din istoricul optimizatoarelor, pe fiecare șir: ${L.length} șiruri, până la ${days} zile senine în ultimele ${this._d?.string_orient?.history_days || 90}.`, `From the optimizer history, per string: ${L.length} strings, up to ${days} clear days in the last ${this._d?.string_orient?.history_days || 90}.`);
+      this.$("prm").textContent = tr(`Din istoricul optimizatoarelor${F.length ? `, pe fiecare panou: ${F.length} fețe găsite` : `, pe fiecare șir: ${L.length} șiruri`}, până la ${days} zile senine în ultimele ${this._d?.string_orient?.history_days || 90}.`, `From the optimizer history${F.length ? `, per panel: ${F.length} faces found` : `, per string: ${L.length} strings`}, up to ${days} clear days in the last ${this._d?.string_orient?.history_days || 90}.`);
       return;
     }
     const p = d.precision, pc = p == null ? 0 : p, col = pc >= 70 ? "#1D9E75" : pc >= 40 ? "#EF9F27" : "#DB4437";
@@ -411,13 +417,16 @@ class HspRoofCard extends HTMLElement {
   editor(d) {
     const ed = this._ed, M = this._m, el = this.$("ed");
     el.hidden = false;
-    const bOpts = (sel) => ed.buildings.map((b) => `<option value="${esc(b.id)}"${b.id === sel ? " selected" : ""}>${esc(b.name)}</option>`).join("");
+    const bOpts = (sel) => `<option value=""${sel ? "" : " selected"}>— ${tr("nu afișa", "hide")} —</option>` + ed.buildings.map((b) => `<option value="${esc(b.id)}"${b.id === sel ? " selected" : ""}>${esc(b.name)}</option>`).join("");
     const pOpts = (sel) => `<option value="">— ${tr("nealocat", "unassigned")} —</option>` + M.planes.map((p) => `<option value="${esc(p.id)}"${p.id === sel ? " selected" : ""}>${esc(p.name || p.id)} (${Math.round(p.azimuth)}° ${dirName(p.azimuth)})</option>`).join("");
     const bOf = (pid) => ed.buildings.find((b) => b.planes.includes(pid))?.id;
+    const onOf = (o) => ed.panels[o.sn] || ed.strings[o.key];
+    const strOn = (k) => onOf(M.strings[k][0]);
+    const mixed = (k) => new Set(M.strings[k].map(onOf)).size > 1;
     const strs = Object.entries(M.strings).map(([k, list]) => {
       const now = list.reduce((s, o) => s + (o.power || 0), 0);
       const s = M.learned[k], det = s && s.azimuth != null ? ` · <span style="color:#1D9E75">${tr("detectat", "detected")} ${Math.round(s.azimuth)}° ${dirName(s.azimuth)}, ${Math.round(s.tilt)}° (${s.precision ?? "–"} %)</span>` : "";
-      return `<div class="row"><span class="l">${tr("Invertor", "Inverter")} …${esc(String(list[0].inverter).slice(-4))} · ${tr("șir", "string")} ${list[0].string} · ${list.length} ${tr("panouri", "panels")} · ${nf(now, 0)} W${det}</span><select data-str="${esc(k)}">${pOpts(ed.strings[k])}</select></div>`;
+      return `<div class="row"><span class="l">${tr("Invertor", "Inverter")} …${esc(String(list[0].inverter).slice(-4))} · ${tr("șir", "string")} ${list[0].string} · ${list.length} ${tr("panouri", "panels")} · ${nf(now, 0)} W${det}</span><select data-str="${esc(k)}">${mixed(k) ? `<option selected>— ${tr("pe mai multe fețe, din istoric", "on several faces, from history")} —</option>` : ""}${pOpts(mixed(k) ? null : strOn(k))}</select></div>`;
     }).join("");
     el.innerHTML = `<h4>${tr("Clădiri", "Buildings")}</h4>
 ${ed.buildings.map((b, i) => `<div class="row"><input data-bname="${i}" value="${esc(b.name)}" maxlength="40"><button class="btn" data-bdel="${i}"${ed.buildings.length < 2 ? " disabled" : ""} title="${tr("Șterge clădirea (fețele ei trec pe prima)", "Delete the building (its faces move to the first one)")}">✕</button></div>`).join("")}
@@ -433,10 +442,11 @@ ${strs ? `<h4>${tr("Șirurile de optimizatoare", "Optimizer strings")}</h4>${str
       const pid = x.dataset.plane;
       ed.buildings.forEach((b) => { b.planes = b.planes.filter((q) => q !== pid); });
       ed.buildings.find((b) => b.id === x.value)?.planes.push(pid);
+      ed.hidden = ed.hidden.filter((h) => h !== pid); if (!x.value) ed.hidden.push(pid);
       this.draw();
     }));
     el.querySelectorAll("[data-extra]").forEach((x) => x.addEventListener("change", () => { ed.extra[x.dataset.extra] = Math.max(0, Math.min(500, parseInt(x.value, 10) || 0)); this.draw(); }));
-    el.querySelectorAll("[data-str]").forEach((x) => x.addEventListener("change", () => { if (x.value) ed.strings[x.dataset.str] = x.value; else delete ed.strings[x.dataset.str]; this.draw(); }));
+    el.querySelectorAll("[data-str]").forEach((x) => x.addEventListener("change", () => { const k = x.dataset.str; for (const o of M.strings[k]) delete ed.panels[o.sn]; if (x.value) ed.strings[k] = x.value; else delete ed.strings[k]; this.draw(); }));
   }
 
   async _click(e) {
@@ -454,7 +464,7 @@ ${strs ? `<h4>${tr("Șirurile de optimizatoare", "Optimizer strings")}</h4>${str
     if (id === "edit") {
       if (this._ed) { this._ed = null; this.$("ed").hidden = true; this.draw(); return; }
       const l = this._d.layout;
-      this._ed = { buildings: l.buildings.map((b) => ({ ...b, planes: [...b.planes] })), strings: { ...l.strings }, extra: { ...l.extra } };
+      this._ed = { buildings: l.buildings.map((b) => ({ ...b, planes: [...b.planes] })), strings: { ...l.strings }, panels: { ...(l.panels || {}) }, hidden: [...(l.hidden || [])], extra: { ...l.extra } };
       this.draw();
     } else if (id === "badd") {
       this._ed.buildings.push({ id: "n" + Date.now().toString(36), name: tr("Clădire", "Building") + " " + (this._ed.buildings.length + 1), planes: [] });
@@ -466,7 +476,7 @@ ${strs ? `<h4>${tr("Șirurile de optimizatoare", "Optimizer strings")}</h4>${str
       ed.buildings[0].planes.push(...gone.planes);
       this.draw();
     } else if (id === "bdetect") {
-      btn.disabled = true; this.$("bdetm").textContent = tr("se calculează din istoric… (până la un minut)", "working through the history… (up to a minute)");
+      btn.disabled = true; this.$("bdetm").textContent = tr("se calculează din istoric, panou cu panou… (1–3 minute)", "working through the history, panel by panel… (1–3 minutes)");
       try {
         const res = await this._h.callWS({ type: "huawei_solar_plus/string_orient/run" });
         this._d = { ...this._d, string_orient: res.string_orient, optimizers: res.optimizers };
@@ -478,7 +488,7 @@ ${strs ? `<h4>${tr("Șirurile de optimizatoare", "Optimizer strings")}</h4>${str
       btn.disabled = true;
       try {
         const ed = this._ed;
-        const res = await this._h.callWS({ type: "huawei_solar_plus/layout/save", buildings: ed.buildings.map((b) => ({ id: b.id, name: b.name, planes: b.planes })), strings: ed.strings, extra: ed.extra });
+        const res = await this._h.callWS({ type: "huawei_solar_plus/layout/save", buildings: ed.buildings.map((b) => ({ id: b.id, name: b.name, planes: b.planes })), strings: ed.strings, panels: ed.panels, hidden: ed.hidden, extra: ed.extra });
         this._ed = null; this.$("ed").hidden = true;
         this._d = { ...res, admin: this._d.admin };
         this.draw();
