@@ -221,7 +221,7 @@ async def test_building_position_is_saved(
             "id": 41,
             "type": "huawei_solar_plus/layout/save",
             "buildings": [
-                {"id": "b1", "name": "Casa", "planes": [], "pos": [46.15, 24.34]},
+                {"id": "b1", "name": "Casa", "planes": [], "pos": [44.43, 26.1]},
                 {"id": "b2", "name": "Garaj", "planes": []},
             ],
         }
@@ -229,5 +229,5 @@ async def test_building_position_is_saved(
     msg = await client.receive_json()
     assert msg["success"], msg
     stored = await layout._store(hass).async_load()
-    assert stored["buildings"][0]["pos"] == [46.15, 24.34]
+    assert stored["buildings"][0]["pos"] == [44.43, 26.1]
     assert "pos" not in stored["buildings"][1]

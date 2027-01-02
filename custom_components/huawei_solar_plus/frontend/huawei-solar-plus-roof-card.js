@@ -708,9 +708,39 @@ ${strs ? `<h4>${tr("Șirurile de optimizatoare", "Optimizer strings")}</h4>${str
   }
 
   // ANCPI: o singură poză pentru ce se vede (serverul lor e lent și răspunde uneori 502/503)
+  // poza ANCPI a zonei casei, descărcată și păstrată de Home Assistant (serverul ANCPI pică des)
+  orthoKept() {
+    const O = this._ortho;
+    if (O?.ready || O?.busy || O?.off) return O;
+    const home = this._d?.home || {};
+    if (!this._h || home.latitude == null) return O;
+    const st = (this._ortho = { ...(O || {}), busy: true });
+    this._h.callWS({ type: "huawei_solar_plus/ortho", latitude: +home.latitude, longitude: +home.longitude }).then((r) => {
+      if (!r.available) { st.off = true; st.busy = false; return; }
+      Object.assign(st, r, { busy: false });
+      if (r.ready) {
+        const im = new Image();
+        im.onload = () => { st.im = im; this.satDraw(); };
+        im.src = r.url;
+      } else if (!r.failed) {
+        clearTimeout(this._orthoT);
+        this._orthoT = setTimeout(() => { if (this._ed && this._ortho === st) { st.busy = false; this.satDraw(); } }, 60000);
+      }
+      this.satDraw();
+    }).catch(() => { st.off = true; st.busy = false; });
+    return st;
+  }
+
   ancpiDraw(g, S, x0, y0, w, h) {
     const R = 20037508.342789244, n = 256 * 2 ** this.satZ(), m = (2 * R) / n; // metri pe pixel
     const box = [-R + x0 * m, R - (y0 + h) * m, -R + (x0 + w) * m, R - y0 * m];
+    const O = this.orthoKept();
+    if (O?.im?.naturalWidth) {
+      const b = O.box;
+      g.drawImage(O.im, (b[0] + R) / m - x0, (R - b[3]) / m - y0, (b[2] - b[0]) / m, (b[3] - b[1]) / m);
+      // toată vederea e în poza păstrată: nu mai întreb serverul ANCPI
+      if (box[0] >= b[0] && box[1] >= b[1] && box[2] <= b[2] && box[3] <= b[3]) return;
+    }
     const A = this._anc;
     if (A?.im?.naturalWidth) {
       const sx = (A.box[2] - A.box[0]) / m, sy = (A.box[3] - A.box[1]) / m;
@@ -794,7 +824,10 @@ ${strs ? `<h4>${tr("Șirurile de optimizatoare", "Optimizer strings")}</h4>${str
     this._satBox?.classList.toggle("mk", !!this._mk || this._place != null);
     const A = this._anc, anc = S.src === "ancpi";
     const cr = this._satBox?.querySelector("#satcr");
-    if (cr) cr.textContent = anc && A?.im?.naturalWidth ? SOURCES.ancpi.credit : SOURCES.esri.credit + (anc ? " · " + (A?.loading ? tr("se încarcă ortofoto ANCPI…", "loading ANCPI orthophoto…") : tr("ANCPI nu răspunde acum", "ANCPI is not answering now")) : "");
+    const O = this._ortho;
+    const kept = anc && O?.im?.naturalWidth;
+    const waitSrv = anc && O && O.available && !O.ready ? " · " + (O.failed ? tr("ANCPI n-a răspuns deloc (serverul lor e căzut)", "ANCPI never answered (their server is down)") : tr(`Home Assistant descarcă ortofoto ANCPI (încercarea ${O.tries || 1}; serverul lor e lent, revine singur)`, `Home Assistant is downloading the ANCPI orthophoto (try ${O.tries || 1}; their server is slow, it retries by itself)`)) : "";
+    if (cr) cr.textContent = kept || (anc && A?.im?.naturalWidth) ? SOURCES.ancpi.credit : SOURCES.esri.credit + (waitSrv || (anc ? " · " + (A?.loading ? tr("se încarcă ortofoto ANCPI…", "loading ANCPI orthophoto…") : tr("ANCPI nu răspunde acum", "ANCPI is not answering now")) : ""));
     let hint = this._satBox?.querySelector(".hint");
     const txt = this._place != null ? tr(`Dă clic pe „${this._ed?.buildings[this._place]?.name || ""}” pe hartă`, `Click "${this._ed?.buildings[this._place]?.name || ""}" on the map`) : this._mk ? [tr("Apasă pe streașină, la un capăt al panourilor", "Click on the eave, at one end of the panels"), tr("…acum la celălalt capăt al streașinii", "…now at the other end of the eave"), tr("…și un punct spre coamă (sus pe pantă)", "…and one point towards the ridge (up the slope)")][this._mk.length] : "";
     if (txt && !hint) { hint = document.createElement("div"); hint.className = "hint"; this._satBox.appendChild(hint); }

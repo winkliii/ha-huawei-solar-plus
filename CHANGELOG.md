@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.9
+
+- Ortofoto ANCPI descărcat și păstrat de Home Assistant: serverul ANCPI pică des (502 după 15 s), iar din browser poza
+  nu apărea și se vedea doar Esri. Acum Home Assistant cere în fundal zona casei (360 × 360 m, 2048 px, ~0,18 m/pixel),
+  reîncearcă singur (la 2 minute, apoi la 10) până răspunde serverul, o păstrează în `.storage` și cardul o arată de
+  acolo (link semnat). Sub hartă scrie cât așteaptă. Doar în România.
+
 ## 0.10.8
 
 - Harta din satelit se mărește cum trebuie și pe ecranele dense (telefon, Mac): zoomul se socotește în pixeli de

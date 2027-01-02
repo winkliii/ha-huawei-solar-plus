@@ -89,3 +89,7 @@ def async_register(hass: HomeAssistant) -> None:
         websocket_api.async_register_command(hass, ws_roof)
         data[_DATA_WS] = True
     layout.async_register(hass)
+    if getattr(hass, "http", None) is not None:
+        from . import ortho
+
+        ortho.async_register(hass)
