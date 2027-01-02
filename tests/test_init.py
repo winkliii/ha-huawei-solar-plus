@@ -550,7 +550,7 @@ async def test_setup_inverter_config_coordinator_polls_once_by_default(
 
     # Expect exactly 2 batch_update calls: 1 for inverter sensors, 1 for default config registers
     # (no duplicate coordinator creation and no redundant post-forward refresh).
-    assert as_mock(device.batch_update).await_count == 2
+    assert _not_qu(device) == 2
 
     # When a user enables a disabled-by-default config entity, reload refreshes its register
     mppt_entity_id = entity_registry.async_get_entity_id(
@@ -565,10 +565,22 @@ async def test_setup_inverter_config_coordinator_polls_once_by_default(
         await hass.async_block_till_done()
 
     # Now the post-forward refresh runs because MPPT_SCANNING_INTERVAL wasn't in initial_registers
-    assert as_mock(device.batch_update).await_count == 3
+    assert _not_qu(device) == 3
     mppt_state = hass.states.get(mppt_entity_id)
     assert mppt_state is not None
     assert mppt_state.state == "10"
+
+
+def _not_qu(device) -> int:
+    """batch_update calls, without the separate Q-U curve reads (their own coordinator)."""
+    from custom_components.huawei_solar_plus import qu_curve
+
+    own = {qu_curve.Q_U_CURVE, qu_curve.REACTIVE_ADJUSTMENT_MODE}
+    return sum(
+        1
+        for c in as_mock(device.batch_update).await_args_list
+        if not set(c.args[0]) <= own
+    )
 
 
 async def test_setup_stops_all_initialized_devices_on_mid_setup_failure(

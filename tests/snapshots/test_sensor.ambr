@@ -18186,6 +18186,1147 @@
     'state': 'unavailable',
   })
 # ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_point_10_q_s-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('huawei_solar_plus', 'HV2210000001')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.inverter_q_u_curve_point_10_q_s',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Q-U curve point 10 Q/S',
+    'options': dict({
+      'sensor': dict({
+        'suggested_display_precision': 3,
+      }),
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:chart-bell-curve',
+    'original_name': 'Q-U curve point 10 Q/S',
+    'platform': 'huawei_solar_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'q_u_curve_point_10_q_s',
+    'unique_id': 'HV2210000001_q_u_characteristic_curve#point_10_q_s',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_point_10_q_s-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Inverter Q-U curve point 10 Q/S',
+      <EntityStateAttribute.ICON: 'icon'>: 'mdi:chart-bell-curve',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.inverter_q_u_curve_point_10_q_s',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unavailable',
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_point_10_u_un-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('huawei_solar_plus', 'HV2210000001')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.inverter_q_u_curve_point_10_u_un',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Q-U curve point 10 U/Un',
+    'options': dict({
+      'sensor': dict({
+        'suggested_display_precision': 1,
+      }),
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:chart-bell-curve',
+    'original_name': 'Q-U curve point 10 U/Un',
+    'platform': 'huawei_solar_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'q_u_curve_point_10_u_un',
+    'unique_id': 'HV2210000001_q_u_characteristic_curve#point_10_u_un',
+    'unit_of_measurement': '%',
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_point_10_u_un-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Inverter Q-U curve point 10 U/Un',
+      <EntityStateAttribute.ICON: 'icon'>: 'mdi:chart-bell-curve',
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.inverter_q_u_curve_point_10_u_un',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unavailable',
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_point_1_q_s-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('huawei_solar_plus', 'HV2210000001')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.inverter_q_u_curve_point_1_q_s',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Q-U curve point 1 Q/S',
+    'options': dict({
+      'sensor': dict({
+        'suggested_display_precision': 3,
+      }),
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:chart-bell-curve',
+    'original_name': 'Q-U curve point 1 Q/S',
+    'platform': 'huawei_solar_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'q_u_curve_point_1_q_s',
+    'unique_id': 'HV2210000001_q_u_characteristic_curve#point_1_q_s',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_point_1_q_s-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Inverter Q-U curve point 1 Q/S',
+      <EntityStateAttribute.ICON: 'icon'>: 'mdi:chart-bell-curve',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.inverter_q_u_curve_point_1_q_s',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unavailable',
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_point_1_u_un-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('huawei_solar_plus', 'HV2210000001')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.inverter_q_u_curve_point_1_u_un',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Q-U curve point 1 U/Un',
+    'options': dict({
+      'sensor': dict({
+        'suggested_display_precision': 1,
+      }),
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:chart-bell-curve',
+    'original_name': 'Q-U curve point 1 U/Un',
+    'platform': 'huawei_solar_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'q_u_curve_point_1_u_un',
+    'unique_id': 'HV2210000001_q_u_characteristic_curve#point_1_u_un',
+    'unit_of_measurement': '%',
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_point_1_u_un-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Inverter Q-U curve point 1 U/Un',
+      <EntityStateAttribute.ICON: 'icon'>: 'mdi:chart-bell-curve',
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.inverter_q_u_curve_point_1_u_un',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unavailable',
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_point_2_q_s-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('huawei_solar_plus', 'HV2210000001')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.inverter_q_u_curve_point_2_q_s',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Q-U curve point 2 Q/S',
+    'options': dict({
+      'sensor': dict({
+        'suggested_display_precision': 3,
+      }),
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:chart-bell-curve',
+    'original_name': 'Q-U curve point 2 Q/S',
+    'platform': 'huawei_solar_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'q_u_curve_point_2_q_s',
+    'unique_id': 'HV2210000001_q_u_characteristic_curve#point_2_q_s',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_point_2_q_s-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Inverter Q-U curve point 2 Q/S',
+      <EntityStateAttribute.ICON: 'icon'>: 'mdi:chart-bell-curve',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.inverter_q_u_curve_point_2_q_s',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unavailable',
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_point_2_u_un-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('huawei_solar_plus', 'HV2210000001')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.inverter_q_u_curve_point_2_u_un',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Q-U curve point 2 U/Un',
+    'options': dict({
+      'sensor': dict({
+        'suggested_display_precision': 1,
+      }),
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:chart-bell-curve',
+    'original_name': 'Q-U curve point 2 U/Un',
+    'platform': 'huawei_solar_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'q_u_curve_point_2_u_un',
+    'unique_id': 'HV2210000001_q_u_characteristic_curve#point_2_u_un',
+    'unit_of_measurement': '%',
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_point_2_u_un-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Inverter Q-U curve point 2 U/Un',
+      <EntityStateAttribute.ICON: 'icon'>: 'mdi:chart-bell-curve',
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.inverter_q_u_curve_point_2_u_un',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unavailable',
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_point_3_q_s-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('huawei_solar_plus', 'HV2210000001')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.inverter_q_u_curve_point_3_q_s',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Q-U curve point 3 Q/S',
+    'options': dict({
+      'sensor': dict({
+        'suggested_display_precision': 3,
+      }),
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:chart-bell-curve',
+    'original_name': 'Q-U curve point 3 Q/S',
+    'platform': 'huawei_solar_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'q_u_curve_point_3_q_s',
+    'unique_id': 'HV2210000001_q_u_characteristic_curve#point_3_q_s',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_point_3_q_s-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Inverter Q-U curve point 3 Q/S',
+      <EntityStateAttribute.ICON: 'icon'>: 'mdi:chart-bell-curve',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.inverter_q_u_curve_point_3_q_s',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unavailable',
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_point_3_u_un-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('huawei_solar_plus', 'HV2210000001')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.inverter_q_u_curve_point_3_u_un',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Q-U curve point 3 U/Un',
+    'options': dict({
+      'sensor': dict({
+        'suggested_display_precision': 1,
+      }),
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:chart-bell-curve',
+    'original_name': 'Q-U curve point 3 U/Un',
+    'platform': 'huawei_solar_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'q_u_curve_point_3_u_un',
+    'unique_id': 'HV2210000001_q_u_characteristic_curve#point_3_u_un',
+    'unit_of_measurement': '%',
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_point_3_u_un-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Inverter Q-U curve point 3 U/Un',
+      <EntityStateAttribute.ICON: 'icon'>: 'mdi:chart-bell-curve',
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.inverter_q_u_curve_point_3_u_un',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unavailable',
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_point_4_q_s-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('huawei_solar_plus', 'HV2210000001')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.inverter_q_u_curve_point_4_q_s',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Q-U curve point 4 Q/S',
+    'options': dict({
+      'sensor': dict({
+        'suggested_display_precision': 3,
+      }),
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:chart-bell-curve',
+    'original_name': 'Q-U curve point 4 Q/S',
+    'platform': 'huawei_solar_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'q_u_curve_point_4_q_s',
+    'unique_id': 'HV2210000001_q_u_characteristic_curve#point_4_q_s',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_point_4_q_s-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Inverter Q-U curve point 4 Q/S',
+      <EntityStateAttribute.ICON: 'icon'>: 'mdi:chart-bell-curve',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.inverter_q_u_curve_point_4_q_s',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unavailable',
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_point_4_u_un-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('huawei_solar_plus', 'HV2210000001')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.inverter_q_u_curve_point_4_u_un',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Q-U curve point 4 U/Un',
+    'options': dict({
+      'sensor': dict({
+        'suggested_display_precision': 1,
+      }),
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:chart-bell-curve',
+    'original_name': 'Q-U curve point 4 U/Un',
+    'platform': 'huawei_solar_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'q_u_curve_point_4_u_un',
+    'unique_id': 'HV2210000001_q_u_characteristic_curve#point_4_u_un',
+    'unit_of_measurement': '%',
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_point_4_u_un-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Inverter Q-U curve point 4 U/Un',
+      <EntityStateAttribute.ICON: 'icon'>: 'mdi:chart-bell-curve',
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.inverter_q_u_curve_point_4_u_un',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unavailable',
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_point_5_q_s-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('huawei_solar_plus', 'HV2210000001')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.inverter_q_u_curve_point_5_q_s',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Q-U curve point 5 Q/S',
+    'options': dict({
+      'sensor': dict({
+        'suggested_display_precision': 3,
+      }),
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:chart-bell-curve',
+    'original_name': 'Q-U curve point 5 Q/S',
+    'platform': 'huawei_solar_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'q_u_curve_point_5_q_s',
+    'unique_id': 'HV2210000001_q_u_characteristic_curve#point_5_q_s',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_point_5_q_s-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Inverter Q-U curve point 5 Q/S',
+      <EntityStateAttribute.ICON: 'icon'>: 'mdi:chart-bell-curve',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.inverter_q_u_curve_point_5_q_s',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unavailable',
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_point_5_u_un-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('huawei_solar_plus', 'HV2210000001')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.inverter_q_u_curve_point_5_u_un',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Q-U curve point 5 U/Un',
+    'options': dict({
+      'sensor': dict({
+        'suggested_display_precision': 1,
+      }),
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:chart-bell-curve',
+    'original_name': 'Q-U curve point 5 U/Un',
+    'platform': 'huawei_solar_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'q_u_curve_point_5_u_un',
+    'unique_id': 'HV2210000001_q_u_characteristic_curve#point_5_u_un',
+    'unit_of_measurement': '%',
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_point_5_u_un-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Inverter Q-U curve point 5 U/Un',
+      <EntityStateAttribute.ICON: 'icon'>: 'mdi:chart-bell-curve',
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.inverter_q_u_curve_point_5_u_un',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unavailable',
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_point_6_q_s-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('huawei_solar_plus', 'HV2210000001')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.inverter_q_u_curve_point_6_q_s',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Q-U curve point 6 Q/S',
+    'options': dict({
+      'sensor': dict({
+        'suggested_display_precision': 3,
+      }),
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:chart-bell-curve',
+    'original_name': 'Q-U curve point 6 Q/S',
+    'platform': 'huawei_solar_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'q_u_curve_point_6_q_s',
+    'unique_id': 'HV2210000001_q_u_characteristic_curve#point_6_q_s',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_point_6_q_s-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Inverter Q-U curve point 6 Q/S',
+      <EntityStateAttribute.ICON: 'icon'>: 'mdi:chart-bell-curve',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.inverter_q_u_curve_point_6_q_s',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unavailable',
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_point_6_u_un-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('huawei_solar_plus', 'HV2210000001')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.inverter_q_u_curve_point_6_u_un',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Q-U curve point 6 U/Un',
+    'options': dict({
+      'sensor': dict({
+        'suggested_display_precision': 1,
+      }),
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:chart-bell-curve',
+    'original_name': 'Q-U curve point 6 U/Un',
+    'platform': 'huawei_solar_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'q_u_curve_point_6_u_un',
+    'unique_id': 'HV2210000001_q_u_characteristic_curve#point_6_u_un',
+    'unit_of_measurement': '%',
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_point_6_u_un-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Inverter Q-U curve point 6 U/Un',
+      <EntityStateAttribute.ICON: 'icon'>: 'mdi:chart-bell-curve',
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.inverter_q_u_curve_point_6_u_un',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unavailable',
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_point_7_q_s-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('huawei_solar_plus', 'HV2210000001')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.inverter_q_u_curve_point_7_q_s',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Q-U curve point 7 Q/S',
+    'options': dict({
+      'sensor': dict({
+        'suggested_display_precision': 3,
+      }),
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:chart-bell-curve',
+    'original_name': 'Q-U curve point 7 Q/S',
+    'platform': 'huawei_solar_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'q_u_curve_point_7_q_s',
+    'unique_id': 'HV2210000001_q_u_characteristic_curve#point_7_q_s',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_point_7_q_s-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Inverter Q-U curve point 7 Q/S',
+      <EntityStateAttribute.ICON: 'icon'>: 'mdi:chart-bell-curve',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.inverter_q_u_curve_point_7_q_s',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unavailable',
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_point_7_u_un-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('huawei_solar_plus', 'HV2210000001')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.inverter_q_u_curve_point_7_u_un',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Q-U curve point 7 U/Un',
+    'options': dict({
+      'sensor': dict({
+        'suggested_display_precision': 1,
+      }),
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:chart-bell-curve',
+    'original_name': 'Q-U curve point 7 U/Un',
+    'platform': 'huawei_solar_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'q_u_curve_point_7_u_un',
+    'unique_id': 'HV2210000001_q_u_characteristic_curve#point_7_u_un',
+    'unit_of_measurement': '%',
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_point_7_u_un-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Inverter Q-U curve point 7 U/Un',
+      <EntityStateAttribute.ICON: 'icon'>: 'mdi:chart-bell-curve',
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.inverter_q_u_curve_point_7_u_un',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unavailable',
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_point_8_q_s-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('huawei_solar_plus', 'HV2210000001')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.inverter_q_u_curve_point_8_q_s',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Q-U curve point 8 Q/S',
+    'options': dict({
+      'sensor': dict({
+        'suggested_display_precision': 3,
+      }),
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:chart-bell-curve',
+    'original_name': 'Q-U curve point 8 Q/S',
+    'platform': 'huawei_solar_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'q_u_curve_point_8_q_s',
+    'unique_id': 'HV2210000001_q_u_characteristic_curve#point_8_q_s',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_point_8_q_s-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Inverter Q-U curve point 8 Q/S',
+      <EntityStateAttribute.ICON: 'icon'>: 'mdi:chart-bell-curve',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.inverter_q_u_curve_point_8_q_s',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unavailable',
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_point_8_u_un-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('huawei_solar_plus', 'HV2210000001')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.inverter_q_u_curve_point_8_u_un',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Q-U curve point 8 U/Un',
+    'options': dict({
+      'sensor': dict({
+        'suggested_display_precision': 1,
+      }),
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:chart-bell-curve',
+    'original_name': 'Q-U curve point 8 U/Un',
+    'platform': 'huawei_solar_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'q_u_curve_point_8_u_un',
+    'unique_id': 'HV2210000001_q_u_characteristic_curve#point_8_u_un',
+    'unit_of_measurement': '%',
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_point_8_u_un-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Inverter Q-U curve point 8 U/Un',
+      <EntityStateAttribute.ICON: 'icon'>: 'mdi:chart-bell-curve',
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.inverter_q_u_curve_point_8_u_un',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unavailable',
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_point_9_q_s-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('huawei_solar_plus', 'HV2210000001')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.inverter_q_u_curve_point_9_q_s',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Q-U curve point 9 Q/S',
+    'options': dict({
+      'sensor': dict({
+        'suggested_display_precision': 3,
+      }),
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:chart-bell-curve',
+    'original_name': 'Q-U curve point 9 Q/S',
+    'platform': 'huawei_solar_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'q_u_curve_point_9_q_s',
+    'unique_id': 'HV2210000001_q_u_characteristic_curve#point_9_q_s',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_point_9_q_s-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Inverter Q-U curve point 9 Q/S',
+      <EntityStateAttribute.ICON: 'icon'>: 'mdi:chart-bell-curve',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.inverter_q_u_curve_point_9_q_s',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unavailable',
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_point_9_u_un-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('huawei_solar_plus', 'HV2210000001')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.inverter_q_u_curve_point_9_u_un',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Q-U curve point 9 U/Un',
+    'options': dict({
+      'sensor': dict({
+        'suggested_display_precision': 1,
+      }),
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:chart-bell-curve',
+    'original_name': 'Q-U curve point 9 U/Un',
+    'platform': 'huawei_solar_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'q_u_curve_point_9_u_un',
+    'unique_id': 'HV2210000001_q_u_characteristic_curve#point_9_u_un',
+    'unit_of_measurement': '%',
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_point_9_u_un-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Inverter Q-U curve point 9 U/Un',
+      <EntityStateAttribute.ICON: 'icon'>: 'mdi:chart-bell-curve',
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '%',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.inverter_q_u_curve_point_9_u_un',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unavailable',
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_points-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('huawei_solar_plus', 'HV2210000001')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.inverter_q_u_curve_points',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Q-U curve points',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:chart-bell-curve',
+    'original_name': 'Q-U curve points',
+    'platform': 'huawei_solar_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'q_u_curve_points',
+    'unique_id': 'HV2210000001_q_u_characteristic_curve#points',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_curve_points-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Inverter Q-U curve points',
+      <EntityStateAttribute.ICON: 'icon'>: 'mdi:chart-bell-curve',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.inverter_q_u_curve_points',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unavailable',
+  })
+# ---
 # name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_q_u_exit_power-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
@@ -18566,6 +19707,77 @@
     }),
     'context': <ANY>,
     'entity_id': 'sensor.inverter_reactive_power_control_mode',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unavailable',
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_reactive_power_curve_adjustment-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SensorEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'power_factor',
+        'absolute_value',
+        'q_s',
+        'q_u_curve',
+        'cos_phi_p_pn_curve',
+        'pf_u_curve',
+        'q_p_curve',
+      ]),
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('huawei_solar_plus', 'HV2210000001')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.inverter_reactive_power_curve_adjustment',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Reactive power curve adjustment',
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.ENUM: 'enum'>,
+    'original_icon': 'mdi:sine-wave',
+    'original_name': 'Reactive power curve adjustment',
+    'platform': 'huawei_solar_plus',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'reactive_power_adjustment_mode',
+    'unique_id': 'HV2210000001_reactive_power_adjustment_mode',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_sensor_sun2000_full_profile_snapshot[sensor.inverter_reactive_power_curve_adjustment-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'enum',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Inverter Reactive power curve adjustment',
+      <EntityStateAttribute.ICON: 'icon'>: 'mdi:sine-wave',
+      <SensorEntityCapabilityAttribute.OPTIONS: 'options'>: list([
+        'power_factor',
+        'absolute_value',
+        'q_s',
+        'q_u_curve',
+        'cos_phi_p_pn_curve',
+        'pf_u_curve',
+        'q_p_curve',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.inverter_reactive_power_curve_adjustment',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,

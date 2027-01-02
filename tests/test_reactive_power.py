@@ -169,3 +169,20 @@ def test_dangerous_settings_never_writable() -> None:
     forbidden = ("grid_code", "afci", "factory", "arc_fault", "reset_to_default")
     assert not [k for k in keys if any(f in k for f in forbidden)]
     assert not [s for s in SERVICES if any(f in s for f in forbidden)]
+
+
+def test_q_u_curve_decode() -> None:
+    """The 21-register block at 40154 gives the points (U/Un gain 10, Q/S gain 1000)."""
+    from custom_components.huawei_solar_plus import qu_curve
+
+    reg = qu_curve.QUCurveRegister(40154)
+    raw = (6, 950, 300, 980, 150, 1000, 0, 1065, -300, 1075, -450, 1085, -500) + (
+        0,
+        0,
+    ) * 4
+    v = reg.decode(raw).value
+    assert v["count"] == 6
+    assert v["points"][0] == (95.0, 0.3) and v["points"][5] == (108.5, -0.5)
+    assert qu_curve.point(3, 1)(v) == -0.3 and qu_curve.point(6, 0)(v) is None
+    assert qu_curve.count(v) == 6 and reg.decode((0,) + (0,) * 20).value is None
+    assert qu_curve.REGISTERS[qu_curve.Q_U_CURVE].length == 21

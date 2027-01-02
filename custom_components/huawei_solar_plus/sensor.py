@@ -30,7 +30,7 @@ from huawei_solar.register_definitions.periods import (
     PeakSettingPeriod,
 )
 
-from . import forecast
+from . import forecast, qu_curve
 from .charger_session import SESSION_ENERGY, ChargerSessionEnergySensor
 from .const import TOU_CHARGE_FLAG_TOKENS
 from .emma_held import HeldByEmmaSensor
@@ -176,6 +176,15 @@ def create_sun2000_entities(
                 ucs.configuration_update_coordinator, desc, ucs.device_info
             )
             for desc in REACTIVE_SENSOR_DESCRIPTIONS
+        )
+        cfg = ucs.configuration_update_coordinator
+        qu_coord = qu_curve.QUCurveCoordinator(cfg.hass, cfg.config_entry, ucs.device)
+        cfg.config_entry.async_create_background_task(
+            cfg.hass, qu_coord.async_refresh(), "huawei_solar_plus q-u curve"
+        )
+        entities_to_add.extend(
+            HuaweiSolarSensorEntity(qu_coord, desc, ucs.device_info)
+            for desc in qu_curve.sensor_descriptions()
         )
     entities_to_add.append(
         HuaweiSolarAlarmSensorEntity(ucs.update_coordinator, ucs.device_info)

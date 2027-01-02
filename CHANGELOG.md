@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.0
+
+- Curba Q-U a invertorului (doar citire): numărul de puncte și fiecare punct U/Un / Q/S
+  (`sensor.<invertor>_q_u_curve_points`, `sensor.<invertor>_q_u_curve_point_<N>_u_un` / `_q_s`, N = 1…10) și
+  modul de reglaj activ (`sensor.<invertor>_reactive_power_curve_adjustment`). Registrele din documentația Huawei
+  (40154, bloc de 21; 35304) se citesc separat, la 30 min: un invertor care nu le are nu mai oprește pornirea
+  integrării. Nimic nu se scrie.
+- Cardul Acoperiș: textul de jos spune corect sursa când fețele vin din Dynamic Battery.
+
 ## 0.5.1
 
 - Cardul Acoperiș cu Dynamic Battery: fețele poartă numele lor fără paranteză, iar orientarea detectată se

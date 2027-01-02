@@ -454,7 +454,7 @@ class HspAcoperis extends Base {
 <b>${Math.round(q.azimuth)}° <small>${CARD_RO[dir(q.azimuth)]}</small></b><span class="m">înclinare ${Math.round(q.tilt)}°${q.azimuth_pm != null ? ` · ±${Math.round(q.azimuth_pm)}°` : ""}</span>${found}</div>`;
     }).join("");
     const src = d.kwp_source === "optimizers" ? `${d.optimizers} optimizatoare` : d.kwp_source === "inverter" ? "estimat din invertor" : "";
-    this.$("note").textContent = (d.learned ? "Orientarea e învățată din producția reală." : "Până la detecție: panouri spre sud, la 30°.") + (src ? ` Puterea panourilor: ${nf(d.kwp, 1)} kWp (${src}).` : "");
+    this.$("note").textContent = (d.source === "builtin" ? (d.learned ? "Orientarea e învățată din producția reală." : "Până la detecție: panouri spre sud, la 30°.") : "Fețele și orientările setate în Dynamic Battery; detecția lui compară producția reală cu ele.") + (src ? ` Puterea panourilor: ${nf(d.kwp, 1)} kWp (${src}).` : "");
     this.$("svg").innerHTML = this.roofSvg(d.planes, pc / 100);
   }
   roofSvg(planes, conf) {

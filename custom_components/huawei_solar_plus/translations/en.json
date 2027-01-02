@@ -1734,6 +1734,81 @@
             },
             "calibration_factor": {
                 "name": "Forecast correction factor"
+            },
+            "reactive_power_adjustment_mode": {
+                "name": "Reactive power curve adjustment",
+                "state": {
+                    "power_factor": "Power factor",
+                    "absolute_value": "Absolute value",
+                    "q_s": "Q/S",
+                    "q_u_curve": "Q-U characteristic curve",
+                    "cos_phi_p_pn_curve": "cosφ-P/Pn characteristic curve",
+                    "pf_u_curve": "PF-U characteristic curve",
+                    "q_p_curve": "Q-P characteristic curve"
+                }
+            },
+            "q_u_curve_points": {
+                "name": "Q-U curve points"
+            },
+            "q_u_curve_point_1_u_un": {
+                "name": "Q-U curve point 1 U/Un"
+            },
+            "q_u_curve_point_1_q_s": {
+                "name": "Q-U curve point 1 Q/S"
+            },
+            "q_u_curve_point_2_u_un": {
+                "name": "Q-U curve point 2 U/Un"
+            },
+            "q_u_curve_point_2_q_s": {
+                "name": "Q-U curve point 2 Q/S"
+            },
+            "q_u_curve_point_3_u_un": {
+                "name": "Q-U curve point 3 U/Un"
+            },
+            "q_u_curve_point_3_q_s": {
+                "name": "Q-U curve point 3 Q/S"
+            },
+            "q_u_curve_point_4_u_un": {
+                "name": "Q-U curve point 4 U/Un"
+            },
+            "q_u_curve_point_4_q_s": {
+                "name": "Q-U curve point 4 Q/S"
+            },
+            "q_u_curve_point_5_u_un": {
+                "name": "Q-U curve point 5 U/Un"
+            },
+            "q_u_curve_point_5_q_s": {
+                "name": "Q-U curve point 5 Q/S"
+            },
+            "q_u_curve_point_6_u_un": {
+                "name": "Q-U curve point 6 U/Un"
+            },
+            "q_u_curve_point_6_q_s": {
+                "name": "Q-U curve point 6 Q/S"
+            },
+            "q_u_curve_point_7_u_un": {
+                "name": "Q-U curve point 7 U/Un"
+            },
+            "q_u_curve_point_7_q_s": {
+                "name": "Q-U curve point 7 Q/S"
+            },
+            "q_u_curve_point_8_u_un": {
+                "name": "Q-U curve point 8 U/Un"
+            },
+            "q_u_curve_point_8_q_s": {
+                "name": "Q-U curve point 8 Q/S"
+            },
+            "q_u_curve_point_9_u_un": {
+                "name": "Q-U curve point 9 U/Un"
+            },
+            "q_u_curve_point_9_q_s": {
+                "name": "Q-U curve point 9 Q/S"
+            },
+            "q_u_curve_point_10_u_un": {
+                "name": "Q-U curve point 10 U/Un"
+            },
+            "q_u_curve_point_10_q_s": {
+                "name": "Q-U curve point 10 Q/S"
             }
         },
         "switch": {
