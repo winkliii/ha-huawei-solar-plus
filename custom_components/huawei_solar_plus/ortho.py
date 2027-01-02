@@ -157,9 +157,8 @@ def _start(hass: HomeAssistant, lat: float, lon: float) -> _Job:
             job.failed = True
             return
         wait = RETRY_FIRST if job.tries < 5 else RETRY_LATER
-        job.cancel = async_call_later(
-            hass, wait, lambda now: hass.async_create_task(run(now))
-        )
+        # a coroutine function: Home Assistant runs it in the event loop (a lambda ran in a thread)
+        job.cancel = async_call_later(hass, wait, run)
 
     hass.async_create_task(run())
     return job

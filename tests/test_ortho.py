@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
+
 from homeassistant.core import HomeAssistant
 from homeassistant.setup import async_setup_component
+from homeassistant.util import dt as dt_util
+from pytest_homeassistant.common import async_fire_time_changed
 
 from custom_components.huawei_solar_plus import ortho
 
@@ -34,13 +38,15 @@ async def test_orthophoto_is_downloaded_kept_and_served(
     job = hass.data["huawei_solar_plus"]["ortho"]["jobs"]["44.4268_26.1025"]
     assert job.tries == 1 and job.error == "HTTP 502"
 
-    # the server answers at the next try
+    # the server answers at the next try, which starts by itself after RETRY_FIRST
     aioclient_mock.clear_requests()
     aioclient_mock.get(ortho.ANCPI, content=JPEG)
-    job.cancel()
-    job.cancel = None
-    ortho._start(hass, 44.4268, 26.1025)
+    assert job.cancel is not None
+    async_fire_time_changed(
+        hass, dt_util.utcnow() + timedelta(seconds=ortho.RETRY_FIRST + 1)
+    )
     await hass.async_block_till_done()
+    assert job.tries == 2
 
     await ws.send_json(
         {

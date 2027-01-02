@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.10
+
+- Reparat 0.10.9: după prima încercare nereușită, descărcarea ortofoto ANCPI nu se mai reîncerca singură (reîncercarea
+  rula într-un fir separat și nu pornea). Acum reîncearcă la 2 minute, apoi la 10, cum scrie.
+
 ## 0.10.9
 
 - Ortofoto ANCPI descărcat și păstrat de Home Assistant: serverul ANCPI pică des (502 după 15 s), iar din browser poza
