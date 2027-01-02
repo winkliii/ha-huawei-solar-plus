@@ -228,3 +228,16 @@ async def test_learns_the_orientation(hass: HomeAssistant) -> None:
     ]
     assert coord.learned["orientation_learned"]
     assert "100° / 20°" in note.call_args.args[1]
+
+
+@pytest.mark.builtin_forecast
+async def test_announce_says_orientation_takes_sunny_days(hass: HomeAssistant) -> None:
+    hass.config.language = "ro"
+    entry = _huawei_entry(hass)
+    with patch.object(ForecastCoordinator, "async_refresh", AsyncMock()):
+        await forecast.async_start(hass, entry)
+    target = "custom_components.huawei_solar_plus.forecast.persistent_notification.async_create"
+    with patch(target) as note:
+        await forecast.async_announce(hass, entry)
+    assert "mai multor zile însorite" in note.call_args.args[1]
+    await forecast.async_stop(hass, entry)

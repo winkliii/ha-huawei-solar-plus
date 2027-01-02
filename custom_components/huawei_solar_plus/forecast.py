@@ -135,11 +135,19 @@ async def async_announce(hass: HomeAssistant, entry: ConfigEntry) -> None:
         msg = (
             "Prognoza de producție inclusă a pornit (Open-Meteo, gratuită, fără cont). "
             f"Panouri: {sysinfo['kwp']} kWp (din {src}). Învață singură din producția ta "
-            "factorul de corecție și orientarea panourilor."
+            "factorul de corecție și orientarea panourilor.\n\n"
+            "**Detecția automată a orientării se face în decursul mai multor zile însorite** "
+            "(cel puțin 3 zile senine din ultimele 14). Până atunci prognoza socotește panourile "
+            "spre sud, la 30°, iar factorul de corecție se potrivește după primele 3 zile. "
+            "Primești o notificare când orientarea e învățată."
             if ro
             else "The built-in production forecast has started (Open-Meteo, free, no account). "
             f"Panels: {sysinfo['kwp']} kWp (from {src}). It learns the correction factor and the "
-            "panel orientation from your production by itself."
+            "panel orientation from your production by itself.\n\n"
+            "**The automatic orientation detection takes several sunny days** (at least 3 clear "
+            "days out of the last 14). Until then the forecast assumes panels facing south at 30°, "
+            "and the correction factor settles after the first 3 days. You get a notification "
+            "when the orientation is learned."
         )
     else:
         return

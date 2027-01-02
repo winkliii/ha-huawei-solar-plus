@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.2
+
+- Anunțul de la pornirea prognozei incluse spune că detecția automată a orientării se face în decursul mai multor
+  zile însorite (cel puțin 3 senine din ultimele 14); până atunci panourile sunt socotite spre sud, la 30°.
+
 ## 0.4.1
 
 - La instalare: pașii de pe echipament (Modbus TCP pornit pe SDongle / EMMA din FusionSolar) apar în formular și
