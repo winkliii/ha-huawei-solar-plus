@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.3
+
+- Editorul cardului Acoperiș: fețele găsite din istoric apar direct la „Fețele cu panouri” — pentru fiecare alegi
+  clădirea, corectezi numărul de panouri (și direcția, dacă vrei); la salvare devin fețe fixe și panourile se împart
+  din nou după numerele tale, fără să le mai marchezi pe hartă.
+
 ## 0.10.2
 
 - Pagina Fotovoltaic: un card „Invertor” pentru fiecare invertor (cu numele lui), nu doar pentru primul; invertoarele
