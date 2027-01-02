@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.5
+
+- Reparat 0.10.4: istoricul înregistrat cât ceasul / fusul orar al Home Assistant era greșit (producția mutată cu
+  ore întregi) ieșea ca fețe spre nord. Săptămânile cu mijlocul producției la peste o oră de restul anului se lasă
+  acum deoparte (`shifted_days`), iar cardul spune câte zile au fost scoase.
+- Casa 3D se învârte: tragi stânga / dreapta ca s-o rotești, sus / jos ca s-o privești de mai sus sau mai din lateral;
+  dublu clic o pune înapoi.
+
 ## 0.10.4
 
 - Detecția orientării din istoric folosește acum tot anul de istoric al optimizatoarelor (365 de zile în loc de 90),

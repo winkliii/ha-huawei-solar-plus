@@ -56,6 +56,56 @@ _DATA = "string_orient"
 WS_RUN = f"{DOMAIN}/string_orient/run"
 
 
+SHIFT_HOURS = (
+    1.0  # a week whose midday moved more than this against the others has a wrong clock
+)
+
+
+def _local_day(h: str) -> str:
+    return dt_util.as_local(dt_util.parse_datetime(h)).date().isoformat()
+
+
+def shifted_days(per_entity: dict[str, dict[str, float]]) -> set[str]:
+    """Local days of the weeks whose production midpoint is hours off the rest.
+
+    A wrong clock or time zone on Home Assistant while the history was recorded moves
+    all production by whole hours; fitted as it is, a west face comes out as north.
+    The midpoint of the production (over all panels, in UTC hours) hardly moves over the
+    year for a fixed roof, so weeks far from the median are left out.
+    """
+    weeks: dict[tuple[int, int], list[float]] = {}
+    days_of: dict[tuple[int, int], set[str]] = {}
+    for hours in per_entity.values():
+        for h, w in hours.items():
+            if w <= 0:
+                continue
+            t = dt_util.parse_datetime(h)
+            if t is None:
+                continue
+            day = dt_util.as_local(t).date()
+            wk = tuple(day.isocalendar()[:2])
+            acc = weeks.setdefault(wk, [0.0, 0.0])
+            acc[0] += w * (t.hour + t.minute / 60 + 0.5)
+            acc[1] += w
+            days_of.setdefault(wk, set()).add(day.isoformat())
+    mids = {wk: a[0] / a[1] for wk, a in weeks.items() if a[1] > 0}
+    if len(mids) < 3:
+        return set()
+    # median weighted by energy
+    order = sorted(mids, key=lambda k: mids[k])
+    total, run, ref = sum(weeks[k][1] for k in order), 0.0, mids[order[0]]
+    for k in order:
+        run += weeks[k][1]
+        if run >= total / 2:
+            ref = mids[k]
+            break
+    bad: set[str] = set()
+    for wk, m in mids.items():
+        if abs(m - ref) > SHIFT_HOURS:
+            bad |= days_of[wk]
+    return bad
+
+
 class StringOrientation:
     """Learns and keeps the orientation of each optimizer string."""
 
@@ -137,6 +187,11 @@ class StringOrientation:
                     else dt_util.as_utc(begin)
                 )
                 hours[when.isoformat()] = max(0.0, float(row["mean"]))
+        shifted = shifted_days(per_entity)
+        self.skipped_days = len(shifted)
+        for hours in per_entity.values():
+            for h in [h for h in hours if _local_day(h) in shifted]:
+                del hours[h]
         out: dict[str, dict[str, dict[str, float]]] = {}
         for key, entities in by_key.items():
             stamps = {h for e in entities for h in per_entity.get(e, {})}
@@ -162,6 +217,8 @@ class StringOrientation:
                     h
                 ] = w / 1000.0
         return out, panels
+
+    skipped_days = 0
 
     async def async_run(self) -> dict[str, Any]:
         if self._running:
@@ -265,6 +322,7 @@ class StringOrientation:
         self.result = {
             "at": dt_util.utcnow().isoformat(),
             "history_days": HISTORY_DAYS,
+            "skipped_days": self.skipped_days,
             "strings": strings,
             "optimizers": per,
             "faces": group_faces(per),

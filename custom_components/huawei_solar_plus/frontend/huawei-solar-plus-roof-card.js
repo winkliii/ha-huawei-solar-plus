@@ -111,7 +111,7 @@ const CSS = `:host{display:block}ha-card{position:relative;padding:16px;display:
 .bar{height:6px;border-radius:3px;background:var(--divider-color);overflow:hidden}.bar span{display:block;height:100%;border-radius:3px;transition:width .6s}
 .scene{width:100%;overflow:hidden;border-radius:12px;background:linear-gradient(180deg,rgba(120,170,230,.10),rgba(120,170,230,0) 60%)}
 .scene svg{display:block;width:100%;height:auto;max-height:520px}
-.scene{position:relative}.scene polygon.pn{cursor:pointer}
+.scene{position:relative;cursor:grab;touch-action:pan-y;user-select:none}.scene:active{cursor:grabbing}.scene polygon.pn{cursor:pointer}
 .tip{position:absolute;pointer-events:none;z-index:2;background:rgba(20,24,32,.92);color:#fff;font-size:12px;line-height:1.35;padding:6px 9px;border-radius:8px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.35)}.tip b{font-size:14px;font-weight:500}.tip[hidden]{display:none}
 .det{font-size:13px;min-height:18px}.det a{color:#378ADD;cursor:pointer}
 .info{display:grid;grid-template-columns:minmax(180px,260px) 1fr;gap:16px;align-items:start}@media(max-width:620px){.info{grid-template-columns:1fr}}
@@ -136,16 +136,16 @@ const CSS = `:host{display:block}ha-card{position:relative;padding:16px;display:
 
 // ---------- 3D: proiecție oblică, casa rotită după orientarea reală a fețelor ----------
 const EL = 30 * RAD; // cât de sus privim
-function camera(az) {
+function camera(az, el = EL) {
   const a = az * RAD;
-  return { d: [Math.sin(a), Math.cos(a)], r: [-Math.cos(a), Math.sin(a)] };
+  return { d: [Math.sin(a), Math.cos(a)], r: [-Math.cos(a), Math.sin(a)], el };
 }
 function proj(cam, p) {
   const depth = p[0] * cam.d[0] + p[1] * cam.d[1];
-  return [p[0] * cam.r[0] + p[1] * cam.r[1], depth * Math.sin(EL) - p[2] * Math.cos(EL), depth];
+  return [p[0] * cam.r[0] + p[1] * cam.r[1], depth * Math.sin(cam.el) - p[2] * Math.cos(cam.el), depth];
 }
 function visible(cam, nrm) {
-  return nrm[0] * cam.d[0] * Math.cos(EL) + nrm[1] * cam.d[1] * Math.cos(EL) + nrm[2] * Math.sin(EL) > 0.02;
+  return nrm[0] * cam.d[0] * Math.cos(cam.el) + nrm[1] * cam.d[1] * Math.cos(cam.el) + nrm[2] * Math.sin(cam.el) > 0.02;
 }
 const SUN = (() => { const v = [0.45, -0.35, 0.82], l = Math.hypot(...v); return v.map((x) => x / l); })();
 function shade(rgb, nrm) {
@@ -261,6 +261,21 @@ class HspRoofCard extends HTMLElement {
       tip.style.left = x + "px"; tip.style.top = y + "px"; void r;
     });
     sc.addEventListener("pointerleave", () => { tip.hidden = true; });
+    // rotirea casei: tragi stânga / dreapta (în jur) și sus / jos (cât de sus privești); dublu clic = înapoi
+    let rot = null;
+    sc.addEventListener("pointerdown", (e) => { rot = { x: e.clientX, y: e.clientY, yaw: this._yaw || 0, el: this._el ?? EL }; sc.setPointerCapture(e.pointerId); });
+    sc.addEventListener("pointermove", (e) => {
+      if (!rot || !this._m) return;
+      const dx = e.clientX - rot.x, dy = e.clientY - rot.y;
+      if (Math.abs(dx) + Math.abs(dy) < 3) return;
+      tip.hidden = true;
+      this._yaw = (rot.yaw - dx * 0.5) % 360;
+      this._el = Math.max(8 * RAD, Math.min(80 * RAD, rot.el + dy * 0.005));
+      sc.innerHTML = this.scene(this._m);
+    });
+    const stop = () => { rot = null; };
+    sc.addEventListener("pointerup", stop); sc.addEventListener("pointercancel", stop);
+    sc.addEventListener("dblclick", () => { this._yaw = 0; this._el = EL; if (this._m) sc.innerHTML = this.scene(this._m); });
     this._load();
     this._t = setInterval(() => { if (!this._ed) this._load(); }, 60 * 1000);
   }
@@ -348,7 +363,7 @@ class HspRoofCard extends HTMLElement {
     let sx = 0, sy = 0;
     for (const p of all) { const k = (p.kwp || 1) + 0.01; sx += Math.sin(p.azimuth * RAD) * k; sy += Math.cos(p.azimuth * RAD) * k; }
     const camAz = (all.length && Math.hypot(sx, sy) > 1e-6 ? Math.atan2(sx, sy) / RAD : 180) + 18;
-    const cam = camera(camAz);
+    const cam = camera(camAz + (this._yaw || 0), this._el ?? EL);
     const P = (p) => proj(cam, p);
     // clădirile una lângă alta, pe axa dreaptă a camerei
     const geos = [];
@@ -384,10 +399,10 @@ class HspRoofCard extends HTMLElement {
     for (const [s, name] of labels) out += `<text x="${s[0].toFixed(2)}" y="${s[1].toFixed(2)}" text-anchor="middle" font-size="${u.toFixed(2)}" font-weight="600" fill="var(--primary-text-color)" stroke="var(--card-background-color,#1c1c1c)" stroke-width="${(u / 3).toFixed(2)}" paint-order="stroke">${esc(name)}</text>`;
     // busola, în colțul din stânga sus: direcțiile reale proiectate pe sol
     const x0 = minX - pad, y0 = minY - pad - 2.5, cxo = x0 + w - 2.6 * u, cyo = y0 + h - 2.2 * u, rr = 1.5 * u;
-    let comp = `<g><ellipse cx="${cxo}" cy="${cyo}" rx="${rr}" ry="${rr * Math.sin(EL)}" fill="none" stroke="var(--secondary-text-color)" stroke-width="${u / 10}"/>`;
+    let comp = `<g><ellipse cx="${cxo}" cy="${cyo}" rx="${rr}" ry="${rr * Math.sin(cam.el)}" fill="none" stroke="var(--secondary-text-color)" stroke-width="${u / 10}"/>`;
     for (const [nm, az] of [["N", 0], ["E", 90], ["S", 180], [EN ? "W" : "V", 270]]) {
       const v = P([Math.sin(az * RAD), Math.cos(az * RAD), 0]);
-      const x = cxo + v[0] * rr * 1.6, y = cyo + v[1] * rr * 1.6 / Math.max(0.3, Math.sin(EL)) * Math.sin(EL);
+      const x = cxo + v[0] * rr * 1.6, y = cyo + v[1] * rr * 1.6 / Math.max(0.3, Math.sin(cam.el)) * Math.sin(cam.el);
       comp += `<text x="${x.toFixed(2)}" y="${(y + u * 0.35).toFixed(2)}" text-anchor="middle" font-size="${(u * 0.9).toFixed(2)}" font-weight="700" fill="${nm === "N" ? "#DB4437" : "var(--secondary-text-color)"}">${nm}</text>`;
       if (nm === "N") comp += `<line x1="${cxo}" y1="${cyo}" x2="${(cxo + v[0] * rr).toFixed(2)}" y2="${(cyo + v[1] * rr).toFixed(2)}" stroke="#DB4437" stroke-width="${(u / 5).toFixed(2)}" stroke-linecap="round"/>`;
     }
@@ -485,7 +500,7 @@ class HspRoofCard extends HTMLElement {
       const col = p >= 70 ? "#1D9E75" : p >= 40 ? "#EF9F27" : "#DB4437", days = Math.max(...L.map((s) => s.clear_days || 0));
       this.$("pr").innerHTML = p + "<small>%</small>"; this.$("pr").style.color = col;
       const b = this.$("prb"); b.style.width = p + "%"; b.style.background = col;
-      this.$("prm").textContent = tr(`Din istoricul optimizatoarelor${F.length ? `, pe fiecare panou: ${F.length} fețe găsite` : `, pe fiecare șir: ${L.length} șiruri`}, până la ${days} zile senine în ultimele ${this._d?.string_orient?.history_days || 90}.`, `From the optimizer history${F.length ? `, per panel: ${F.length} faces found` : `, per string: ${L.length} strings`}, up to ${days} clear days in the last ${this._d?.string_orient?.history_days || 90}.`);
+      this.$("prm").textContent = tr(`Din istoricul optimizatoarelor${F.length ? `, pe fiecare panou: ${F.length} fețe găsite` : `, pe fiecare șir: ${L.length} șiruri`}, până la ${days} zile senine în ultimele ${this._d?.string_orient?.history_days || 90}${this._d?.string_orient?.skipped_days ? ` (${this._d.string_orient.skipped_days} zile lăsate deoparte: ora producției decalată — ceasul Home Assistant greșit atunci)` : ""}.`, `From the optimizer history${F.length ? `, per panel: ${F.length} faces found` : `, per string: ${L.length} strings`}, up to ${days} clear days in the last ${this._d?.string_orient?.history_days || 90}${this._d?.string_orient?.skipped_days ? ` (${this._d.string_orient.skipped_days} days left out: production hour shifted — Home Assistant clock wrong then)` : ""}.`);
       return;
     }
     const p = d.precision, pc = p == null ? 0 : p, col = pc >= 70 ? "#1D9E75" : pc >= 40 ? "#EF9F27" : "#DB4437";

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import math
-from datetime import timedelta
+from datetime import UTC, timedelta
 from typing import Any
 from unittest.mock import AsyncMock, patch
 
@@ -273,3 +273,28 @@ async def test_layout_uses_marked_faces(hass) -> None:
     marked = [{"id": "hs", "name": "Sud", "azimuth": 170, "count": 38, "pts": []}]
     planes, panels = layout.marked_planes(marked, learned, 450)
     assert planes[0]["kwp"] == round(38 * 0.45, 3) and len(panels) == 38
+
+
+def test_weeks_with_a_wrong_clock_are_left_out():
+    """History recorded while Home Assistant's clock was hours off is not used."""
+    from datetime import datetime, timedelta
+
+    from custom_components.huawei_solar_plus.string_orient import shifted_days
+
+    hours = {}
+    t0 = datetime(2026, 2, 2, tzinfo=UTC)
+    for d in range(70):
+        shift = 3 if d < 21 else 0  # the first three weeks: clock 3 h late
+        for h in range(6, 16):
+            w = max(0.0, 300 - 40 * abs(h + 0.5 - 10.5))
+            when = t0 + timedelta(days=d, hours=h + shift)
+            hours[when.isoformat()] = w
+    bad = shifted_days({"sensor.x": hours})
+    assert "2026-02-03" in bad and "2026-02-20" in bad
+    assert "2026-03-10" not in bad and "2026-04-01" not in bad
+    assert (
+        shifted_days(
+            {"sensor.x": {k: v for k, v in hours.items() if k >= "2026-02-23"}}
+        )
+        == set()
+    )
