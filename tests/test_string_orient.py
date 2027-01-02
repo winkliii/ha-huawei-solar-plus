@@ -298,3 +298,25 @@ def test_weeks_with_a_wrong_clock_are_left_out():
         )
         == set()
     )
+
+
+def test_hours_cut_by_an_oversized_inverter_are_left_out():
+    """A flat midday at the inverter's limit is not used; an inverter that never caps is untouched."""
+    import math
+    from datetime import datetime, timedelta
+
+    from custom_components.huawei_solar_plus.string_orient import clipped_hours
+
+    t0 = datetime(2026, 6, 1, tzinfo=UTC)
+    big, small = {}, {}
+    for d in range(40):
+        for h in range(3, 18):
+            s = max(0.0, math.sin(math.pi * (h + 0.5 - 3) / 15))
+            when = (t0 + timedelta(days=d, hours=h)).isoformat()
+            big[when] = min(12000.0, 20000.0 * s)  # 20 kWp on 12 kW: flat for hours
+            small[when] = 8000.0 * s  # never capped
+    out = clipped_hours({"a": big, "b": small}, {"inv1": ["a"], "inv2": ["b"]})
+    assert "inv2" not in out
+    hours = {datetime.fromisoformat(h).hour for h in out["inv1"]}
+    assert hours and all(6 <= h <= 14 for h in hours)
+    assert (t0 + timedelta(hours=4)).isoformat() not in out["inv1"]

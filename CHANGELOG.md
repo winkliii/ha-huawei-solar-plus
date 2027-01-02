@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.11
+
+- Detecția orientării recunoaște invertorul supradimensionat (mai mulți kWp de panouri decât kW de invertor, de
+  exemplu 20,7 kWp pe 12 kW): la prânz producția stă plată la limita lui ore întregi, iar forma zilei nu mai arată
+  direcția panourilor (ieșeau fețe prea spre est / vest). Orele de lângă plafonul invertorului se lasă deoparte
+  (`clipped_hours`) doar la invertoarele care chiar stau pe plafon în zilele senine; cardul spune câte ore.
+
 ## 0.10.10
 
 - Reparat 0.10.9: după prima încercare nereușită, descărcarea ortofoto ANCPI nu se mai reîncerca singură (reîncercarea

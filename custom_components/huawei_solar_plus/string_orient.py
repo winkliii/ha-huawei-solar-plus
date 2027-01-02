@@ -106,6 +106,48 @@ def shifted_days(per_entity: dict[str, dict[str, float]]) -> set[str]:
     return bad
 
 
+CLIP_NEAR = 0.92  # an hour at >= 92 % of the inverter's ceiling is (partly) cut
+CLIP_PLATEAU = (
+    5  # ... and a cut inverter stays near it for hours on a clear day (a free one ~3 h)
+)
+
+
+def clipped_hours(
+    per_entity: dict[str, dict[str, float]], by_inv: dict[str, list[str]]
+) -> dict[str, set[str]]:
+    """Hours in which an inverter cut the panels' power at its AC limit (oversized DC).
+
+    With more panels than the inverter takes (e.g. 20 kWp on 12 kW) the midday production is
+    flat for hours; the shape of the day then tells nothing about the orientation and the fit
+    drifts to east / west. Only inverters that really plateau are touched: on the clear days
+    the hours near the ceiling (the 90th percentile of the hourly total: a flat top fills it)
+    must last at least CLIP_PLATEAU hours on 5 days; for them those hours are left out.
+    """
+    out: dict[str, set[str]] = {}
+    for inv, ents in by_inv.items():
+        tot: dict[str, float] = {}
+        for e in ents:
+            for h, w in per_entity.get(e, {}).items():
+                tot[h] = tot.get(h, 0.0) + w
+        vals = sorted(v for v in tot.values() if v > 0)
+        if len(vals) < 100:
+            continue
+        ceil = vals[int(len(vals) * 0.90)]
+        if ceil <= 0:
+            continue
+        near = [h for h, v in tot.items() if v >= CLIP_NEAR * ceil]
+        top = [h for h, v in tot.items() if v >= 0.95 * ceil]
+        per_day: dict[str, int] = {}
+        for h in top:
+            d = _local_day(h)
+            per_day[d] = per_day.get(d, 0) + 1
+        long_days = [d for d, n in per_day.items() if n >= CLIP_PLATEAU]
+        if len(long_days) < 5:
+            continue
+        out[inv] = set(near)
+    return out
+
+
 class StringOrientation:
     """Learns and keeps the orientation of each optimizer string."""
 
@@ -192,6 +234,16 @@ class StringOrientation:
         for hours in per_entity.values():
             for h in [h for h in hours if _local_day(h) in shifted]:
                 del hours[h]
+        by_inv: dict[str, list[str]] = {}
+        for o in layout.optimizers(self.hass):
+            if o.get("entity"):
+                by_inv.setdefault(str(o.get("inverter")), []).append(o["entity"])
+        clipped = clipped_hours(per_entity, by_inv)
+        self.clipped_hours = sum(len(v) for v in clipped.values())
+        for inv, hs in clipped.items():
+            for e in by_inv[inv]:
+                for h in hs:
+                    per_entity.get(e, {}).pop(h, None)
         out: dict[str, dict[str, dict[str, float]]] = {}
         for key, entities in by_key.items():
             stamps = {h for e in entities for h in per_entity.get(e, {})}
@@ -219,6 +271,7 @@ class StringOrientation:
         return out, panels
 
     skipped_days = 0
+    clipped_hours = 0
 
     async def async_run(self) -> dict[str, Any]:
         if self._running:
@@ -323,6 +376,7 @@ class StringOrientation:
             "at": dt_util.utcnow().isoformat(),
             "history_days": HISTORY_DAYS,
             "skipped_days": self.skipped_days,
+            "clipped_hours": self.clipped_hours,
             "strings": strings,
             "optimizers": per,
             "faces": group_faces(per),
