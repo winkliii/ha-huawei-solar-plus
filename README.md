@@ -58,7 +58,7 @@ față e fiecare șir de optimizatoare și câte panouri fără optimizator are 
 **Pe harta din satelit:** în editorul cardului Acoperiș marchezi fiecare față cu panouri (3 apăsări pe poză) și
 numărul de panouri; poza e ortofoto ANCPI în România sau Esri. Detecția folosește apoi direcțiile de pe hartă.
 
-**Orientarea din istoric:** integrarea citește istoricul optimizatoarelor din Home Assistant (ultimele 90 de zile)
+**Orientarea din istoric:** integrarea citește istoricul optimizatoarelor din Home Assistant (ultimul an; vremea din arhiva Open-Meteo, iar dacă arhiva nu răspunde, ultimele 90 de zile) și se reface singură în fiecare zi la apus, cu producția zilei
 și află orientarea și înclinarea fiecărui șir, cu precizia ei, fără să aștepte zile senine noi. Vremea acelor zile
 vine de la Open-Meteo (gratuit, fără cont).
 

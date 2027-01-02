@@ -7,7 +7,7 @@ forecast (``prognoza/orient.py``: clear and partly clear days, shade recognised)
 string. So the orientation is known right away instead of after weeks of new sunny days, and
 for every string on its own (a string sits on one roof face).
 
-Runs a few minutes after start and then every evening; the result is kept in a Store and shown
+Runs a few minutes after start and then every day at sunset (today's production included); the result is kept in a Store and shown
 by the roof card. Nothing is written to the inverter.
 """
 
@@ -22,7 +22,7 @@ import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.helpers.event import async_call_later, async_track_time_change
+from homeassistant.helpers.event import async_call_later, async_track_sunset
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
@@ -35,11 +35,16 @@ from .prognoza.solar import SystemParams
 
 _LOGGER = logging.getLogger(__name__)
 
-HISTORY_DAYS = 90  # Open-Meteo gives at most 92 past days on the forecast API
+HISTORY_DAYS = (
+    365  # as much history as the optimizers usually have; weather from the archive
+)
+RECENT_DAYS = (
+    90  # fallback when the archive does not answer (forecast API, max 92 past days)
+)
 MIN_SHARE = 0.8  # an hour counts only if most optimizers of the string have a value
 START_DELAY = 180  # seconds after start, so the recorder and the optimizers are up
 MAX_AGE = timedelta(hours=20)
-RUN_AT_HOUR = 19
+SUNSET_OFFSET = timedelta(minutes=15)
 FACE_JOIN = 22.0
 LONE_JOIN = 45.0
 TILT_WEIGHT = 2.0
@@ -72,9 +77,8 @@ class StringOrientation:
                 async_call_later(self.hass, START_DELAY, self._scheduled)
             )
         self._unsubs.append(
-            async_track_time_change(
-                self.hass, self._scheduled, hour=RUN_AT_HOUR, minute=7, second=0
-            )
+            # at sunset: today's production is then almost whole and still recorded
+            async_track_sunset(self.hass, self._scheduled, offset=SUNSET_OFFSET)
         )
 
     def stop(self) -> None:
@@ -108,7 +112,7 @@ class StringOrientation:
         ids = {e for es in by_key.values() for e in es}
         if not ids:
             return {}, {}
-        end = dt_util.start_of_local_day()
+        end = dt_util.now()  # today's hours so far count too
         start = end - timedelta(days=HISTORY_DAYS)
         stats = await get_instance(self.hass).async_add_executor_job(
             statistics_during_period,
@@ -174,11 +178,23 @@ class StringOrientation:
             return self.result
         lat, lon = float(self.hass.config.latitude), float(self.hass.config.longitude)
         client = OpenMeteoClient(async_get_clientsession(self.hass), lat, lon)
+        end = dt_util.now().date()
+        start = end - timedelta(days=HISTORY_DAYS)
         try:
-            data = await client.past_hourly(HISTORY_DAYS)
+            data = await client.past_range(start.isoformat(), end.isoformat())
         except OpenMeteoError as err:
-            _LOGGER.info("String orientation: no past weather from Open-Meteo: %s", err)
-            return self.result
+            _LOGGER.info(
+                "String orientation: no weather archive (%s), last %s days",
+                err,
+                RECENT_DAYS,
+            )
+            try:
+                data = await client.past_hourly(RECENT_DAYS)
+            except OpenMeteoError as err2:
+                _LOGGER.info(
+                    "String orientation: no past weather from Open-Meteo: %s", err2
+                )
+                return self.result
         weather = orient.weather_hours(data, lat, lon)
         rated: dict[str, float] = {}
         opts = layout.optimizers(self.hass)

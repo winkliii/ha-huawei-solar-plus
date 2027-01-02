@@ -7,6 +7,8 @@ from typing import Final
 
 FORECAST_URL: Final = "https://api.open-meteo.com/v1/forecast"
 ENSEMBLE_URL: Final = "https://ensemble-api.open-meteo.com/v1/ensemble"
+# past weather of any date range (forecast archive, from 2022): the history used for the orientation
+HISTORICAL_URL: Final = "https://historical-forecast-api.open-meteo.com/v1/forecast"
 API_VARIABLES: Final = (
     "shortwave_radiation",
     "diffuse_radiation",

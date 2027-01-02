@@ -81,7 +81,7 @@ async def test_each_string_gets_its_own_orientation(hass: HomeAssistant) -> None
         patch.object(so, "_history", AsyncMock(return_value=(prod, {}))),
         patch.object(
             string_orient.OpenMeteoClient,
-            "past_hourly",
+            "past_range",
             AsyncMock(return_value=weather),
         ),
         patch.object(string_orient.layout, "optimizers", return_value=opts),
@@ -168,7 +168,7 @@ async def test_panels_on_five_faces_across_three_strings(hass: HomeAssistant) ->
         patch.object(so, "_history", AsyncMock(return_value=(prod, panels))),
         patch.object(
             string_orient.OpenMeteoClient,
-            "past_hourly",
+            "past_range",
             AsyncMock(return_value=weather),
         ),
         patch.object(string_orient.layout, "optimizers", return_value=opts),

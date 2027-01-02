@@ -13,6 +13,7 @@ from .const import (
     API_VARIABLES,
     ENSEMBLE_URL,
     FORECAST_URL,
+    HISTORICAL_URL,
     RATE_LIMIT_BACKOFF,
     REQUEST_TIMEOUT,
     RETRY_ATTEMPTS,
@@ -75,6 +76,22 @@ class OpenMeteoClient:
                 "hourly": ",".join(API_VARIABLES),
                 "past_days": days,
                 "forecast_days": 1,
+                "timezone": "UTC",
+                "wind_speed_unit": "ms",
+            },
+            "hourly",
+        )
+
+    async def past_range(self, start: str, end: str) -> dict[str, Any]:
+        """Hourly weather between two dates (YYYY-MM-DD), from the forecast archive."""
+        return await self._get(
+            HISTORICAL_URL,
+            {
+                "latitude": self._lat,
+                "longitude": self._lon,
+                "hourly": ",".join(API_VARIABLES),
+                "start_date": start,
+                "end_date": end,
                 "timezone": "UTC",
                 "wind_speed_unit": "ms",
             },

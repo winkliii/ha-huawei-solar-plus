@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.4
+
+- Detecția orientării din istoric folosește acum tot anul de istoric al optimizatoarelor (365 de zile în loc de 90),
+  cu vremea din arhiva Open-Meteo (historical-forecast-api; dacă nu răspunde, ultimele 90 de zile ca înainte): mai
+  multe zile senine, deci orientare și înclinare mai precise, iar soarele de vară și de iarnă deosebește mai bine
+  înclinarea.
+- Se reface singură în fiecare zi la apus (+15 minute), cu producția zilei respective inclusă, nu la ora fixă 19:07.
+
 ## 0.10.3
 
 - Editorul cardului Acoperiș: fețele găsite din istoric apar direct la „Fețele cu panouri” — pentru fiecare alegi
